@@ -16,7 +16,7 @@ header h1{font-size:16px;margin:0;white-space:nowrap}
 .tabs button.on,.rtabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .tabs kbd{margin-left:4px;opacity:.7}
 #helpbtn{border-radius:50%;width:30px;height:30px;padding:0;font-weight:700}
-main{display:grid;grid-template-columns:300px minmax(600px,1fr) 390px;height:calc(100vh - 48px)}
+main{display:grid;grid-template-columns:280px minmax(560px,1fr) 440px;height:calc(100vh - 48px)}
 aside,section{overflow:hidden;padding:10px 12px;display:flex;flex-direction:column;min-height:0}
 aside#left{border-right:1px solid var(--g2)}
 aside#right{border-left:1px solid var(--g2)}
@@ -119,6 +119,9 @@ tr.gh td{background:#eef0f4 !important;font-weight:600;font-size:11px;text-trans
 .pill.o{background:var(--ora-l);color:var(--ora)}
 .pill.n{background:var(--g2);color:#555}
 .rtabs{display:flex;gap:4px;margin:8px 0 6px}
+.rtabs button{flex:1;white-space:nowrap;padding:6px 6px;font-size:12.5px}
+.rtabs kbd{margin-left:4px;opacity:.75;font-size:10px}
+.rtabs button.on kbd{background:#ffffff22;color:#fff;border-color:#ffffff77}
 #stallbox{min-height:44px}
 #detail p{margin:4px 0 8px}
 .fade{animation:fadein .3s var(--ease)}
@@ -157,6 +160,47 @@ kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4p
 #help.show .card{transform:none}
 #help ol{padding-left:20px;margin:6px 0 10px}
 #help li{margin:5px 0}
+/* step-by-step walkthrough */
+.wnav{display:flex;align-items:center;gap:6px;margin:2px 0 4px}
+#w_title{flex:1;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;min-width:0}
+#w_title .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;flex:none}
+.dots{display:flex;gap:4px;margin:0 0 8px}
+.dots span{flex:1;height:5px;border-radius:3px;background:var(--g2);cursor:pointer;transition:background .35s var(--ease),transform .2s}
+.dots span:hover{transform:scaleY(1.8)}
+.dots span.done{background:#9db7ea}
+.dots span.on{background:var(--blue)}
+#w_body p{margin:4px 0 8px}
+#w_body .lead,.lead{font-size:13.5px}
+#w_body table{margin:4px 0 8px;font-size:12px}
+ol.toc{padding-left:22px;margin:4px 0}
+ol.toc li{cursor:pointer;padding:3px 6px;border-radius:4px;transition:background .2s,padding-left .2s}
+ol.toc li:hover{background:var(--blue-l);padding-left:10px}
+table.sig td{border-bottom:none}
+table.sig tr.whyr td{font-size:11.5px;color:#444;padding:0 5px 6px 14px;border-bottom:1px solid var(--g2)}
+table.sig tbody tr:nth-child(even){background:none}
+table.sig tr.nz td:first-child{color:#173f91;font-weight:600}
+.mean{color:#888}
+details.more{margin:6px 0}
+details.more summary{cursor:pointer;color:var(--blue);font-weight:600;padding:4px 0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid #0002}
+tr.fhl td{background:#fff3c4 !important}
+table.fields td:nth-child(4){font-size:11.5px}
+table.fields td:nth-child(-n+3){white-space:nowrap}
+.why{color:#1b1f24}
+.why::before{content:'→ ';color:var(--blue);font-weight:700}
+#svgwrap svg text.lhl{fill:#c25e00;font-weight:700}
+#svgwrap svg text.bm{transition:fill .35s var(--ease)}
+.imap div{font-size:10px}
+.imap .h{font-size:8.5px}
+#bitstrip [data-n]{cursor:pointer}
+#bitstrip .fl div.fhl,#bitstrip .bits div.fhl{box-shadow:inset 0 0 0 2px #e67e22;filter:saturate(1.6)}
+#fieldcap{font-size:11.5px;color:#444;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* diagram focus while walking through the steps */
+#svgwrap svg [data-b],#svgwrap svg .w,#svgwrap svg>text,#svgwrap svg .dot{transition:opacity .45s var(--ease),stroke .45s var(--ease),stroke-width .45s var(--ease)}
+#svgwrap svg.focus [data-b]:not(.hl){opacity:.22}
+#svgwrap svg.focus .w:not(.hlw){opacity:.15}
+#svgwrap svg.focus>text,#svgwrap svg.focus .dot{opacity:.35}
+#svgwrap svg.focus [data-b].hl rect.box{filter:drop-shadow(0 2px 8px #2f62c866)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -220,14 +264,15 @@ kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4p
 </aside>
 <section id="center">
   <div id="note"></div>
-  <div id="instrbar"><span class="dis" id="c_dis"></span><div id="bitstrip"></div></div>
+  <div id="instrbar"><span class="dis" id="c_dis"></span><div style="flex:1;min-width:0"><div id="bitstrip"></div><div id="fieldcap"></div></div></div>
   <div id="svgwrap"></div>
   <div class="hint"><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--blue);vertical-align:middle;margin-right:3px"></i> active</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--grn);vertical-align:middle;margin-right:3px"></i> selected forwarding input</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red);vertical-align:middle;margin-right:3px"></i> stall / exception / losing match</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--ora);vertical-align:middle;margin-right:3px"></i> from outside ID</span><span style="margin-left:auto">Click any block for its details · <kbd>?</kbd> help</span></div>
 </section>
 <aside id="right">
   <div id="stallbox"></div>
-  <div class="rtabs"><button id="rtD" class="on" title="D">Block details <kbd>D</kbd></button><button id="rtO" title="O">ID/EX outputs <kbd>O</kbd></button></div>
-  <div id="paneD" class="pane scroll"><div id="detail"></div></div>
+  <div class="rtabs"><button id="rtW" class="on" title="S">Step by step <kbd>S</kbd></button><button id="rtD" title="D">Block details <kbd>D</kbd></button><button id="rtO" title="O">ID/EX record <kbd>O</kbd></button></div>
+  <div id="paneW" class="pane scroll"><div class="wnav"><button class="b" id="w_prev" title="Previous step (,)">◀</button><div id="w_title"></div><button class="b p" id="w_next" title="Next step (.)">Next ▶</button></div><div id="w_dots" class="dots"></div><div id="w_body"></div></div>
+  <div id="paneD" class="pane scroll hidden"><div id="detail"></div></div>
   <div id="paneO" class="pane scroll hidden"><table id="outtab"></table></div>
 </aside>
 </main>
@@ -538,7 +583,7 @@ const SC=[
  {g:'Basics',t:'SUB: only funct7 differs from ADD',i:A.sub(3,1,2),n:'Same opcode and funct3 as ADD; funct7 = 0100000 selects SUB (spec 4.0).',e:{name:'SUB',alu_op:'SUB'}},
  {g:'Basics',t:'ADDI with a negative immediate',i:A.addi(3,1,-5),n:'I-type immediate: inst[31] is the sign bit and is copied into bits 31:11.',e:{imm:0xFFFFFFFB,fwd2:'none'}},
  {g:'Basics',t:'SRAI: shift amount in rs2 field',i:A.srai(3,1,4),n:'I-type shift: inst[24:20] is the shift amount, not a register; uses_rs2 = 0.',e:{name:'SRAI',alu_op:'SRA',fwd2:'none'}},
- {g:'Basics',t:'LUI: U-type, rs1 bits are immediate',i:A.lui(3,0x12345),n:'uses_rs1 = 0: the bits where rs1 would be hold immediate bits, so no forwarding or stall is triggered by them.',e:{imm:0x12345000,alu_op:'PASS_B',fwd1:'none'}},
+ {g:'Basics',t:'LUI: U-type, rs1 bits are immediate',i:A.lui(3,0x12345),n:'uses_rs1 = 0: the bits where rs1 hold immediate bits, so no forwarding or stall is triggered by them.',e:{imm:0x12345000,alu_op:'PASS_B',fwd1:'none'}},
  {g:'Basics',t:'AUIPC: PC + upper immediate',i:A.auipc(4,1),n:'alu_src_a = PC, alu_src_b = imm.',e:{imm:0x1000,alu_op:'ADD'}},
  {g:'Basics',t:'JAL backward: J immediate, link PC+4',i:A.jal(1,-8),n:'J-type immediate is scrambled in the encoding; the generator puts it back. EX computes the target; WB writes pc_link.',e:{imm:0xFFFFFFF8,pc_link:0x104,name:'JAL'}},
  {g:'Basics',t:'C.JAL expanded by IF: link is PC+2',i:A.jal(1,16),s:{comp:1,orig:0x2801},n:'is_compressed = 1, so pc_link = PC+2. ID never sees the 16-bit code (spec 6).',e:{pc_link:0x102,imm:16}},
@@ -720,7 +765,7 @@ function buildSVG(){
   add(`</svg>`);
   return W.join('');
 }
-function setW(id,st){const e=$(id);if(!e)return;e.setAttribute('class','w'+(st&&st!=='off'?' '+st:''));e.setAttribute('marker-end',`url(#m_${st||'off'})`);}
+function setW(id,st){const e=$(id);if(!e)return;e.setAttribute('class','w'+(st&&st!=='off'?' '+st:'')+(HL.has(id)?' hlw':''));e.setAttribute('marker-end',`url(#m_${st||'off'})`);}
 let FIRST=true;
 function setT(id,t){const e=$(id);if(!e||e.textContent===t)return;e.textContent=t;if(!FIRST&&(e.classList.contains('val')||e.classList.contains('bm'))){e.classList.remove('flash');void e.getBBox();e.classList.add('flash');}}
 
@@ -838,11 +883,273 @@ const LAYOUT={
  R4:[[31,27,'rs3'],[26,25,'fmt'],[24,20,'rs2'],[19,15,'rs1'],[14,12,'rm'],[11,7,'rd'],[6,0,'opcode']]};
 function bitStrip(i,fmt){
   const L=LAYOUT[fmt]||LAYOUT.R;let h='<div class="fl">';
-  L.forEach(([hi,lo,n],k)=>h+=`<div class="c${k%8}" style="flex:${hi-lo+1}" title="${n} = inst[${hi}:${lo}]">${n}</div>`);
+  L.forEach(([hi,lo,n],k)=>h+=`<div class="c${k%8}" data-n="${n}" style="flex:${hi-lo+1}">${n}</div>`);
   h+='</div><div class="bits">';
-  for(let b=31;b>=0;b--){const k=L.findIndex(([hi,lo])=>b<=hi&&b>=lo);h+=`<div class="c${k%8}" title="bit ${b}">${(i>>>b)&1}</div>`;}
+  for(let b=31;b>=0;b--){const k=L.findIndex(([hi,lo])=>b<=hi&&b>=lo);h+=`<div class="c${k%8}" data-n="${L[k][2]}">${(i>>>b)&1}</div>`;}
   h+='</div><div class="bits">';for(let b=31;b>=0;b--)h+=`<div class="h">${b%4===0||b===31?b:''}</div>`;
   return h+'</div>';}
+
+/* ===================== explanations: meaning and "why" of every signal ===================== */
+const MEANING={valid:'1 = a real instruction, 0 = bubble',pc:'Address of this instruction',pc_link:'Return address JAL/JALR write to rd (PC+4, or PC+2 if compressed)',rs1_data:'First source operand, after forwarding',rs2_data:'Second source operand (the store data for stores)',rs3_data:'Third source operand (Zfinx fused multiply-add only)',rd:'Destination register number',imm:'Immediate (constant) built from the instruction bits',alu_op:'Which operation the ALU performs',alu_src_a:'ALU input A: rs1, PC or zero',alu_src_b:'ALU input B: rs2 or the immediate',branch:'Conditional branch (condition in funct3)',jal:'JAL: jump to PC + imm',jalr:'JALR: jump to rs1 + imm',funct3:'Raw funct3: branch condition, load/store size',md_en:'Multiply/divide (M extension) instruction',md_op:'Which M operation (= funct3)',fp_en:'Zfinx floating-point instruction',fp_op:'Which Zfinx operation',fp_rm:'Final rounding mode',mem_read:'Load: read memory in MEM',mem_write:'Store: write memory in MEM',amo_en:'LR / SC / AMO instruction',amo_op:'Which atomic operation (inst[31:27])',amo_aq:'Acquire ordering bit (inst[26])',amo_rl:'Release ordering bit (inst[25])',csr_en:'CSR instruction',csr_op:'CSR write / set / clear',csr_imm:'CSR source: 1 = 5-bit immediate, 0 = rs1',csr_status:'Status CSR: controller halts ID until it leaves WB',csr_addr:'CSR address, inst[31:20]',csr_we:'The CSR is really written',csr_re:'The CSR is really read',reg_write:'Write rd in WB (0 when rd = x0)',wb_sel:'What WB writes: ALU, memory, PC link or CSR value',fence:'FENCE: order memory accesses',fence_i:'FENCE.I: flush and refetch instructions',ecall:'Environment call (trap)',ebreak:'Breakpoint (trap)',mret:'Return from a machine-mode trap',wfi:'Wait for interrupt',exc_valid:'This instruction must trap',exc_cause:'1 = instruction access fault, 2 = illegal instruction',exc_tval:'Value for mtval'};
+const IMMTXT={I:'inst[31:20], sign-extended (range −2048 … +2047)',S:'inst[31:25] and inst[11:7] joined, then sign-extended',B:'inst[31], inst[7], inst[30:25], inst[11:8] and a 0 at bit 0: always an even offset (±4 KB)',U:'inst[31:12] placed in the upper 20 bits; the low 12 bits are 0',J:'inst[31], inst[19:12], inst[20], inst[30:21] and a 0 at bit 0: always an even offset (±1 MB)',Z:'inst[19:15] (uimm), zero-extended (0 … 31)'};
+const OPSYM={ADD:'+',SUB:'−',SLL:'<<',SLT:'< (signed, gives 1 or 0)',SLTU:'< (unsigned, gives 1 or 0)',XOR:'^',SRL:'>> (logical)',SRA:'>> (arithmetic)',OR:'|',AND:'&'};
+const SYSWHY={fence:'Memory ordering: older memory accesses finish first',fence_i:'Instruction memory may have changed: the controller flushes IF and ID and refetches',ecall:'Traps to the handler when it reaches WB (cause 11 from M mode, 8 from U mode)',ebreak:'Breakpoint trap (cause 3) when it reaches WB',mret:'At WB: PC = mepc, privilege = mstatus.MPP',wfi:'Wait for interrupt (legal with this privilege / TW setting)'};
+const FAM=[[0x37,'LUI','U'],[0x17,'AUIPC','U'],[0x6F,'JAL','J'],[0x67,'JALR','I'],[0x63,'BRANCH','B'],[0x03,'LOAD','I'],[0x23,'STORE','S'],[0x13,'OP-IMM','I'],[0x33,'OP (and M)','R'],[0x0F,'MISC-MEM (FENCE)','I'],[0x73,'SYSTEM (CSR, ECALL …)','I / CSR'],[0x2F,'AMO (A extension)','R (atomic)'],[0x53,'OP-FP (Zfinx)','R'],[0x43,'FMADD','R4'],[0x47,'FMSUB','R4'],[0x4B,'FNMSUB','R4'],[0x4F,'FNMADD','R4']];
+const famName=v=>{const r=FAM.find(x=>x[0]===v);return r?`${r[1]} family (${r[2]} format)`:(v===0x07?'LOAD-FP: not in Zfinx → illegal':v===0x27?'STORE-FP: not in Zfinx → illegal':'not used by this core → illegal');};
+const SIB={
+ 0x63:[['BEQ','funct3 000'],['BNE','funct3 001'],['BLT','funct3 100'],['BGE','funct3 101'],['BLTU','funct3 110'],['BGEU','funct3 111'],['(illegal)','funct3 010, 011']],
+ 0x03:[['LB','funct3 000'],['LH','funct3 001'],['LW','funct3 010'],['LBU','funct3 100'],['LHU','funct3 101'],['(illegal)','funct3 011, 110, 111']],
+ 0x23:[['SB','funct3 000'],['SH','funct3 001'],['SW','funct3 010'],['(illegal)','other funct3']],
+ 0x13:[['ADDI','funct3 000'],['SLTI','funct3 010'],['SLTIU','funct3 011'],['XORI','funct3 100'],['ORI','funct3 110'],['ANDI','funct3 111'],['SLLI','funct3 001, funct7 0000000'],['SRLI','funct3 101, funct7 0000000'],['SRAI','funct3 101, funct7 0100000']],
+ 0x33:[['ADD','funct3 000, funct7 0000000'],['SUB','funct3 000, funct7 0100000'],['SLL','funct3 001, funct7 0000000'],['SLT','funct3 010, funct7 0000000'],['SLTU','funct3 011, funct7 0000000'],['XOR','funct3 100, funct7 0000000'],['SRL','funct3 101, funct7 0000000'],['SRA','funct3 101, funct7 0100000'],['OR','funct3 110, funct7 0000000'],['AND','funct3 111, funct7 0000000'],['MUL … REMU (M)','funct7 0000001; funct3 picks one of 8']],
+ 0x0F:[['FENCE','funct3 000'],['FENCE.I','funct3 001']],
+ 0x67:[['JALR','funct3 000 (only)']],
+ 0x73:[['ECALL','whole word 0x00000073'],['EBREAK','whole word 0x00100073'],['MRET','whole word 0x30200073'],['WFI','whole word 0x10500073'],['CSRRW / CSRRS / CSRRC','funct3 001 / 010 / 011'],['CSRRWI / CSRRSI / CSRRCI','funct3 101 / 110 / 111'],['(illegal: SRET, URET, DRET …)','any other SYSTEM word']],
+ 0x2F:[['LR.W','funct5 00010, rs2 = 0'],['SC.W','funct5 00011'],['AMOSWAP.W','funct5 00001'],['AMOADD.W','funct5 00000'],['AMOXOR.W','funct5 00100'],['AMOAND.W','funct5 01100'],['AMOOR.W','funct5 01000'],['AMOMIN.W','funct5 10000'],['AMOMAX.W','funct5 10100'],['AMOMINU.W','funct5 11000'],['AMOMAXU.W','funct5 11100']],
+ 0x53:[['FADD.S / FSUB.S / FMUL.S / FDIV.S','funct7 0000000 / 0000100 / 0001000 / 0001100; funct3 = rm'],['FSQRT.S','funct7 0101100, rs2 = 0'],['FSGNJ.S / FSGNJN.S / FSGNJX.S','funct7 0010000, funct3 000 / 001 / 010'],['FMIN.S / FMAX.S','funct7 0010100, funct3 000 / 001'],['FCVT.W.S / FCVT.WU.S','funct7 1100000, rs2 0 / 1'],['FCVT.S.W / FCVT.S.WU','funct7 1101000, rs2 0 / 1'],['FEQ.S / FLT.S / FLE.S','funct7 1010000, funct3 010 / 001 / 000'],['FCLASS.S','funct7 1110000, rs2 0, funct3 001']]};
+function rowMatch(r,d){if(!d.name||S_BAD(d))return false;if(d.md_en)return r[0].startsWith('MUL');
+  const tk=r[0].split(/\s*\/\s*|\s+/).filter(Boolean);
+  if(tk.includes(d.name))return true;
+  if(d.csr_en)return tk.includes(d.name);
+  return false;}
+const S_BAD=d=>!d.name||d.name.startsWith('(');
+function fieldRole(S,op){const d=S.d;
+  if(op==='rs3')return 'funct7 / other bits';if(d.fmt==='U'||d.fmt==='J')return 'immediate bits';
+  if(op==='rs2'&&d.fmt==='I')return 'immediate bits';if(op==='rs2'&&d.fmt==='IS')return 'the shift amount';
+  if(op==='rs1'&&d.dk==='CSRI')return 'the 5-bit uimm';if(op==='rs2'&&(d.dk==='FP1'||d.dk==='LR'))return 'a fixed sub-opcode';
+  if(op==='rs2'&&d.fmt==='CSR')return 'CSR address bits';
+  if(d.dk==='SYS'||d.dk==='FENCE')return 'fixed bits';return 'other bits';}
+function ALUWHY(S){const d=S.d,o=S.o;
+  switch(d.group){case 'LUI':return 'PASS_B: the result is the immediate itself';case 'AUIPC':return 'ADD: PC + upper immediate';
+   case 'JAL':return 'ADD: computes the jump target PC + imm (rd gets pc_link instead)';case 'JALR':return 'ADD: computes the jump target rs1 + imm';
+   case 'Branches':return `${o.alu_op}: compares rs1 with rs2 (model choice; EX takes the exact condition from funct3)`;
+   case 'Loads':case 'Stores':return 'ADD: address = rs1 + offset';case 'A extension':return 'ADD: address = rs1 + 0';
+   case 'OP-IMM':return `${o.alu_op}: ${d.name} = rs1 ${OPSYM[o.alu_op]||o.alu_op} imm`+(d.name==='SRAI'?' (funct7 0100000 picks the arithmetic shift)':'');
+   case 'OP (R-type)':return `${o.alu_op}: rs1 ${OPSYM[o.alu_op]||o.alu_op} rs2`+(d.f.funct7===0x20?' (funct7 0100000 picks SUB / SRA)':'');
+   case 'CSR (register)':return 'PASS_A: passes rs1 through as the operand for the CSR unit';case 'CSR (immediate)':return 'PASS_B: passes uimm through as the operand for the CSR unit';}
+  return o.alu_op;}
+const LD3={0:'byte, sign-extended',1:'halfword, sign-extended',2:'word',4:'byte, zero-extended',5:'halfword, zero-extended'};
+const ST3={0:'byte',1:'halfword',2:'word'};
+const BR3={0:'equal',1:'not equal',4:'less than (signed)',5:'greater or equal (signed)',6:'less than (unsigned)',7:'greater or equal (unsigned)'};
+function F3WHY(S){const d=S.d,f=d.f,g=d.group,b=bin(f.funct3,3);
+  if(g==='Branches')return `${b} = branch if ${BR3[f.funct3]}; EX uses it`;
+  if(g==='Loads')return `${b} = load a ${LD3[f.funct3]}; MEM uses it`;
+  if(g==='Stores')return `${b} = store a ${ST3[f.funct3]}; MEM uses it`;
+  if(g==='OP-IMM'||g==='OP (R-type)')return `${b} picks ${d.name} (EX uses alu_op, not funct3)`;
+  if(g==='M extension')return `${b} = ${d.name}; also sent as md_op`;
+  if(d.fp_en)return S.checks[3].s==='n/a'?`${b} selects the operation (${d.name})`:`${b} is the rounding-mode field rm`;
+  if(d.csr_en)return `${b} = ${d.name}`;
+  if(g==='A extension')return `${b} = .W (32-bit word)`;
+  return !S_BAD(d)?`${b}: fixed for ${d.name}`:`${b}`;}
+const fmtSign=n=>(n|0)>=0?`+ ${n|0}`:`− ${-(n|0)}`;
+function whySig(S,k){
+  const o=S.o,d=S.d,f=d.f,c=S.c;
+  if(k==='valid')return !c.if_valid?'IF/ID holds a bubble':c.flush?'Flush: the instruction in ID is discarded':o.valid?'A real instruction leaves ID this cycle':'Stalled: '+S.reasons.join('; ');
+  if(!o.valid&&k!=='pc')return 'Bubble this cycle: EX ignores the rest of the record';
+  const MASK=['reg_write','mem_read','mem_write','csr_we','branch','jal','jalr','md_en','fp_en','amo_en','csr_en','csr_re','csr_status','fence','fence_i','ecall','ebreak','mret','wfi'];
+  if(S.kill&&MASK.includes(k))return `Forced to 0: the instruction ${S.fault?'had a fetch fault':'is illegal'}, so it must not change anything`;
+  if(S.kill&&['alu_op','alu_src_a','alu_src_b','imm','wb_sel'].includes(k))return 'Cleared: the instruction traps, so nothing is computed';
+  switch(k){
+   case 'pc':return 'Carried to EX (AUIPC, JAL and branch targets) and to the trap unit (mepc)';
+   case 'pc_link':return (c.comp?'PC + 2: it came from a 16-bit instruction':'PC + 4: the next instruction in memory')+(o.jal||o.jalr?'. This jump writes it to rd':'. Not used by this instruction');
+   case 'rs1_data':case 'rs2_data':case 'rs3_data':{const r=S.fwd[+k[2]-1];return r.sel==='none'?`Not used: the ${r.op} bits hold ${fieldRole(S,r.op)}`:`From ${r.sel==='RF'?'the register file':r.sel}: ${r.why}`;}
+   case 'rd':return o.reg_write?`The result will be written to x${o.rd}`:(d.reg_write&&S.rdz?'rd = x0: nothing is written':'No destination: bits [11:7] are '+(d.fmt==='S'||d.fmt==='B'?'immediate bits':'not used'));
+   case 'imm':return S.m.imm_sel?`${S.m.imm_sel}-type: ${IMMTXT[S.m.imm_sel]}`:'No immediate in this instruction: 0';
+   case 'alu_op':return o.alu_op?ALUWHY(S):'ALU not used: '+(o.md_en?'the multiplier/divider computes the result':o.fp_en?'the FPU computes the result':'nothing to compute');
+   case 'alu_src_a':return o.alu_src_a==null?"Don't care: ALU not used":({RS1:'A = rs1',PC:"A = PC (this instruction's address)",ZERO:'A = 0, so the result is just input B'})[o.alu_src_a]||o.alu_src_a;
+   case 'alu_src_b':return o.alu_src_b==null?"Don't care: ALU input B not used":({RS2:'B = rs2 (register with register)',IMM:o.amo_en?'B = imm = 0, so address = rs1 (model choice)':'B = the immediate'})[o.alu_src_b]||o.alu_src_b;
+   case 'branch':return o.branch?`${d.name}: EX compares rs1 and rs2 and redirects the PC if the condition holds`:'Not a conditional branch';
+   case 'jal':return o.jal?'Jump to PC + imm: EX redirects and flushes IF and ID':'Not JAL';
+   case 'jalr':return o.jalr?'Jump to (rs1 + imm) with bit 0 cleared: resolved in EX':'Not JALR';
+   case 'funct3':return F3WHY(S);
+   case 'md_en':return o.md_en?'funct7 = 0000001 under opcode OP: M extension':'Not multiply/divide';
+   case 'md_op':return o.md_en?`funct3 ${bin(f.funct3,3)} → ${MD_OPS[o.md_op]}`:'Unused';
+   case 'fp_en':return o.fp_en?'Zfinx: the FPU computes the result from x registers':'Not floating point';
+   case 'fp_op':return o.fp_en?`${FP_OPS[o.fp_op]} (index ${o.fp_op} in the FPU op table)`:'Unused';
+   case 'fp_rm':return o.fp_en?(S.checks[3].s==='n/a'?'No rm field: not used by this operation':S.checks[3].why):'Unused';
+   case 'mem_read':return o.mem_read?`Load: MEM reads a ${LD3[f.funct3]}`:(o.amo_en?'Atomics use amo_en instead':'Does not read memory');
+   case 'mem_write':return o.mem_write?`Store: MEM writes a ${ST3[f.funct3]} taken from rs2`:'Does not write memory';
+   case 'amo_en':return o.amo_en?`${d.name}: MEM performs the atomic access`:'Not atomic';
+   case 'amo_op':return o.amo_en?`funct5 ${bin(o.amo_op,5)} → ${AMO_OPS[o.amo_op]}`:'Unused';
+   case 'amo_aq':case 'amo_rl':return o.amo_en?`Instruction bit ${k==='amo_aq'?26:25} = ${o[k]}`:'Unused';
+   case 'csr_en':return o.csr_en?'SYSTEM opcode with funct3 ≠ 000: a Zicsr instruction':'Not a CSR instruction';
+   case 'csr_op':return o.csr_en?`funct3[1:0] = ${bin(o.csr_op,2)}: ${['','write (replace)','set bits','clear bits'][o.csr_op]}`:'Unused';
+   case 'csr_imm':return o.csr_en?(o.csr_imm?'funct3[2] = 1: the source is uimm (inst[19:15])':'funct3[2] = 0: the source is rs1'):'Unused';
+   case 'csr_status':return o.csr_status?`${csrName(o.csr_addr)} is a status CSR: the controller halts ID until this leaves WB, so younger instructions see the new value`:(o.csr_en?`${csrName(o.csr_addr)} is not a status CSR (or is only read): no halt`:'Not a CSR instruction');
+   case 'csr_addr':return o.csr_en?`inst[31:20] = ${hex(o.csr_addr,3)} = ${csrName(o.csr_addr)}`:'Unused';
+   case 'csr_we':if(!o.csr_en)return 'Not a CSR instruction';return o.csr_op===1?`${d.name} always writes`:(o.csr_we?`${o.csr_imm?'uimm':'rs1'} ≠ 0, so bits are really ${o.csr_op===2?'set':'cleared'}`:`${o.csr_imm?'uimm = 0':'rs1 = x0'}: nothing to ${o.csr_op===2?'set':'clear'}, so no write (a pure read)`);
+   case 'csr_re':if(!o.csr_en)return 'Not a CSR instruction';return o.csr_op===1?(o.csr_re?'rd ≠ x0: the old value is needed':'rd = x0: the old value is not needed, so the CSR is not read'):`${d.name} always reads`;
+   case 'reg_write':return o.reg_write?`Writes x${o.rd} in WB`:(d.reg_write&&S.rdz?'rd = x0: the write is dropped (x0 is always 0)':'This instruction has no destination register');
+   case 'wb_sel':return o.wb_sel==null?"Don't care: nothing is written":({ALU:o.md_en?'The multiplier/divider result':o.fp_en?'The FPU result':'The ALU result',MEM:'The data read from memory',PC_LINK:'pc_link (the return address)',CSR:'The old CSR value'})[o.wb_sel]||o.wb_sel;
+   case 'fence':case 'fence_i':case 'ecall':case 'ebreak':case 'mret':case 'wfi':return o[k]?SYSWHY[k]:`Not ${k.toUpperCase().replace('_','.')}`;
+   case 'exc_valid':return o.exc_valid?(S.fault?'IF reported a fetch fault':'At least one legality check failed'):'No exception';
+   case 'exc_cause':return o.exc_cause?(o.exc_cause===1?'Instruction access fault (the fetch failed)':'Illegal instruction: check '+S.checks.filter(x=>x.s==='fail').map(x=>x.n).join(', ')+' failed'):'No exception';
+   case 'exc_tval':return o.exc_valid?(S.fault?'PC of the failed fetch (model choice)':c.comp?'The original 16-bit instruction, zero-extended':'The 32-bit instruction bits'):'No exception: 0';
+  }
+  return '';}
+function fieldVal(i,hi,lo){const w=hi-lo+1;return w>=32?i>>>0:(i>>>lo)&((1<<w)-1);}
+function fieldMeaning(n,v,S){const d=S.d,x='x'+v;
+  if(S.fault)return 'Not decoded: the fetch failed, so these bits are not valid';
+  if(n==='opcode')return famName(v);
+  if(n==='rd')return d.reg_write?(v?`Destination: the result goes to ${x}`:'Destination x0: the result is thrown away'):'Not a destination for this instruction';
+  if(n==='rs1')return d.uses_rs1?`First source register: ${x}`:(d.dk==='SYS'||d.dk==='FENCE'?'Fixed bits for this instruction':'Not used as a register');
+  if(n==='rs2')return d.uses_rs2?`Second source register: ${x}${d.mem_write?' (the data to store)':''}`:(d.dk==='FP1'||d.dk==='LR'?`Fixed sub-opcode ${bin(v,5)}`:'Not used as a register');
+  if(n==='rs3')return d.uses_rs3?`Third source register: ${x} (the addend)`:'Not used';
+  if(n==='funct3')return F3WHY(S);
+  if(n==='funct7')return v===0?'0000000: the base operation':v===0x20?'0100000: the alternate operation (SUB / SRA)':v===1?'0000001: M extension':d.fp_en?`${bin(v,7)}: selects ${d.name}`:`${bin(v,7)}: not a valid funct7 here`;
+  if(n==='shamt')return `Shift amount: ${v} bit${v===1?'':'s'}`;
+  if(n==='csr')return `CSR address ${hex(v,3)} = ${csrName(v)}`;
+  if(n==='rs1 / uimm')return d.csr_imm?`uimm = ${v}: a 5-bit constant used as the source`:`Source register ${x}`;
+  if(n==='funct5')return `${bin(v,5)} → ${AMO_OPS[v]||'not an atomic operation'}`;
+  if(n==='aq'||n==='rl')return `${n==='aq'?'Acquire':'Release'} ordering bit = ${v}`;
+  if(n==='fmt')return v===0?'00: single precision':`${bin(v,2)}: not single precision → illegal`;
+  if(n==='rm')return S.checks[3].why;
+  if(n==='imm[11:0]'&&d.dk==='SYS')return `Fixed bits ${hex(v,3)} that pick ${d.name||'the SYSTEM instruction'}`;
+  if(n==='imm[11:0]'&&d.dk==='FENCE')return 'Ordering bits (fm, pred, succ): this core orders everything, so they are ignored';
+  if(n.startsWith('imm'))return `Immediate bits ${n.slice(3)}: part of the ${d.imm_sel||d.fmt}-type immediate`;
+  return '';}
+/* where each bit of the immediate comes from */
+function immSrc(fmt){const a=Array(32).fill('0');const put=(hi,lo,ihi)=>{for(let b=hi;b>=lo;b--)a[b]='i'+(ihi-(hi-b));};
+  if(fmt==='I'){for(let b=31;b>=11;b--)a[b]='s';put(10,0,30);}
+  if(fmt==='S'){for(let b=31;b>=11;b--)a[b]='s';put(10,5,30);put(4,0,11);}
+  if(fmt==='B'){for(let b=31;b>=12;b--)a[b]='s';a[11]='i7';put(10,5,30);put(4,1,11);}
+  if(fmt==='U'){put(31,12,31);}
+  if(fmt==='J'){for(let b=31;b>=20;b--)a[b]='s';put(19,12,19);a[11]='i20';put(10,5,30);put(4,1,24);}
+  if(fmt==='Z'){put(4,0,19);}
+  return a;}
+function immMap(S){const sel=S.m.imm_sel;if(!sel||S.kill)return '';const src=immSrc(sel),v=S.imms[sel];
+  let h='<div class="small" style="margin:6px 0 2px">Bit by bit: the value, and below it the instruction bit it comes from (<b>s</b> = copy of the sign bit inst[31], <b>0</b> = constant):</div><div class="bits imap">';
+  for(let b=31;b>=0;b--){const s=src[b];h+=`<div class="${s==='0'?'c7':s==='s'?'c6':'c4'}" title="imm[${b}] ← ${s==='s'?'inst[31] (sign)':s==='0'?'constant 0':'inst['+s.slice(1)+']'}">${(v>>>b)&1}</div>`;}
+  h+='</div><div class="bits imap">';for(let b=31;b>=0;b--){const s=src[b];h+=`<div class="h">${s==='s'?'s':s==='0'?'0':s.slice(1)}</div>`;}
+  return h+'</div><div class="bits"><div class="h" style="grid-column:1/span 4;text-align:left">imm[31]</div><div class="h" style="grid-column:29/span 4;text-align:right">imm[0]</div></div>';}
+function story(S){const o=S.o,d=S.d,f=d.f;
+  if(!S.c.if_valid)return 'ID holds a bubble: nothing happens this cycle.';
+  if(S.c.flush)return 'The controller flushes this instruction: it never executes.';
+  if(!o.valid)return `ID stalls (${S.reasons.join('; ')}). The same instruction is decoded again next cycle.`;
+  if(o.exc_valid)return `It travels down the pipeline changing nothing. When it reaches WB, the trap unit takes the exception (cause ${o.exc_cause}, mtval = ${hex(o.exc_tval)}) and jumps to the handler.`;
+  const p=[];
+  if(o.branch)p.push(`EX compares x${f.rs1} and x${f.rs2}; if "${BR3[f.funct3]}" holds, the PC moves ${fmtSign(o.imm)} bytes and IF/ID are flushed`);
+  else if(o.jal)p.push(`EX computes PC ${fmtSign(o.imm)}, redirects the PC and flushes IF and ID`);
+  else if(o.jalr)p.push(`EX computes x${f.rs1} ${fmtSign(o.imm)}, redirects the PC and flushes IF and ID`);
+  else if(o.mem_read)p.push(`EX computes the address x${f.rs1} ${fmtSign(o.imm)}; MEM reads a ${LD3[f.funct3]}`);
+  else if(o.mem_write)p.push(`EX computes the address x${f.rs1} ${fmtSign(o.imm)}; MEM stores a ${ST3[f.funct3]} from x${f.rs2}`);
+  else if(o.amo_en)p.push(`MEM performs ${d.name} at the address in x${f.rs1}`);
+  else if(o.md_en)p.push(`the multiplier/divider computes ${d.name}`);
+  else if(o.fp_en)p.push(`the FPU computes ${d.name}`);
+  else if(o.csr_en)p.push(`EX ${o.csr_re?'reads':'does not read'} ${csrName(o.csr_addr)} and ${o.csr_we?'writes it':'does not write it'}`);
+  else if(o.alu_op)p.push(`the ALU computes ${o.alu_op==='PASS_B'?'the immediate':o.alu_op}`);
+  if(o.fence)p.push('memory accesses are ordered');if(o.fence_i)p.push('the controller flushes and refetches the next instruction');
+  if(o.ecall||o.ebreak)p.push(`at WB the trap unit takes ${o.ecall?'the environment call':'the breakpoint'}`);
+  if(o.mret)p.push('at WB the PC returns to mepc');if(o.wfi)p.push('the core waits for an interrupt');
+  if(o.csr_status)p.push('the controller halts ID until it leaves WB');
+  if(o.reg_write)p.push(`WB writes the result to x${o.rd}`);else if(!p.length)p.push('nothing is written (no visible effect)');
+  return 'What happens next: '+p.join('; ')+'.';}
+
+/* ===================== step-by-step walkthrough ===================== */
+const RF3=['w_rfp0','w_rfp1','w_rfp2'],MO3=['w_mo0','w_mo1','w_mo2'],TAPS=[0,1,2].flatMap(k=>[1,2,3].map(p=>`w_t${k}_${p}`));
+const WSTEPS=[
+ {t:'Overview',f:null},
+ {t:'The 32-bit word',f:{b:['ifid','dec'],w:['w_instr','w_pc'],l:[0,15]}},
+ {t:'Split into fields',f:{b:['dec'],w:['w_instr'],l:[1,2,3,4,7]}},
+ {t:'Opcode → family',f:{b:['dec'],w:[],l:[1,6,7]}},
+ {t:'funct3 / funct7 → instruction',f:{b:['dec'],w:[],l:[1,2,5]}},
+ {t:'Build the immediate',f:{b:['dec','imm'],w:['w_immsel','w_imm_out'],l:[11]}},
+ {t:'Read the registers',f:{b:['dec','rf','wb'],w:['w_raddr','w_wbw','bus_wb',...RF3],l:[3,4,8]}},
+ {t:'Forwarding: newest value wins',f:{b:['fwd0','fwd1','fwd2','rf','ex','mem','wb'],w:[...RF3,...TAPS,...MO3,'bus_ex','bus_mem','bus_wb']}},
+ {t:'Hazards: stall or go?',f:{b:['haz','ex','ctrl','dec'],w:['w_hazin','w_exhaz','w_ctrlin','w_stall','w_valid','bus_ex'],l:[8]}},
+ {t:'Is it legal?',f:{b:['chk','csr','dec'],w:['w_ctrl','w_csr','w_exc_out'],l:[5]}},
+ {t:'Control signals and why',f:{b:['dec','chk'],w:['w_ctrl','w_ctrl_out','w_exc_out','w_immsel'],l:[9,10,11,12,13,14]}},
+ {t:'Into the ID/EX register',f:{b:['idex'],w:['w_pc','w_ctrl_out','w_exc_out','w_imm_out','w_valid',...MO3]}},
+];
+let WSTEP=0,HL=new Set(),FOCUS=true;
+function sigRows(S,keys){return `<table class="sig"><tbody>${keys.map(k=>`<tr class="${S.o[k]!==0&&S.o[k]!==null?'nz':''}"><td class="mono" title="${esc(MEANING[k]||'')}">${k}</td><td class="v mono">${esc(fmtOut(k,S.o[k]))}</td></tr><tr class="whyr"><td colspan="2"><span class="mean">${esc(MEANING[k]||'')}</span><br><span class="why">${esc(whySig(S,k))}</span></td></tr>`).join('')}</tbody></table>`;}
+const yes=(b,t)=>b?`<span class="pill r">${t||'yes'}</span>`:'no';
+function stepHTML(S,k){
+  const c=S.c,d=S.d,f=d.f,o=S.o,i=S.i;let h='';
+  const name=S.fault?'(not decoded: fetch fault)':(d.name||'?');
+  switch(k){
+  case 0:
+    h+=`<p class="lead"><b class="mono">${esc(disasm(i))}</b><br>${esc(name)}${d.group?` · ${esc(d.group)}`:''}</p>`;
+    h+=`<p>${esc(story(S))}</p>`;
+    h+=`<p class="small">ID does all of this in one clock cycle. The steps go through it in the order the hardware works it out; the diagram dims everything except the part each step talks about. Use <kbd>.</kbd> next and <kbd>,</kbd> back, or click a step:</p>`;
+    h+=`<ol class="toc">${WSTEPS.slice(1).map((s,j)=>`<li data-s="${j+1}">${esc(s.t)}</li>`).join('')}</ol>`;break;
+  case 1:
+    h+=`<p>IF hands ID one 32-bit word through the IF/ID register, plus a few flags:</p>`;
+    h+=tbl([['instr',`<span class="mono">${hex(i)}</span>`,'The instruction bits (already expanded if it was 16-bit)'],['if_valid',c.if_valid,c.if_valid?'A real instruction':'A bubble: ID will send nothing'],['is_compressed',c.comp,c.comp?`Came from the 16-bit word ${hex(c.orig,4)}: link = PC + 2`:'A normal 32-bit instruction'],['illegal_c',c.illegal_c,c.illegal_c?'IF found a reserved 16-bit encoding':'—'],['fetch_fault',c.fetch_fault,c.fetch_fault?'The fetch failed: the bits are garbage and are not decoded':'—'],['pc',`<span class="mono">${hex(c.pc)}</span>`,'Address of this instruction']],['Signal','Value','Meaning']);
+    h+=`<p class="small">ID never sees 16-bit code: the compressed expander sits in IF (spec 6), so one decode table handles everything.</p>`;break;
+  case 2:{
+    const L=LAYOUT[d.fmt]||LAYOUT.R;
+    h+=`<p>The bits are cut into fields. Where each field sits depends on the <b>format</b>; this one is <b>${d.fmt}</b>-type. The register numbers rd, rs1 and rs2 are in the same place in every format, so the register file starts reading before the decoder even knows the instruction.</p>`;
+    h+=`<table class="fields"><thead><tr><th>Field</th><th>Bits</th><th>Value</th><th>Meaning here</th></tr></thead><tbody>`+L.map(([hi,lo,n],j)=>{const v=fieldVal(i,hi,lo);return `<tr data-n="${esc(n)}"><td><span class="sw c${j%8}"></span>${esc(n)}</td><td class="mono">[${hi}:${lo}]</td><td class="mono">${bin(v,hi-lo+1)}${hi-lo<=11?` <span class="small">= ${v}</span>`:''}</td><td>${esc(fieldMeaning(n,v,S))}</td></tr>`;}).join('')+`</tbody></table>`;
+    h+=`<p class="small">Hover a row to light up its bits in the strip above the diagram.</p>`;break;}
+  case 3:{
+    h+=`<p>The opcode (bits [6:0]) is <b class="mono">${bin(f.opcode,7)}</b>. It names the instruction <b>family</b>, and so the format of all the other bits. Its two lowest bits are always <span class="mono">11</span> for a 32-bit instruction${(i&3)!==3?' — <b class="warn">here they are not, so this is not a valid 32-bit word</b>':''}.</p>`;
+    h+=`<table><thead><tr><th>opcode</th><th>Family</th><th>Format</th></tr></thead><tbody>`+FAM.map(r=>`<tr class="${r[0]===f.opcode?'fhl':''}"><td class="mono">${bin(r[0],7)}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+`</tbody></table>`;
+    if(!FAM.some(r=>r[0]===f.opcode))h+=`<p class="warn">${bin(f.opcode,7)} is not in the table: ${esc(famName(f.opcode))}.</p>`;break;}
+  case 4:{
+    const rows=SIB[f.opcode];
+    if(!FAM.some(r=>r[0]===f.opcode)){h+=`<p class="warn">No family matched, so there is nothing to narrow down: the decoder's <code>default</code> branch marks it illegal (spec 9.3).</p>`;break;}
+    if(!rows){h+=`<p>For this opcode the family <b>is</b> the instruction: <b>${esc(name)}</b>. funct3 and funct7 are not needed${d.fmt==='R4'?' (bits [26:25] must still be 00 for single precision)':''}.</p>`;}
+    else{h+=`<p>Inside the family, funct3 (bits [14:12] = <b class="mono">${bin(f.funct3,3)}</b>) and, only when needed, funct7 (bits [31:25] = <b class="mono">${bin(f.funct7,7)}</b>) or another fixed field pick the exact instruction:</p>`;
+      h+=`<table><thead><tr><th>Instruction</th><th>Needs</th></tr></thead><tbody>`+rows.map(r=>`<tr class="${rowMatch(r,d)?'fhl':''}"><td>${esc(r[0])}</td><td class="mono small">${esc(r[1])}</td></tr>`).join('')+`</tbody></table>`;}
+    h+=S.checks[0].s==='fail'?`<p class="warn"><b>No row matches:</b> ${esc(S.checks[0].why)} → illegal.</p>`:`<p>Result: <b>${esc(name)}</b>.</p>`;break;}
+  case 5:{
+    const sel=S.kill?null:d.imm_sel;
+    if(!sel){h+=`<p>${esc(name)} has no immediate${S.kill?' (or it is cancelled by an exception)':''}: <code>imm_sel</code> is none and imm = 0.</p>`;}
+    else{h+=`<p>The decoder sets <b>imm_sel = ${sel}</b>: ${esc(IMMTXT[sel])}.</p><p class="lead mono">imm = ${hex(o.imm)} = ${o.imm|0}</p>`+immMap(S);}
+    h+=`<p class="small">The generator builds all six formats at the same time and the decoder only picks one. The sign bit is always inst[31], so sign extension never waits for the decoder (spec 5).</p>`;
+    h+=tbl(Object.keys(S.imms).map(x=>[x===sel?`<b>${x} ◀ chosen</b>`:x,`<span class="mono">${hex(S.imms[x])}</span>`]),['Format','Value if chosen']);break;}
+  case 6:{
+    h+=`<p>The register file has three read ports wired straight to the fixed register fields. They read every cycle; <code>uses_rs1/2/3</code> from the decoder says which values matter.</p>`;
+    h+=tbl([['a',`rs1 = x${S.ports.a.addr}`,`<span class="mono">${hex(S.ports.a.val)}</span>`,S.m.uses_rs1?'<span class="pill g">used</span>':'<span class="pill n">ignored</span>'],['b',`rs2 = x${S.ports.b.addr}`,`<span class="mono">${hex(S.ports.b.val)}</span>`,S.m.uses_rs2?'<span class="pill g">used</span>':'<span class="pill n">ignored</span>'],['c',`rs3 = x${S.ports.c.addr}`,`<span class="mono">${hex(S.ports.c.val)}</span>`,S.m.uses_rs3?'<span class="pill g">used</span>':'<span class="pill n">ignored</span>']],['Port','Address','Value','']);
+    h+=`<p class="small">x0 always reads 0. ${S.wbW?`WB is writing x${c.wb_rd} this cycle, but the write happens at the clock edge, so the port still shows the old value. Forwarding (next step) fixes that.`:'Nothing is written this cycle.'}</p>`;break;}
+  case 7:{
+    h+=`<p>A value read from the file can be stale: an older instruction still in EX, MEM or WB may be about to change it. Each used operand goes through a mux that takes the <b>newest</b> value: EX first, then MEM, then WB, then the file.</p>`;
+    h+=tbl(S.fwd.map(r=>[r.op+(r.uses?` (x${r.rs})`:''),r.uses?`<span class="pill ${r.sel==='RF'?'n':'g'}">${r.sel==='RF'?'reg file':r.sel}</span>`:'<span class="pill n">unused</span>',r.uses?`<span class="mono">${hex(r.val)}</span>`:'—',esc(r.uses?r.why:`The ${r.op} bits hold ${fieldRole(S,r.op)}`)]),['Operand','Source','Value','Why']);
+    if(S.fwd.some(r=>r.exLoad&&r.uses))h+=`<p class="warn">EX holds a load into a register this instruction needs. Its data does not exist yet, so no mux can supply it: the hazard unit stalls (next step).</p>`;break;}
+  case 8:{
+    h+=`<p>ID asks: can this instruction leave now? It must wait if a value it needs is not ready (load-use), if EX is busy, or if the controller says halt. A flush throws it away instead.</p>`;
+    h+=tbl([['Load-use',yes(S.load_use),S.load_use?`EX is a load into x${c.ex_rd}, which this instruction reads`:'No load in EX writes a register we read'],['EX busy',yes(c.ex_busy),'Divider or FPU still working'],['Halt',yes(c.halt),'A status CSR instruction is in EX, MEM or WB'],['Flush',yes(c.flush),'Taken branch, jump, trap, MRET or FENCE.I'],['if_valid',c.if_valid?'1':'<span class="pill n">0</span>','A bubble never stalls']],['Condition','Now','Meaning']);
+    h+=`<p class="lead">→ id_stall = <b>${S.id_stall?1:0}</b>, valid = <b>${o.valid}</b></p><p class="small">${S.id_stall?'The PC and IF/ID hold their values, and a bubble goes to EX.':o.valid?'The instruction moves on to EX at the clock edge.':c.flush?'Flush beats stall: the instruction is dropped.':'Nothing to send.'}</p>`;break;}
+  case 9:{
+    h+=`<p>Seven checks run in parallel with decoding. If any fails (or IF reported a fetch fault), the instruction becomes an exception: it keeps moving but all its side effects are cleared, and it traps at WB.</p>`;
+    h+=tbl(S.checks.map(x=>[x.n,x.name,pill(x.s),esc(x.why)]),['#','Check','Result','Why']);
+    h+=`<p class="lead">→ ${S.fault?'<span class="warn">fetch fault: cause 1</span>':S.illegal?'<span class="warn">illegal: cause 2</span>':'legal'}</p>`;break;}
+  case 10:{
+    const keys=OUT_GROUPS.flatMap(g=>g[1]).filter(x=>!['valid','pc','pc_link','rs1_data','rs2_data','rs3_data','exc_tval','imm'].includes(x));
+    const on=keys.filter(x=>o[x]!==0&&o[x]!==null&&o[x]!==undefined),off=keys.filter(x=>!on.includes(x));
+    if(!o.valid)h+=`<p class="warn">This cycle sends a bubble (valid = 0), so EX ignores every control signal below.</p>`;
+    h+=`<p>Every control signal, what it means, and why it has this value. Active for <b>${esc(name)}</b>:</p>`+(on.length?sigRows(S,on):'<p class="small">None.</p>');
+    h+=`<details class="more"><summary>The other ${off.length} signals (0 or don't care)</summary>${sigRows(S,off)}</details>`;break;}
+  case 11:{
+    h+=`<p>At the clock edge everything is captured in the ID/EX register as one record (<code>id_ex_t</code>, 44 fields). EX reads it next cycle. The data part:</p>`;
+    h+=sigRows(S,['valid','pc','pc_link','rs1_data','rs2_data','rs3_data','rd','imm','exc_valid','exc_cause','exc_tval']);
+    h+=`<p class="lead">${esc(story(S))}</p><p class="small">The whole record is in the <b>ID/EX outputs</b> tab (<kbd>O</kbd>).</p>`;break;}
+  }
+  return h;}
+function applyFocus(){
+  const st=FOCUS&&WSTEPS[WSTEP].f;const svg=document.querySelector('#svgwrap svg');if(!svg)return;
+  HL=new Set(st?st.w:[]);svg.classList.toggle('focus',!!st);
+  document.querySelectorAll('#svgwrap [data-b]').forEach(g=>g.classList.toggle('hl',!!st&&st.b.includes(g.dataset.b)));
+  document.querySelectorAll('#svgwrap .w').forEach(w=>w.classList.toggle('hlw',HL.has(w.id)));
+  for(let k=0;k<16;k++){const e=$('dec_l'+k);if(e)e.classList.toggle('lhl',!!st&&!!st.l&&st.l.includes(k));}}
+function renderWalk(S,anim){
+  const n=WSTEPS.length;
+  $('w_title').innerHTML=WSTEP?`<span class="num">${WSTEP}</span>${esc(WSTEPS[WSTEP].t)}`:esc(WSTEPS[0].t);
+  $('w_prev').disabled=WSTEP===0;$('w_next').disabled=WSTEP===n-1;
+  $('w_dots').innerHTML=WSTEPS.map((s,j)=>`<span class="${j===WSTEP?'on':''} ${j<WSTEP?'done':''}" data-s="${j}" title="${j?j+'. ':''}${esc(s.t)}"></span>`).join('');
+  const B=$('w_body');B.innerHTML=stepHTML(S,WSTEP);
+  if(anim){B.classList.remove('fade');void B.offsetWidth;B.classList.add('fade');$('paneW').scrollTop=0;}
+  B.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>goStep(+e.dataset.s));
+  $('w_dots').querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>goStep(+e.dataset.s));
+  B.querySelectorAll('tr[data-n]').forEach(tr=>{tr.onmouseenter=()=>hlField(tr.dataset.n);tr.onmouseleave=()=>hlField(null);});
+  applyFocus();}
+function goStep(k){WSTEP=Math.max(0,Math.min(WSTEPS.length-1,k));if(!FOCUS)rtab('W');else{if(CUR)renderWalk(CUR,true);saveHash();}}
+function hlField(n){document.querySelectorAll('#bitstrip [data-n]').forEach(e=>e.classList.toggle('fhl',e.dataset.n===n));
+  document.querySelectorAll('#w_body tr[data-n]').forEach(e=>e.classList.toggle('fhl',e.dataset.n===n));
+  if(!CUR)return;const L=LAYOUT[CUR.d.fmt]||LAYOUT.R,r=L.find(x=>x[2]===n);
+  $('fieldcap').innerHTML=r?`<b>${esc(n)}</b> <span class="mono">[${r[0]}:${r[1]}] = ${bin(fieldVal(CUR.i,r[0],r[1]),r[0]-r[1]+1)}</span> · ${esc(fieldMeaning(n,fieldVal(CUR.i,r[0],r[1]),CUR))}`:FIELDHINT;}
+const FIELDHINT='Hover a field to see what it means · click it for the full field table';
 
 /* ===================== detail panel ===================== */
 function tbl(rows,head){return `<table>${head?`<thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
@@ -909,14 +1216,15 @@ const E=BASE();let SCI=-1;
 const INP=['instr','pc','orig','ex_result','mem_result','wb_data'],CHK=['if_valid','comp','illegal_c','fetch_fault','tw','flush','halt','ex_valid','ex_reg_write','ex_is_load','ex_busy','mem_reg_write','wb_we'],NUM=['ex_rd','mem_rd','wb_rd'];
 function toForm(){INP.forEach(k=>$('i_'+k).value=hex(E[k],k==='orig'?4:8));CHK.forEach(k=>$('i_'+k).checked=!!E[k]);NUM.forEach(k=>$('i_'+k).value=E[k]);$('i_priv').value=E.priv_m;$('i_frm').value=E.frm;}
 function fromForm(){INP.forEach(k=>E[k]=parseHex($('i_'+k).value));CHK.forEach(k=>E[k]=$('i_'+k).checked?1:0);NUM.forEach(k=>E[k]=Math.max(0,Math.min(31,parseInt($('i_'+k).value)||0)));E.priv_m=+$('i_priv').value;E.frm=+$('i_frm').value;}
-function showInstr(i,fmt){$('c_dis').textContent=disasm(i);$('bitstrip').innerHTML=bitStrip(i,fmt);}
-function refreshE(){CUR=computeID(E);$('i_dis').textContent=disasm(E.instr);showInstr(E.instr,CUR.d.fmt);renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);}
+function showInstr(i,fmt){$('c_dis').textContent=disasm(i);$('bitstrip').innerHTML=bitStrip(i,fmt);$('fieldcap').textContent=FIELDHINT;
+  $('bitstrip').querySelectorAll('[data-n]').forEach(e=>{e.onmouseenter=()=>hlField(e.dataset.n);e.onmouseleave=()=>hlField(null);e.onclick=()=>goStep(2);});}
+function refreshE(){CUR=computeID(E);$('i_dis').textContent=disasm(E.instr);showInstr(E.instr,CUR.d.fmt);renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);if(FOCUS)renderWalk(CUR);}
 function loadScenario(k){SCI=k;const sc=SC[k];Object.assign(E,ctxFrom(sc));toForm();
   const bad=SELF[k];$('note').innerHTML=`<b>${esc(sc.g)} · ${esc(sc.t)}</b>${esc(sc.n||'')}${bad.length?`<div class="warn">Self-test mismatch: ${esc(bad.join('; '))}</div>`:''}`;
   CLOSED.delete(sc.g);if(!document.querySelector(`.si[data-k="${k}"]`)||document.querySelector('.sg.closed'))buildScenarioList();
   document.querySelectorAll('.si').forEach(e=>e.classList.toggle('on',+e.dataset.k===k));
   const el=document.querySelector(`.si[data-k="${k}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
-  updateNav();refreshE();}
+  updateNav();refreshE();if(typeof saveHash==='function')saveHash();}
 function visibleList(){const q=$('sfilter').value.toLowerCase();return SC.map((sc,k)=>k).filter(k=>!q||(SC[k].t+' '+SC[k].g).toLowerCase().includes(q));}
 function updateNav(){const v=visibleList(),p=v.indexOf(SCI);$('s_cnt').textContent=p>=0?`${p+1} of ${v.length}`:`${v.length} cases`;$('s_prev').disabled=p<=0;$('s_next').disabled=p>=v.length-1&&p>=0;}
 function moveScenario(d){const v=visibleList();if(!v.length)return;let p=v.indexOf(SCI);p=p<0?0:Math.max(0,Math.min(v.length-1,p+d));loadScenario(v[p]);}
@@ -1086,7 +1394,7 @@ function setPlay(on){if(TIMER){clearTimeout(TIMER);TIMER=null;}if(on&&RS&&!RS.do
   $('r_play').textContent=TIMER?'⏸ Pause':'▶ Play';$('r_play').classList.toggle('p',true);}
 function renderRun(fwd=false){
   const L=RS.last;if(!L)return;CUR=L.S;showInstr(CUR.i,CUR.d.fmt);
-  renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);
+  renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);if(FOCUS)renderWalk(CUR);
   $('r_cyc').textContent=`${RS.cycle-1}${RS.done?' (finished)':''}`;
   const st=L.stages,cell=(n,x)=>`<div class="${n==='ID'?'id':''} ${x?'':'bub'} ${fwd&&x?'in':''}"><b>${n}</b>${x?esc(x.dis):'bubble'}${x&&x.pc!==undefined?`<br><span class="small">${hex(x.pc,3)}</span>`:''}</div>`;
   $('r_pipe').innerHTML=['IF','ID','EX','MEM','WB'].map(n=>cell(n,st[n])).join('');
@@ -1124,8 +1432,13 @@ $('svgwrap').innerHTML=buildSVG();
 const TIPS={dec:'Decoder',chk:'Illegal checks + masking',imm:'Immediate generator',rf:'Register file',fwd0:'rs1 forwarding mux',fwd1:'rs2 forwarding mux',fwd2:'rs3 forwarding mux',haz:'Hazard unit',csr:'CSR file inputs',ctrl:'Controller inputs',ex:'EX stage inputs',mem:'MEM stage inputs',wb:'WB stage inputs',ifid:'IF/ID register',idex:'ID/EX register'};
 document.querySelectorAll('#svgwrap [data-b]').forEach(g=>{const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=`${TIPS[g.dataset.b]||''}: click for details`;g.prepend(t);
   g.addEventListener('click',()=>{BLOCK=g.dataset.b;rtab(BLOCK==='idex'?'O':'D');if(CUR){renderDiagram(CUR);renderDetail(CUR);}});});
-function rtab(x){$('rtD').classList.toggle('on',x==='D');$('rtO').classList.toggle('on',x==='O');$('paneD').classList.toggle('hidden',x!=='D');$('paneO').classList.toggle('hidden',x!=='O');const P=$(x==='D'?'paneD':'paneO');P.classList.remove('fade');void P.offsetWidth;P.classList.add('fade');}
-$('rtD').onclick=()=>rtab('D');$('rtO').onclick=()=>rtab('O');
+let TAB='W';
+function rtab(x){TAB=x;['W','D','O'].forEach(y=>{$('rt'+y).classList.toggle('on',x===y);$('pane'+y).classList.toggle('hidden',x!==y);});
+  const P=$('pane'+x);P.classList.remove('fade');void P.offsetWidth;P.classList.add('fade');
+  FOCUS=x==='W';if(FOCUS&&CUR)renderWalk(CUR,true);else applyFocus();saveHash();}
+function saveHash(){try{history.replaceState(null,'','#'+new URLSearchParams({m:MODE,c:SCI,s:WSTEP,t:TAB,b:BLOCK}).toString());}catch(_){}}
+$('rtW').onclick=()=>rtab('W');$('rtD').onclick=()=>rtab('D');$('rtO').onclick=()=>rtab('O');
+$('w_prev').onclick=()=>goStep(WSTEP-1);$('w_next').onclick=()=>goStep(WSTEP+1);
 const help=on=>$('help').classList.toggle('show',on);
 $('helpbtn').onclick=()=>help(true);$('helpclose').onclick=()=>help(false);$('help').onclick=e=>{if(e.target.id==='help')help(false);};
 $('s_prev').onclick=()=>moveScenario(-1);$('s_next').onclick=()=>moveScenario(1);
@@ -1139,7 +1452,7 @@ $('r_reset').onclick=()=>{setPlay(false);resetRun();};$('r_step').onclick=()=>{s
 $('r_play').onclick=()=>setPlay(!TIMER);
 $('r_run').onclick=()=>{setPlay(false);let n=0;while(!RS.done&&n++<120){SNAP.push(structuredClone(RS));step(RS);}renderRun();};
 let MODE='E';
-function mode(m){MODE=m;if(m!=='R')setPlay(false);['E','R','A'].forEach(x=>{$('tab'+x).classList.toggle('on',x===m);$('left'+x).classList.toggle('hidden',x!==m);});
+function mode(m){MODE=m;if(typeof saveHash==='function')setTimeout(saveHash);if(m!=='R')setPlay(false);['E','R','A'].forEach(x=>{$('tab'+x).classList.toggle('on',x===m);$('left'+x).classList.toggle('hidden',x!==m);});
   if(m==='R'){if(!RS){$('pdesc').textContent=PROGS[PI].desc;resetRun();}else renderRun();}
   else if(m==='E'){refreshE();}
   else buildAssume();}
@@ -1150,12 +1463,21 @@ document.addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='?'){help(!$('help').classList.contains('show'));return;}
   if(k==='1')return mode('E');if(k==='2')return mode('R');if(k==='3')return mode('A');
-  if(k==='d'||k==='D')return rtab('D');if(k==='o'||k==='O')return rtab('O');
+  if(k==='d'||k==='D')return rtab('D');if(k==='s'||k==='S')return rtab('W');if(k==='.'||k===']')return goStep(WSTEP+1);if(k===','||k==='[')return goStep(WSTEP-1);if(k==='o'||k==='O')return rtab('O');
   if(MODE==='E'){if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();moveScenario(1);}if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();moveScenario(-1);}if(k==='/'){e.preventDefault();$('sfilter').focus();}}
   if(MODE==='R'){if(k==='ArrowRight'){e.preventDefault();setPlay(false);if(!RS.done)stepRun();}if(k==='ArrowLeft'){e.preventDefault();setPlay(false);backRun();}if(k===' '){e.preventDefault();setPlay(!TIMER);}if(k==='r'||k==='R'){setPlay(false);resetRun();}}
 });
 const bad=SELF.filter(x=>x.length).length;$('selftest').textContent=bad?`${bad} self-test failures`:`${SC.length} self-tested`;$('selftest').className='pill '+(bad?'r':'g');
-buildScenarioList();loadScenario(SC.findIndex(s=>s.t==='rs1 from EX'));FIRST=false;
+buildScenarioList();
+{const H=new URLSearchParams(location.hash.slice(1));const c=+H.get('c');
+ loadScenario(H.has('c')&&c>=0&&c<SC.length?c:SC.findIndex(s=>s.t==='rs1 from EX'));
+ if(H.has('s'))WSTEP=Math.max(0,Math.min(WSTEPS.length-1,+H.get('s')||0));
+ if(H.has('b')&&document.querySelector(`#svgwrap [data-b="${H.get('b')}"]`))BLOCK=H.get('b');
+ rtab(['W','D','O'].includes(H.get('t'))?H.get('t'):'W');
+ if(['R','A'].includes(H.get('m')))mode(H.get('m'));
+ if(H.has('nohelp'))try{localStorage.setItem('idx_help_seen','1');}catch(_){}
+}
+FIRST=false;
 try{if(!localStorage.getItem('idx_help_seen')){help(true);localStorage.setItem('idx_help_seen','1');}}catch(_){}
 </script>
 </body>
