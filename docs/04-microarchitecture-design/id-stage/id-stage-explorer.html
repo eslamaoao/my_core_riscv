@@ -16,6 +16,12 @@ header h1{font-size:16px;margin:0;white-space:nowrap}
 .tabs button.on,.rtabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .tabs kbd{margin-left:4px;opacity:.7}
 #helpbtn{border-radius:50%;width:30px;height:30px;padding:0;font-weight:700}
+#lefttog{border:1px solid var(--g2);background:#fff;border-radius:6px;width:28px;height:28px;cursor:pointer;font-weight:700;color:#555;transition:transform .35s var(--ease),background .2s}
+#lefttog:hover{border-color:var(--blue)}
+body.noleft #lefttog{transform:rotate(180deg)}
+main{transition:grid-template-columns .4s var(--ease)}
+body.noleft main{grid-template-columns:0 minmax(560px,1fr) 440px !important}
+body.noleft aside#left{padding:0;border:none}
 main{display:grid;grid-template-columns:280px minmax(560px,1fr) 440px;height:calc(100vh - 48px)}
 aside,section{overflow:hidden;padding:10px 12px;display:flex;flex-direction:column;min-height:0}
 aside#left{border-right:1px solid var(--g2)}
@@ -210,11 +216,13 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
 #svgwrap svg.focus .w:not(.hlw){opacity:.15}
 #svgwrap svg.focus>text,#svgwrap svg.focus .dot{opacity:.35}
 #svgwrap svg.focus [data-b].hl rect.box{filter:drop-shadow(0 2px 8px #2f62c866)}
+@media (max-width:1500px){main{grid-template-columns:250px minmax(500px,1fr) 390px}body.noleft main{grid-template-columns:0 minmax(500px,1fr) 390px !important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 <header>
+  <button id="lefttog" title="Hide / show the left panel (L)">⟨</button>
   <h1>RV-RT · ID stage explorer</h1>
   <div class="tabs"><button id="tabE" class="on" title="Key 1">Explore one cycle<kbd>1</kbd></button><button id="tabR" title="Key 2">Run a program<kbd>2</kbd></button><button id="tabA" title="Key 3">Assumptions &amp; gaps<kbd>3</kbd></button><button id="helpbtn" title="Help (?)">?</button></div>
 </header>
@@ -294,7 +302,7 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
     <li><b>Hover the instruction bits</b> (top) to see what each field means here. Click one to jump to the field table.</li>
     <li><b>Click any block</b> in the diagram for its details (<kbd>D</kbd>). <kbd>O</kbd> shows the whole ID/EX record. Moving dashes show which wires carry data: green = the value forwarding picked, red = stall, exception or a losing match, orange = from outside ID.</li>
     <li><b>Run a program</b> (<kbd>2</kbd>) to watch instructions flow through the pipeline: <kbd>Space</kbd> play/pause, <kbd>→</kbd> step, <kbd>←</kbd> back. The steps on the right follow the instruction in ID.</li>
-    <li><b>Edit inputs yourself</b> (bottom left) to try any instruction or pipeline state.</li>
+    <li><b>Edit inputs yourself</b> (bottom left) to try any instruction or pipeline state. <kbd>L</kbd> hides the left panel to make the diagram bigger.</li>
   </ol>
   <div style="text-align:right"><button class="b p" id="helpclose">Got it</button></div>
 </div></div>
@@ -1133,7 +1141,7 @@ function stepHTML(S,k){
     h+=`<p class="lead">→ ${S.fault?'<span class="warn">fetch fault: cause 1</span>':S.illegal?'<span class="warn">illegal: cause 2</span>':'legal'}</p>`;break;}
   case 10:{
     const keys=OUT_GROUPS.flatMap(g=>g[1]).filter(x=>!['valid','pc','pc_link','rs1_data','rs2_data','rs3_data','exc_tval','imm'].includes(x));
-    const on=keys.filter(x=>o[x]!==0&&o[x]!==null&&o[x]!==undefined),off=keys.filter(x=>!on.includes(x));
+    const on=keys.filter(x=>o[x]!==0&&o[x]!==null&&o[x]!==undefined&&!(x==='rd'&&!o.reg_write)),off=keys.filter(x=>!on.includes(x));
     if(!o.valid)h+=`<p class="warn">This cycle sends a bubble (valid = 0), so EX ignores every control signal below.</p>`;
     h+=`<p>Every control signal, what it means, and why it has this value. Active for <b>${esc(name)}</b>:</p>`+(on.length?sigRows(S,on):'<p class="small">None.</p>');
     h+=`<details class="more"><summary>The other ${off.length} signals (0 or don't care)</summary>${sigRows(S,off)}</details>`;break;}
@@ -1474,6 +1482,8 @@ function rtab(x){TAB=x;['W','D','O'].forEach(y=>{$('rt'+y).classList.toggle('on'
   const P=$('pane'+x);P.classList.remove('fade');void P.offsetWidth;P.classList.add('fade');
   FOCUS=x==='W';if(FOCUS&&CUR)renderWalk(CUR,true);else applyFocus();saveHash();}
 function saveHash(){try{history.replaceState(null,'','#'+new URLSearchParams({m:MODE,c:SCI,s:WSTEP,t:TAB,b:BLOCK}).toString());}catch(_){}}
+const toggleLeft=()=>{document.body.classList.toggle('noleft');try{localStorage.setItem('idx_noleft',document.body.classList.contains('noleft')?'1':'');}catch(_){}};
+$('lefttog').onclick=toggleLeft;try{if(localStorage.getItem('idx_noleft'))document.body.classList.add('noleft');}catch(_){}
 $('rtW').onclick=()=>rtab('W');$('rtD').onclick=()=>rtab('D');$('rtO').onclick=()=>rtab('O');
 $('w_prev').onclick=()=>goStep(WSTEP-1);$('w_next').onclick=()=>goStep(WSTEP+1);
 const help=on=>$('help').classList.toggle('show',on);
@@ -1500,7 +1510,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='?'){help(!$('help').classList.contains('show'));return;}
   if(k==='1')return mode('E');if(k==='2')return mode('R');if(k==='3')return mode('A');
-  if(k==='d'||k==='D')return rtab('D');if(k==='s'||k==='S')return rtab('W');if(k==='.'||k===']')return goStep(WSTEP+1);if(k===','||k==='[')return goStep(WSTEP-1);if(k==='o'||k==='O')return rtab('O');
+  if(k==='l'||k==='L')return toggleLeft();if(k==='d'||k==='D')return rtab('D');if(k==='s'||k==='S')return rtab('W');if(k==='.'||k===']')return goStep(WSTEP+1);if(k===','||k==='[')return goStep(WSTEP-1);if(k==='o'||k==='O')return rtab('O');
   if(MODE==='E'){if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();moveScenario(1);}if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();moveScenario(-1);}if(k==='/'){e.preventDefault();$('sfilter').focus();}}
   if(MODE==='R'){if(k==='ArrowRight'){e.preventDefault();setPlay(false);if(!RS.done)stepRun();}if(k==='ArrowLeft'){e.preventDefault();setPlay(false);backRun();}if(k===' '){e.preventDefault();setPlay(!TIMER);}if(k==='r'||k==='R'){setPlay(false);resetRun();}}
 });
