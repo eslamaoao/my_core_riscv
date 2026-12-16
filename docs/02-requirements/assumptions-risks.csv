@@ -1,0 +1,3 @@
+id,type,description,basis,owner,impact_if_false,validation_action,revisit_trigger,due_date,status
+ASM-001,Assumption,"Single in-order core meets ~1 us interrupt latency at 100 MHz",Review 1 target,TBD,"Latency requirement missed; CLIC/pipeline rework","Measure worst-case IRQ entry in RTL sim","Measured latency > 100 cycles",TBD,Open
+CON-001,Constraint,"Open-source tools and open PDK only; no fabrication",Project description,Mohamed Emadeldin,n/a,n/a,n/a,n/a,Active

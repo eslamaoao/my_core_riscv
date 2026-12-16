@@ -1,0 +1,5 @@
+# Copyrighted textbook: keep local only, never push
+docs/references/Digital Design & Computer Architecture RISC-V Edition.pdf
+
+# Personal session notes
+SESSION_HANDOFF_*.md
