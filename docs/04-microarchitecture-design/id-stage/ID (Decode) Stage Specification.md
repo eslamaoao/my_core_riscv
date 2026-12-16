@@ -2,7 +2,7 @@
 
 Dec 16, 2026 · @Islam Ashraf
 
-> **Master copy:** this Markdown file. The PDF next to it is generated from it with `scripts/spec-pdf/build_spec_pdf.sh`; edit this file, then rebuild the PDF. Never edit the PDF by hand.
+> **Master copy:** this Markdown file. The PDF next to it is generated from it; edit this file, never the PDF.
 
 ## 1. Scope and baseline
 
