@@ -1,2 +1,284 @@
-# RISC-V_RT
-Deterministic execution, low interrupt latency, predictable response and Real-Time applications.
+# RV-RT — Real-Time RISC-V Processor Core
+
+> Deterministic processing with predictable execution and bounded latency.
+
+## 1. Overview
+
+RV-RT is a real-time RISC-V processor core intended for
+time-critical embedded applications where predictable execution
+behavior and bounded response latency are essential.
+
+The core prioritizes timing determinism, interrupt responsiveness,
+and worst-case execution time analyzability over maximum average
+computational throughput.
+
+## 2. Core Identity
+
+| Attribute | Description |
+|---|---|
+| Core Name | RV-RT |
+| Full Name | Real-Time |
+| Architecture | RISC-V |
+| Core Class | Real-Time |
+| Primary Objective | Deterministic execution and predictable latency |
+| Secondary Objectives | Responsiveness and timing analyzability |
+| Target Market | Time-critical embedded systems |
+| Development Status | TBD |
+| Version | TBD |
+
+## 3. Design Objectives
+
+### Primary Objectives
+
+- Provide predictable instruction execution behavior.
+- Minimize worst-case interrupt response latency.
+- Establish bounded execution latency.
+- Minimize execution-time variability.
+- Support worst-case execution time (WCET) analysis.
+- Provide predictable memory access behavior.
+- Support time-critical task execution.
+
+### Secondary Objectives
+
+- Maintain sufficient computational performance.
+- Minimize context-switch overhead.
+- Support efficient interrupt prioritization.
+- Simplify timing verification.
+- Support real-time operating system integration.
+- Maintain reasonable power and area efficiency.
+
+### Non-Goals
+
+- Maximum average computational throughput.
+- Aggressive speculation that prevents timing analysis.
+- Uncontrolled execution-time variability.
+- Performance optimizations with unbounded timing effects.
+- Functional safety certification unless explicitly required
+  and independently demonstrated.
+
+## 4. Target Applications
+
+- Industrial automation
+- Motor control
+- Robotics
+- Automotive control systems
+- Power electronics
+- Real-time signal processing
+- Embedded control systems
+- Time-sensitive communication
+- Programmable logic controllers
+- Real-time monitoring systems
+
+## 5. Architectural Direction
+
+The following architectural characteristics are design candidates
+and are subject to architecture evaluation and approval.
+
+- Predictable in-order execution.
+- Fixed or bounded pipeline behavior.
+- Controlled instruction execution latency.
+- Deterministic interrupt handling.
+- Tightly coupled memory (TCM).
+- Predictable local memory access.
+- Configurable or lockable caches.
+- Controlled branch handling.
+- Bounded arbitration mechanisms.
+- Efficient context switching.
+- Hardware timers.
+- Interrupt prioritization and nesting.
+- Limited or controlled speculative execution.
+
+## 6. Technical Specifications
+
+| Parameter | Specification |
+|---|---|
+| Base ISA | TBD |
+| XLEN | TBD |
+| ISA Extensions | TBD |
+| Privilege Modes | TBD |
+| Pipeline Depth | TBD |
+| Execution Model | TBD |
+| Issue Width | TBD |
+| Instruction Latency Model | TBD |
+| Branch Handling | TBD |
+| Instruction Cache | TBD |
+| Data Cache | TBD |
+| Cache Locking | TBD |
+| Instruction TCM | TBD |
+| Data TCM | TBD |
+| Memory Protection | TBD |
+| Interrupt Architecture | TBD |
+| Interrupt Priority Levels | TBD |
+| Interrupt Nesting | TBD |
+| Maximum Interrupt Latency | TBD |
+| Context-Switch Support | TBD |
+| Timer Support | TBD |
+| Debug and Trace | TBD |
+| Bus Interface | TBD |
+| RTL Language | TBD |
+
+## 7. Real-Time Execution Strategy
+
+Timing predictability is the primary architectural consideration
+for RV-RT.
+
+The following areas shall be evaluated:
+
+### Execution Determinism
+
+- Instruction execution latency.
+- Pipeline stall behavior.
+- Branch execution penalties.
+- Multi-cycle instruction behavior.
+- Dependency-related delays.
+- Pipeline flush and recovery timing.
+
+### Interrupt Responsiveness
+
+- Interrupt recognition latency.
+- Interrupt entry latency.
+- Interrupt prioritization.
+- Nested interrupt behavior.
+- Interrupt return latency.
+- Context-save and restore overhead.
+- Interrupt masking behavior.
+
+### Memory Determinism
+
+- Local memory access latency.
+- Tightly coupled memory behavior.
+- Cache-related timing variability.
+- Bus arbitration latency.
+- Memory contention.
+- Peripheral access latency.
+- External memory response assumptions.
+
+### Worst-Case Execution Time
+
+The architecture shall support the development of a documented
+timing model suitable for WCET analysis.
+
+Timing bounds shall explicitly identify:
+
+- Applicable core configuration.
+- Instruction execution conditions.
+- Memory system assumptions.
+- Interrupt conditions.
+- Resource contention assumptions.
+- External interface response limits.
+- Operating frequency.
+- Applicable environmental conditions.
+
+Core-level timing guarantees shall be distinguished from
+system-level timing guarantees.
+
+## 8. Key Performance Indicators
+
+| Metric | Unit | Target | Priority |
+|---|---|---|---|
+| Maximum Interrupt Entry Latency | cycles | TBD | Critical |
+| Maximum Interrupt Return Latency | cycles | TBD | Critical |
+| Interrupt Latency Jitter | cycles | TBD | Critical |
+| Worst-Case Execution Time | cycles/µs | TBD | Critical |
+| Maximum Instruction Latency | cycles | TBD | Critical |
+| Local Memory Access Latency | cycles | TBD | Critical |
+| Maximum Bus Access Latency | cycles | TBD | Critical |
+| Context-Switch Latency | cycles | TBD | High |
+| Branch Penalty | cycles | TBD | High |
+| Execution-Time Variability | cycles | TBD | High |
+| Maximum Frequency | MHz | TBD | High |
+| Silicon Area | mm² | TBD | Medium |
+| Active Power | mW | TBD | Medium |
+
+All timing measurements and guarantees shall identify the
+applicable configuration, execution conditions, memory subsystem,
+and system integration assumptions.
+
+Measured maximum latency shall not be treated as a proven
+worst-case bound without supporting analysis.
+
+## 9. Interfaces and Integration
+
+The core shall define interfaces for:
+
+- Instruction and data memory.
+- Tightly coupled memory, if supported.
+- Interrupts and exceptions.
+- Hardware timers.
+- Clock and reset.
+- Debug and trace.
+- Real-time system interconnect.
+- Memory protection.
+- System configuration.
+
+System integration requirements shall document external
+dependencies that may affect execution-time predictability.
+
+Detailed interface definitions shall be maintained in the
+Interface Control Document.
+
+## 10. Verification Strategy
+
+Verification shall address:
+
+- RISC-V ISA compliance.
+- Functional correctness.
+- Instruction execution timing.
+- Pipeline timing behavior.
+- Interrupt response latency.
+- Interrupt prioritization and nesting.
+- Context-switch timing.
+- Memory access predictability.
+- Worst-case execution scenarios.
+- Timing boundary conditions.
+- Resource contention behavior.
+- Exception handling latency.
+- Timer correctness.
+- Timing regression testing.
+
+Where applicable, simulation shall be complemented by formal
+analysis, static timing analysis, and WCET analysis.
+
+## 11. Success Criteria
+
+RV-RT shall be considered successful when it:
+
+- Meets approved worst-case interrupt latency requirements.
+- Meets execution-time predictability requirements.
+- Demonstrates bounded behavior under specified conditions.
+- Meets approved jitter limits.
+- Provides a documented instruction timing model.
+- Supports required real-time workloads.
+- Passes the applicable ISA compliance tests.
+- Satisfies functional and timing verification requirements.
+- Documents all assumptions required for system-level timing
+  guarantees.
+
+## 12. Repository Structure
+
+    rv-rt/
+    ├── README.md
+    ├── docs/
+    ├── rtl/
+    ├── dv/
+    ├── tb/
+    ├── fw/
+    ├── scripts/
+    ├── constraints/
+    ├── benchmarks/
+    └── reports/
+
+## 13. Documentation
+
+- [Engineering Documentation](./docs/README.md)
+- [Requirements Specification](./docs/02-requirements/)
+- [Architecture Decisions](./docs/05-architecture-decisions/)
+- [Architecture Specification](./docs/06-top-level-architecture/)
+- [Microarchitecture](./docs/11-microarchitecture-design/)
+- [Verification Plan](./docs/12-verification-validation/)
+- [Integration Guide](./docs/16-integration-bringup/)
+- [Release Package](./docs/17-release-package/)
+
+## 14. License
+
+TBD.
