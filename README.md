@@ -537,13 +537,13 @@ RV-RT shall be considered successful when it:
 ## 13. Documentation
 
 - [Engineering Documentation](./docs/README.md)
-- [Requirements Specification](./docs/02-requirements/)
-- [Architecture Decisions](./docs/05-architecture-decisions/)
-- [Architecture Specification](./docs/06-top-level-architecture/)
-- [Microarchitecture](./docs/11-microarchitecture-design/)
-- [Verification Plan](./docs/12-verification-validation/)
-- [Integration Guide](./docs/16-integration-bringup/)
-- [Release Package](./docs/17-release-package/)
+- [Requirements Specification](./docs/01-requirements/)
+- [Architecture Decisions](./docs/02-architecture-decisions/)
+- [Architecture Specification](./docs/03-top-level-architecture/)
+- [Microarchitecture](./docs/04-microarchitecture-design/)
+- [Verification Plan](./docs/05-verification-validation/)
+- [Integration Guide](./docs/06-integration-bringup/)
+- [Release Package](./docs/07-release-package/)
 
 ## 14. License
 
@@ -557,13 +557,13 @@ TBD.
 ## 13. Documentation
 
 - [Engineering Documentation](./docs/README.md)
-- [Requirements Specification](./docs/02-requirements/)
-- [Architecture Decisions](./docs/05-architecture-decisions/)
-- [Architecture Specification](./docs/06-top-level-architecture/)
-- [Microarchitecture](./docs/11-microarchitecture-design/)
-- [Verification Plan](./docs/12-verification-validation/)
-- [Integration Guide](./docs/16-integration-bringup/)
-- [Release Package](./docs/17-release-package/)
+- [Requirements Specification](./docs/01-requirements/)
+- [Architecture Decisions](./docs/02-architecture-decisions/)
+- [Architecture Specification](./docs/03-top-level-architecture/)
+- [Microarchitecture](./docs/04-microarchitecture-design/)
+- [Verification Plan](./docs/05-verification-validation/)
+- [Integration Guide](./docs/06-integration-bringup/)
+- [Release Package](./docs/07-release-package/)
 
 ## 14. License
 
