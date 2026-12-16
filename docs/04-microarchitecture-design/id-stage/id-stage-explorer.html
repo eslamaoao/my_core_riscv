@@ -216,6 +216,8 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
 .imap div{font-size:10px}
 .imap .h{font-size:8.5px}
 #bitstrip [data-n]{cursor:pointer}
+#bitstrip .sdim{opacity:.3}
+#bitstrip .fl div,#bitstrip .bits div{transition:opacity .4s var(--ease),background .3s,transform .15s,flex-grow .45s var(--ease)}
 #bitstrip .bits div[data-n]:hover{box-shadow:inset 0 0 0 2px var(--blue);transform:translateY(-1px)}
 #bitstrip .bits div{transition:background .3s,transform .15s}
 #bitstrip .fl div.fhl,#bitstrip .bits div.fhl{box-shadow:inset 0 0 0 2px #e67e22;filter:saturate(1.6)}
@@ -1084,10 +1086,10 @@ const WSTEPS=[
  {t:'Overview',f:null},
  {t:'The 32-bit word',f:{b:['ifid','dec'],w:['w_instr','w_pc'],l:[0,15]}},
  {t:'Split into fields',f:{b:['dec'],w:['w_instr'],l:[1,2,3,4,7]}},
- {t:'Opcode → family',f:{b:['dec'],w:[],l:[1,6,7]}},
- {t:'funct3 / funct7 → instruction',f:{b:['dec'],w:[],l:[1,2,5]}},
- {t:'Build the immediate',f:{b:['dec','imm'],w:['w_immsel','w_imm_out'],l:[11]}},
- {t:'Read the registers',f:{b:['dec','rf','wb'],w:['w_raddr','w_wbw','bus_wb',...RF3],l:[3,4,8]}},
+ {t:'Opcode → family',f:{b:['dec'],w:[],l:[1,6,7],fd:['opcode']}},
+ {t:'funct3 / funct7 → instruction',f:{b:['dec'],w:[],l:[1,2,5],fd:['opcode','funct3','funct7','funct5','fmt','rm','imm[11:0]','csr','shamt','rs2']}},
+ {t:'Build the immediate',f:{b:['dec','imm'],w:['w_immsel','w_imm_out'],l:[11],fd:['imm*','shamt','rs1 / uimm']}},
+ {t:'Read the registers',f:{b:['dec','rf','wb'],w:['w_raddr','w_wbw','bus_wb',...RF3],l:[3,4,8],fd:['rs1','rs2','rs3','rs1 / uimm']}},
  {t:'Forwarding: newest value wins',f:{b:['fwd0','fwd1','fwd2','rf','ex','mem','wb'],w:[...RF3,...TAPS,...MO3,'bus_ex','bus_mem','bus_wb']}},
  {t:'Hazards: stall or go?',f:{b:['haz','ex','ctrl','dec'],w:['w_hazin','w_exhaz','w_ctrlin','w_stall','w_valid','bus_ex'],l:[8]}},
  {t:'Is it legal?',f:{b:['chk','csr','dec'],w:['w_ctrl','w_csr','w_exc_out'],l:[5]}},
@@ -1166,7 +1168,9 @@ function applyFocus(){
   HL=new Set(st?st.w:[]);svg.classList.toggle('focus',!!st);
   document.querySelectorAll('#svgwrap [data-b]').forEach(g=>g.classList.toggle('hl',!!st&&st.b.includes(g.dataset.b)));
   document.querySelectorAll('#svgwrap .w').forEach(w=>w.classList.toggle('hlw',HL.has(w.id)));
-  for(let k=0;k<16;k++){const e=$('dec_l'+k);if(e)e.classList.toggle('lhl',!!st&&!!st.l&&st.l.includes(k));}}
+  for(let k=0;k<16;k++){const e=$('dec_l'+k);if(e)e.classList.toggle('lhl',!!st&&!!st.l&&st.l.includes(k));}
+  const fd=st&&st.fd,inF=n=>fd.some(x=>x.endsWith('*')?n.startsWith(x.slice(0,-1)):x===n);
+  if(STRIP)[...STRIP.fl,...STRIP.bits].forEach(e=>e.classList.toggle('sdim',!!fd&&!!e.dataset.n&&!inF(e.dataset.n)));}
 function renderWalk(S,anim){
   const n=WSTEPS.length;
   $('w_title').innerHTML=WSTEP?`<span class="num">${WSTEP}</span>${esc(WSTEPS[WSTEP].t)}`:esc(WSTEPS[0].t);
@@ -1332,12 +1336,12 @@ function showInstr(i,fmt,bub){
     STRIP.fl.forEach(e=>e.onclick=()=>goStep(2));
     STRIP.bits.forEach((e,j)=>e.onclick=()=>{if(MODE!=='E'){goStep(2);return;}flipBit(31-j);});}
   STRIP.fl.forEach((e,k)=>{const r=L[k];
-    if(r){e.textContent=r[2];e.dataset.n=r[2];e.className='c'+(k%8);e.style.flexGrow=String(r[0]-r[1]+1);e.style.opacity='1';e.title=`${r[2]} = inst[${r[0]}:${r[1]}]`;}
+    if(r){e.textContent=r[2];e.dataset.n=r[2];e.className='c'+(k%8);e.style.flexGrow=String(r[0]-r[1]+1);e.style.opacity='';e.title=`${r[2]} = inst[${r[0]}:${r[1]}]`;}
     else{e.removeAttribute('data-n');e.style.flexGrow='0';e.style.opacity='0';}});
   STRIP.bits.forEach((e,j)=>{const b=31-j,k=L.findIndex(([hi,lo])=>b<=hi&&b>=lo),v=String((i>>>b)&1);
     e.className='c'+(k%8);e.dataset.n=L[k][2];e.title=`bit ${b} (${L[k][2]})`;
     if(e.textContent!==v){e.textContent=v;if(STRIP.prev!==null){void e.offsetWidth;e.classList.add('bflip');}}});
-  STRIP.prev=i;$('fieldcap').textContent=FIELDHINT;}
+  STRIP.prev=i;$('fieldcap').textContent=FIELDHINT;if(typeof applyFocus==='function')applyFocus();}
 function flipBit(b){const before=disasm(E.instr);E.instr=(E.instr^(1<<b))>>>0;toForm();SCI=-1;
   document.querySelectorAll('.si').forEach(e=>e.classList.remove('on'));updateNav();
   $('note').innerHTML=`<b>Custom: you flipped bit ${b}</b>${esc(before)} → ${esc(disasm(E.instr))}. Click it again to flip it back.`;
