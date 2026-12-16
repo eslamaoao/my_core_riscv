@@ -129,8 +129,11 @@ tr.gh td{background:#eef0f4 !important;font-weight:600;font-size:11px;text-trans
 .bits{display:grid;grid-template-columns:repeat(32,1fr);gap:1px;margin:2px 0 1px}
 .bits div{text-align:center;font-family:Consolas,monospace;font-size:11px;padding:1px 0;border-radius:2px;transition:background .3s}
 .bits .h{font-size:9px;color:#777;background:none}
-.fl{display:flex;gap:1px;margin-bottom:1px}
-.fl div{text-align:center;font-size:10.5px;padding:1px 0;border-radius:2px;overflow:hidden;white-space:nowrap;transition:flex .35s var(--ease)}
+.fl{display:flex;gap:0;margin-bottom:1px}
+.fl div{box-shadow:inset -1px 0 #fff}
+.fl div{text-align:center;font-size:10.5px;padding:1px 0;border-radius:2px;overflow:hidden;white-space:nowrap;flex:1 1 0;min-width:0;transition:flex-grow .45s var(--ease),opacity .3s,background .3s}
+.bits div.bflip{animation:bflip .7s var(--ease)}
+@keyframes bflip{0%{background:#ffb84d;transform:translateY(-3px)}}
 .c0{background:#e3edfd}.c1{background:#fde7d0}.c2{background:#e2f3e4}.c3{background:#f3e2f7}.c4{background:#fff2b3}.c5{background:#dff4f7}.c6{background:#f8dede}.c7{background:#e9e9e9}
 .ctrl{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .speed{display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin:2px 0 4px}
@@ -266,7 +269,7 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
   <div id="note"></div>
   <div id="instrbar"><span class="dis" id="c_dis"></span><div style="flex:1;min-width:0"><div id="bitstrip"></div><div id="fieldcap"></div></div></div>
   <div id="svgwrap"></div>
-  <div class="hint"><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--blue);vertical-align:middle;margin-right:3px"></i> active</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--grn);vertical-align:middle;margin-right:3px"></i> selected forwarding input</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red);vertical-align:middle;margin-right:3px"></i> stall / exception / losing match</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--ora);vertical-align:middle;margin-right:3px"></i> from outside ID</span><span style="margin-left:auto">Click any block for its details · <kbd>?</kbd> help</span></div>
+  <div class="hint"><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--blue);vertical-align:middle;margin-right:3px"></i> active</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--grn);vertical-align:middle;margin-right:3px"></i> selected forwarding input</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red);vertical-align:middle;margin-right:3px"></i> stall / exception / losing match</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--ora);vertical-align:middle;margin-right:3px"></i> from outside ID</span><span style="margin-left:auto">Click a block for details · <kbd>.</kbd> next step · <kbd>?</kbd> help</span></div>
 </section>
 <aside id="right">
   <div id="stallbox"></div>
@@ -278,12 +281,14 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
 </main>
 <div id="help"><div class="card">
   <h3>How to use the explorer</h3>
+  <p class="small" style="margin:0 0 6px">This page is a live model of the RV-RT decode (ID) stage. Everything you see is computed from the instruction and the pipeline state.</p>
   <ol>
-    <li><b>Pick a corner case</b> on the left, or walk through them with <kbd>←</kbd> <kbd>→</kbd> (or the Prev / Next buttons). Press <kbd>/</kbd> to search.</li>
-    <li><b>Watch the diagram.</b> Moving dashes show which wires carry data this cycle. A green mux input is the value forwarding picked; red means a stall, an exception, or an older match that lost.</li>
-    <li><b>Click any block</b> (decoder, a mux, the hazard unit…) to see how it works with the live values. <kbd>O</kbd> shows the whole ID/EX record.</li>
-    <li><b>Run a program</b> (<kbd>2</kbd>) to see instructions flow through the pipeline: <kbd>Space</kbd> play/pause, <kbd>→</kbd> step, <kbd>←</kbd> back.</li>
-    <li><b>Edit inputs yourself</b> (bottom left) to try any case not in the list.</li>
+    <li><b>Pick a corner case</b> on the left, or walk through them with <kbd>←</kbd> <kbd>→</kbd> (or Prev / Next). <kbd>/</kbd> searches.</li>
+    <li><b>Follow the steps</b> on the right: <b>Step by step</b> explains how ID turns the 32 bits into the ID/EX record, one idea per step. <kbd>.</kbd> next, <kbd>,</kbd> back. The diagram dims everything except what the step talks about.</li>
+    <li><b>Hover the instruction bits</b> (top) to see what each field means here. Click one to jump to the field table.</li>
+    <li><b>Click any block</b> in the diagram for its details (<kbd>D</kbd>). <kbd>O</kbd> shows the whole ID/EX record. Moving dashes show which wires carry data: green = the value forwarding picked, red = stall, exception or a losing match, orange = from outside ID.</li>
+    <li><b>Run a program</b> (<kbd>2</kbd>) to watch instructions flow through the pipeline: <kbd>Space</kbd> play/pause, <kbd>→</kbd> step, <kbd>←</kbd> back. The steps on the right follow the instruction in ID.</li>
+    <li><b>Edit inputs yourself</b> (bottom left) to try any instruction or pipeline state.</li>
   </ol>
   <div style="text-align:right"><button class="b p" id="helpclose">Got it</button></div>
 </div></div>
@@ -860,7 +865,7 @@ function fmtOut(k,v){
 let PREV=null;
 function renderOutputs(S){
   const o=S.o;
-  $('stallbox').innerHTML=`<div class="row"><span class="pill ${S.id_stall?'r':'g'}">id_stall = ${S.id_stall?1:0}</span><span class="pill ${o.valid?'g':'n'}">valid = ${o.valid}</span>${S.kill?`<span class="pill r">exception cause ${o.exc_cause}</span>`:''}</div><div class="small">${S.reasons.length?S.reasons.map(esc).join('<br>'):'Normal cycle: the record goes into ID/EX (see the outputs tab).'}</div>`;
+  $('stallbox').innerHTML=`<div class="row"><span class="pill ${S.id_stall?'r':'g'}">id_stall = ${S.id_stall?1:0}</span><span class="pill ${o.valid?'g':'n'}">valid = ${o.valid}</span>${S.kill?`<span class="pill r">exception cause ${o.exc_cause}</span>`:''}</div><div class="small">${S.reasons.length?S.reasons.map(esc).join('<br>'):'Normal cycle: the record goes into ID/EX (see the ID/EX record tab).'}</div>`;
   let h='<thead><tr><th>Signal</th><th>Bits</th><th>Value</th></tr></thead><tbody>';
   OUT_GROUPS.forEach(([g,ks])=>{h+=`<tr class="gh"><td colspan="3">${g}</td></tr>`;
     ks.forEach(k=>{const v=o[k];const nz=v!==0&&v!==null;const chg=PREV&&PREV[k]!==v;const dim=!o.valid&&k!=='valid';
@@ -914,7 +919,9 @@ function rowMatch(r,d){if(!d.name||S_BAD(d))return false;if(d.md_en)return r[0].
   return false;}
 const S_BAD=d=>!d.name||d.name.startsWith('(');
 function fieldRole(S,op){const d=S.d;
-  if(op==='rs3')return 'funct7 / other bits';if(d.fmt==='U'||d.fmt==='J')return 'immediate bits';
+  if(d.dk==='SYS'||d.dk==='FENCE')return 'fixed bits';
+  if(op==='rs3')return ['U','J','I','S','B'].includes(d.fmt)?'immediate bits':d.fmt==='CSR'?'CSR address bits':d.fmt==='AMO'?'the funct5 (atomic operation) bits':'funct7 bits';
+  if(d.fmt==='U'||d.fmt==='J')return 'immediate bits';
   if(op==='rs2'&&d.fmt==='I')return 'immediate bits';if(op==='rs2'&&d.fmt==='IS')return 'the shift amount';
   if(op==='rs1'&&d.dk==='CSRI')return 'the 5-bit uimm';if(op==='rs2'&&(d.dk==='FP1'||d.dk==='LR'))return 'a fixed sub-opcode';
   if(op==='rs2'&&d.fmt==='CSR')return 'CSR address bits';
@@ -1110,6 +1117,7 @@ function stepHTML(S,k){
   case 8:{
     h+=`<p>ID asks: can this instruction leave now? It must wait if a value it needs is not ready (load-use), if EX is busy, or if the controller says halt. A flush throws it away instead.</p>`;
     h+=tbl([['Load-use',yes(S.load_use),S.load_use?`EX is a load into x${c.ex_rd}, which this instruction reads`:'No load in EX writes a register we read'],['EX busy',yes(c.ex_busy),'Divider or FPU still working'],['Halt',yes(c.halt),'A status CSR instruction is in EX, MEM or WB'],['Flush',yes(c.flush),'Taken branch, jump, trap, MRET or FENCE.I'],['if_valid',c.if_valid?'1':'<span class="pill n">0</span>','A bubble never stalls']],['Condition','Now','Meaning']);
+    h+=`<p class="small">In RTL terms:<br><code>load_use = ex_valid &amp; ex_is_load &amp; ex_rd ≠ 0 &amp; ((uses_rs1 &amp; ex_rd = rs1) | (uses_rs2 &amp; ex_rd = rs2) | (uses_rs3 &amp; ex_rd = rs3))</code><br><code>id_stall = if_valid &amp; !flush &amp; (load_use | ex_busy | halt)</code><br><code>valid = if_valid &amp; !flush &amp; !id_stall</code></p>`;
     h+=`<p class="lead">→ id_stall = <b>${S.id_stall?1:0}</b>, valid = <b>${o.valid}</b></p><p class="small">${S.id_stall?'The PC and IF/ID hold their values, and a bubble goes to EX.':o.valid?'The instruction moves on to EX at the clock edge.':c.flush?'Flush beats stall: the instruction is dropped.':'Nothing to send.'}</p>`;break;}
   case 9:{
     h+=`<p>Seven checks run in parallel with decoding. If any fails (or IF reported a fetch fault), the instruction becomes an exception: it keeps moving but all its side effects are cleared, and it traps at WB.</p>`;
@@ -1216,14 +1224,31 @@ const E=BASE();let SCI=-1;
 const INP=['instr','pc','orig','ex_result','mem_result','wb_data'],CHK=['if_valid','comp','illegal_c','fetch_fault','tw','flush','halt','ex_valid','ex_reg_write','ex_is_load','ex_busy','mem_reg_write','wb_we'],NUM=['ex_rd','mem_rd','wb_rd'];
 function toForm(){INP.forEach(k=>$('i_'+k).value=hex(E[k],k==='orig'?4:8));CHK.forEach(k=>$('i_'+k).checked=!!E[k]);NUM.forEach(k=>$('i_'+k).value=E[k]);$('i_priv').value=E.priv_m;$('i_frm').value=E.frm;}
 function fromForm(){INP.forEach(k=>E[k]=parseHex($('i_'+k).value));CHK.forEach(k=>E[k]=$('i_'+k).checked?1:0);NUM.forEach(k=>E[k]=Math.max(0,Math.min(31,parseInt($('i_'+k).value)||0)));E.priv_m=+$('i_priv').value;E.frm=+$('i_frm').value;}
-function showInstr(i,fmt){$('c_dis').textContent=disasm(i);$('bitstrip').innerHTML=bitStrip(i,fmt);$('fieldcap').textContent=FIELDHINT;
-  $('bitstrip').querySelectorAll('[data-n]').forEach(e=>{e.onmouseenter=()=>hlField(e.dataset.n);e.onmouseleave=()=>hlField(null);e.onclick=()=>goStep(2);});}
+let STRIP=null;
+function showInstr(i,fmt){
+  setText('c_dis',disasm(i));
+  const L=LAYOUT[fmt]||LAYOUT.R,B=$('bitstrip');
+  if(!STRIP){B.innerHTML='<div class="fl"></div><div class="bits"></div><div class="bits"></div>';
+    const fl=B.children[0],bits=B.children[1];
+    for(let k=0;k<8;k++)fl.appendChild(document.createElement('div'));
+    for(let b=31;b>=0;b--)bits.appendChild(document.createElement('div'));
+    B.children[2].innerHTML=Array.from({length:32},(_,j)=>{const b=31-j;return `<div class="h">${b%4===0||b===31?b:''}</div>`;}).join('');
+    STRIP={fl:[...fl.children],bits:[...bits.children],prev:null};
+    [...STRIP.fl,...STRIP.bits].forEach(e=>{e.onmouseenter=()=>{if(e.dataset.n)hlField(e.dataset.n);};e.onmouseleave=()=>hlField(null);e.onclick=()=>goStep(2);});}
+  STRIP.fl.forEach((e,k)=>{const r=L[k];
+    if(r){e.textContent=r[2];e.dataset.n=r[2];e.className='c'+(k%8);e.style.flexGrow=String(r[0]-r[1]+1);e.style.opacity='1';e.title=`${r[2]} = inst[${r[0]}:${r[1]}]`;}
+    else{e.removeAttribute('data-n');e.style.flexGrow='0';e.style.opacity='0';}});
+  STRIP.bits.forEach((e,j)=>{const b=31-j,k=L.findIndex(([hi,lo])=>b<=hi&&b>=lo),v=String((i>>>b)&1);
+    e.className='c'+(k%8);e.dataset.n=L[k][2];e.title=`bit ${b} (${L[k][2]})`;
+    if(e.textContent!==v){e.textContent=v;if(STRIP.prev!==null){void e.offsetWidth;e.classList.add('bflip');}}});
+  STRIP.prev=i;$('fieldcap').textContent=FIELDHINT;}
+function setText(id,t){const e=$(id);if(e.textContent===t)return;e.textContent=t;e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade');}
 function refreshE(){CUR=computeID(E);$('i_dis').textContent=disasm(E.instr);showInstr(E.instr,CUR.d.fmt);renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);if(FOCUS)renderWalk(CUR);}
 function loadScenario(k){SCI=k;const sc=SC[k];Object.assign(E,ctxFrom(sc));toForm();
   const bad=SELF[k];$('note').innerHTML=`<b>${esc(sc.g)} · ${esc(sc.t)}</b>${esc(sc.n||'')}${bad.length?`<div class="warn">Self-test mismatch: ${esc(bad.join('; '))}</div>`:''}`;
   CLOSED.delete(sc.g);if(!document.querySelector(`.si[data-k="${k}"]`)||document.querySelector('.sg.closed'))buildScenarioList();
   document.querySelectorAll('.si').forEach(e=>e.classList.toggle('on',+e.dataset.k===k));
-  const el=document.querySelector(`.si[data-k="${k}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  const el=document.querySelector(`.si[data-k="${k}"]`);if(el)el.scrollIntoView({block:FIRST?'center':'nearest',behavior:FIRST?'auto':'smooth'});
   updateNav();refreshE();if(typeof saveHash==='function')saveHash();}
 function visibleList(){const q=$('sfilter').value.toLowerCase();return SC.map((sc,k)=>k).filter(k=>!q||(SC[k].t+' '+SC[k].g).toLowerCase().includes(q));}
 function updateNav(){const v=visibleList(),p=v.indexOf(SCI);$('s_cnt').textContent=p>=0?`${p+1} of ${v.length}`:`${v.length} cases`;$('s_prev').disabled=p<=0;$('s_next').disabled=p>=v.length-1&&p>=0;}
