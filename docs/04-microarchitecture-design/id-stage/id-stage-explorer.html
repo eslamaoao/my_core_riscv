@@ -208,6 +208,8 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
 .imap div{font-size:10px}
 .imap .h{font-size:8.5px}
 #bitstrip [data-n]{cursor:pointer}
+#bitstrip .bits div[data-n]:hover{box-shadow:inset 0 0 0 2px var(--blue);transform:translateY(-1px)}
+#bitstrip .bits div{transition:background .3s,transform .15s}
 #bitstrip .fl div.fhl,#bitstrip .bits div.fhl{box-shadow:inset 0 0 0 2px #e67e22;filter:saturate(1.6)}
 #fieldcap{font-size:11.5px;color:#444;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* diagram focus while walking through the steps */
@@ -299,7 +301,7 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
   <ol>
     <li><b>Pick a corner case</b> on the left, or walk through them with <kbd>←</kbd> <kbd>→</kbd> (or Prev / Next). <kbd>/</kbd> searches.</li>
     <li><b>Follow the steps</b> on the right: <b>Step by step</b> explains how ID turns the 32 bits into the ID/EX record, one idea per step. <kbd>.</kbd> next, <kbd>,</kbd> back. The diagram dims everything except what the step talks about.</li>
-    <li><b>Hover the instruction bits</b> (top) to see what each field means here. Click one to jump to the field table.</li>
+    <li><b>Hover the instruction bits</b> (top) to see what each field means here. <b>Click a bit to flip it</b> and watch the whole stage react. Click a field name for the field table.</li>
     <li><b>Click any block</b> in the diagram for its details (<kbd>D</kbd>). <kbd>O</kbd> shows the whole ID/EX record. Moving dashes show which wires carry data: green = the value forwarding picked, red = stall, exception or a losing match, orange = from outside ID.</li>
     <li><b>Run a program</b> (<kbd>2</kbd>) to watch instructions flow through the pipeline: <kbd>Space</kbd> play/pause, <kbd>→</kbd> step, <kbd>←</kbd> back. The steps on the right follow the instruction in ID.</li>
     <li><b>Edit inputs yourself</b> (bottom left) to try any instruction or pipeline state. <kbd>L</kbd> hides the left panel to make the diagram bigger.</li>
@@ -377,7 +379,7 @@ function decode(i,c){
     if(rm===7){ if(c.frm>=5){ck[4]={s:'fail',why:`rm = 111 (dynamic) but frm = ${bin(c.frm,3)} is reserved`};d.fp_rm=c.frm;return;}
       ck[4]={s:'pass',why:`rm = 111 (dynamic): uses frm = ${bin(c.frm,3)} (${RM_NAMES[c.frm]})`};d.fp_rm=c.frm;return;}
     ck[4]={s:'pass',why:`static rm = ${bin(rm,3)} (${RM_NAMES[rm]})`};d.fp_rm=rm;};
-  if((i&3)!==3){unk('inst[1:0] ≠ 11: not a 32-bit encoding. IF should have expanded a 16-bit instruction; ID only decodes 32-bit words');}
+  if((i&3)!==3){unk('inst[1:0] ≠ 11: not a 32-bit encoding. IF should have expanded a 16-bit instruction; ID only decodes 32-bit words');ck[3]={s:'n/a',why:'inst[1:0] ≠ 11: not a 32-bit or longer encoding (check 1 catches it)'};}
   else if(((i>>>2)&7)===7){ck[3]={s:'fail',why:i===0xFFFFFFFF?'0xFFFFFFFF (all ones) is reserved':'inst[4:2] = 111: this is a 48-bit or longer encoding'};d.name='(long encoding)';ck[1]={s:'n/a',why:'Caught by check 3 first'};}
   else switch(f.opcode){
     case 0x37: set({name:'LUI',fmt:'U',dk:'U',group:'LUI',imm_sel:'U',alu_op:'PASS_B',alu_src_a:'ZERO',alu_src_b:'IMM',reg_write:1,wb_sel:'ALU'});break;
@@ -1177,7 +1179,7 @@ function hlField(n){document.querySelectorAll('#bitstrip [data-n]').forEach(e=>e
   document.querySelectorAll('#w_body tr[data-n]').forEach(e=>e.classList.toggle('fhl',e.dataset.n===n));
   if(!CUR)return;const L=LAYOUT[CUR.d.fmt]||LAYOUT.R,r=L.find(x=>x[2]===n);
   $('fieldcap').innerHTML=r?`<b>${esc(n)}</b> <span class="mono">[${r[0]}:${r[1]}] = ${bin(fieldVal(CUR.i,r[0],r[1]),r[0]-r[1]+1)}</span> · ${esc(fieldMeaning(n,fieldVal(CUR.i,r[0],r[1]),CUR))}`:FIELDHINT;}
-const FIELDHINT='Hover a field to see what it means · click it for the full field table';
+const FIELDHINT='Hover a field to see what it means · click a bit to flip it · click a field name for the field table';
 
 /* ===================== detail panel ===================== */
 function tbl(rows,head){return `<table>${head?`<thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
@@ -1254,7 +1256,9 @@ function showInstr(i,fmt,bub){
     for(let b=31;b>=0;b--)bits.appendChild(document.createElement('div'));
     B.children[2].innerHTML=Array.from({length:32},(_,j)=>{const b=31-j;return `<div class="h">${b%4===0||b===31?b:''}</div>`;}).join('');
     STRIP={fl:[...fl.children],bits:[...bits.children],prev:null};
-    [...STRIP.fl,...STRIP.bits].forEach(e=>{e.onmouseenter=()=>{if(e.dataset.n)hlField(e.dataset.n);};e.onmouseleave=()=>hlField(null);e.onclick=()=>goStep(2);});}
+    [...STRIP.fl,...STRIP.bits].forEach(e=>{e.onmouseenter=()=>{if(e.dataset.n)hlField(e.dataset.n);};e.onmouseleave=()=>hlField(null);});
+    STRIP.fl.forEach(e=>e.onclick=()=>goStep(2));
+    STRIP.bits.forEach((e,j)=>e.onclick=()=>{if(MODE!=='E'){goStep(2);return;}flipBit(31-j);});}
   STRIP.fl.forEach((e,k)=>{const r=L[k];
     if(r){e.textContent=r[2];e.dataset.n=r[2];e.className='c'+(k%8);e.style.flexGrow=String(r[0]-r[1]+1);e.style.opacity='1';e.title=`${r[2]} = inst[${r[0]}:${r[1]}]`;}
     else{e.removeAttribute('data-n');e.style.flexGrow='0';e.style.opacity='0';}});
@@ -1262,6 +1266,10 @@ function showInstr(i,fmt,bub){
     e.className='c'+(k%8);e.dataset.n=L[k][2];e.title=`bit ${b} (${L[k][2]})`;
     if(e.textContent!==v){e.textContent=v;if(STRIP.prev!==null){void e.offsetWidth;e.classList.add('bflip');}}});
   STRIP.prev=i;$('fieldcap').textContent=FIELDHINT;}
+function flipBit(b){const before=disasm(E.instr);E.instr=(E.instr^(1<<b))>>>0;toForm();SCI=-1;
+  document.querySelectorAll('.si').forEach(e=>e.classList.remove('on'));updateNav();
+  $('note').innerHTML=`<b>Custom: you flipped bit ${b}</b>${esc(before)} → ${esc(disasm(E.instr))}. Click it again to flip it back.`;
+  refreshE();hlField(STRIP.bits[31-b].dataset.n);saveHash();}
 function setText(id,t){const e=$(id);if(e.textContent===t)return;e.textContent=t;e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade');}
 function refreshE(){CUR=computeID(E);$('i_dis').textContent=disasm(E.instr);showInstr(E.instr,CUR.d.fmt);renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);if(FOCUS)renderWalk(CUR);}
 function loadScenario(k){SCI=k;const sc=SC[k];Object.assign(E,ctxFrom(sc));toForm();
