@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RV-RT ID Stage Explorer</title>
+<style>
+:root{--blue:#2f62c8;--blue-l:#e3edfd;--grn:#1e8449;--grn-l:#e6f5ec;--red:#c0392b;--red-l:#fdecea;--ora:#b06d00;--ora-l:#fff4e0;--g1:#f6f7f9;--g2:#e6e8ec;--txt:#1b1f24;--ease:cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:13px/1.45 "Segoe UI",Arial,sans-serif;color:var(--txt);background:#fff;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:7px 14px;border-bottom:1px solid var(--g2);background:var(--g1);height:48px}
+header h1{font-size:16px;margin:0;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs button,.rtabs button{border:1px solid var(--g2);background:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit;transition:background .25s var(--ease),color .25s,border-color .25s}
+.tabs button:hover,.rtabs button:hover{border-color:var(--blue)}
+.tabs button.on,.rtabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs kbd{margin-left:4px;opacity:.7}
+#helpbtn{border-radius:50%;width:30px;height:30px;padding:0;font-weight:700}
+main{display:grid;grid-template-columns:300px minmax(600px,1fr) 390px;height:calc(100vh - 48px)}
+aside,section{overflow:hidden;padding:10px 12px;display:flex;flex-direction:column;min-height:0}
+aside#left{border-right:1px solid var(--g2)}
+aside#right{border-left:1px solid var(--g2)}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}
+.scroll{overflow:auto;min-height:0}
+h2{font-size:12px;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.05em;color:#555}
+h2:first-child{margin-top:0}
+h3{font-size:14px;margin:2px 0 6px}
+.mono,code,input.mono{font-family:Consolas,"Cascadia Mono",monospace}
+code{background:var(--g1);padding:0 3px;border-radius:3px}
+.row{display:flex;gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap}
+.row label{min-width:88px;color:#333}
+input[type=text],input[type=number],select{font:inherit;padding:4px 6px;border:1px solid #c9ccd2;border-radius:5px;transition:border-color .2s}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2f62c822}
+input.hex{width:112px}
+input.reg{width:52px}
+.grp{border:1px solid var(--g2);border-radius:6px;padding:6px 8px;margin:6px 0;background:#fff}
+.grp .t{font-weight:600;font-size:12px;margin-bottom:2px}
+.grp.ext{border-color:#e7c891;background:var(--ora-l)}
+.chk{display:inline-flex;align-items:center;gap:3px;margin-right:8px;cursor:pointer}
+button.b{border:1px solid #c9ccd2;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;transition:background .2s,border-color .2s,transform .1s}
+button.b:hover{background:var(--g1);border-color:var(--blue)}
+button.b:active{transform:scale(.96)}
+button.b.p{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.b.p:hover{background:#244fa6}
+button.b:disabled{opacity:.4;cursor:default}
+.nav{display:flex;align-items:center;gap:6px;margin:6px 0}
+.nav .cnt{flex:1;text-align:center;font-size:12px;color:#555}
+#scen{flex:1}
+.sg{margin:6px 0 2px;font-weight:600;font-size:12px;color:#333;cursor:pointer;user-select:none;display:flex;gap:6px;align-items:center;padding:3px 4px;border-radius:4px;transition:background .2s}
+.sg:hover{background:var(--g1)}
+.sg .car{display:inline-block;transition:transform .25s var(--ease);font-size:10px;color:#777}
+.sg.closed .car{transform:rotate(-90deg)}
+.sg .n{margin-left:auto;font-weight:400;color:#888;font-size:11px}
+.sgb{overflow:hidden;transition:max-height .3s var(--ease),opacity .3s;opacity:1}
+.sg.closed+.sgb{max-height:0 !important;opacity:0}
+.si{padding:4px 8px;border-radius:5px;cursor:pointer;display:flex;gap:6px;align-items:baseline;transition:background .2s,padding-left .2s}
+.si:hover{background:var(--g1);padding-left:11px}
+.si.on{background:var(--blue-l);box-shadow:inset 3px 0 0 var(--blue)}
+.si .ok{font-size:10px;color:var(--grn);margin-left:auto}
+.si .bad{font-size:10px;color:var(--red);margin-left:auto}
+details.inp{border-top:1px solid var(--g2);margin-top:6px;padding-top:6px}
+details.inp summary{cursor:pointer;font-weight:600;font-size:12px;color:#333;padding:4px 0;list-style:none}
+details.inp summary::before{content:'▸ ';display:inline-block;transition:transform .2s}
+details.inp[open] summary::before{transform:rotate(90deg)}
+details.inp .body{max-height:42vh;overflow:auto}
+#note{border-left:4px solid var(--blue);background:var(--blue-l);padding:6px 10px;border-radius:5px;margin-bottom:6px;min-height:46px;transition:background .3s}
+#note b{display:block;margin-bottom:1px}
+#instrbar{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+#instrbar .dis{font-family:Consolas,monospace;font-weight:600;color:#173f91;white-space:nowrap}
+#bitstrip{flex:1;min-width:0}
+#svgwrap{flex:1;min-height:0;display:flex;justify-content:center}
+#svgwrap svg{width:100%;height:100%;max-height:100%}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+.blk rect.box{fill:var(--blue-l);stroke:var(--blue);stroke-width:2;transition:stroke-width .25s var(--ease),fill .3s,filter .3s}
+.blk{cursor:pointer}
+.blk:hover rect.box{stroke-width:3.5;fill:#d6e5fc}
+.blk.act rect.box{stroke:#173f91;stroke-width:3.5;filter:drop-shadow(0 2px 6px #2f62c855)}
+.ext rect.box{fill:var(--ora-l);stroke:var(--ora);stroke-width:1.5;stroke-dasharray:5 3;transition:stroke-width .25s}
+.ext{cursor:pointer}.ext:hover rect.box{stroke-width:3}
+.ext.act rect.box{stroke-width:3}
+.outb rect.box{fill:var(--red-l);stroke:var(--red);stroke-width:1.5;transition:fill .3s}
+.outb{cursor:pointer}
+.pipe rect{fill:#3c4149;transition:fill .25s}
+.pipe{cursor:pointer}.pipe:hover rect,.pipe.act rect{fill:#1b1f24}
+.bt{font-size:14px;font-weight:700;fill:#111}
+.bl{font-size:12px;fill:#222}
+.bm{font-size:11.5px;fill:#222;font-family:Consolas,monospace}
+.lbl{font-size:11.5px;fill:#333}
+.val{font-size:11.5px;fill:#173f91;font-family:Consolas,monospace;font-weight:600}
+.flash{animation:vflash 1s var(--ease)}
+@keyframes vflash{0%{fill:#e67e22}100%{}}
+.w{fill:none;stroke-width:2;stroke:#c3c7ce;transition:stroke .45s var(--ease),stroke-width .45s var(--ease)}
+.w.on,.w.sel,.w.red,.w.ext{stroke-dasharray:12 5;animation:flow 1.2s linear infinite}
+.w.on{stroke:var(--blue)}
+.w.sel{stroke:var(--grn);stroke-width:3.4;animation-duration:.7s}
+.w.red{stroke:var(--red);stroke-width:2.6;animation-duration:.9s}
+.w.ext{stroke:var(--ora);animation-duration:1.8s}
+@keyframes flow{to{stroke-dashoffset:-17}}
+.mux{fill:#fff;stroke:var(--blue);stroke-width:2;transition:fill .4s var(--ease),stroke .4s}
+.mux.hit{fill:var(--grn-l);stroke:var(--grn)}
+.pin{font-size:10px;fill:#666;transition:fill .3s}
+.pin.sel{fill:var(--grn);font-weight:700}
+.lamp{stroke:#555;stroke-width:1;transition:fill .4s var(--ease)}
+.dot{fill:#555}
+table{border-collapse:collapse;width:100%}
+td,th{padding:2px 5px;border-bottom:1px solid var(--g2);text-align:left;vertical-align:top}
+th{background:#dde1e8;font-weight:600;position:sticky;top:0;z-index:1}
+tbody tr:nth-child(even){background:#f3f4f7}
+td.v{font-family:Consolas,monospace;white-space:nowrap}
+tr.nz td.v{color:#173f91;font-weight:600}
+tr.chg td{animation:rowflash 1.4s var(--ease)}
+@keyframes rowflash{0%{background:#ffe680}100%{}}
+tr.dim td{color:#aaa;transition:color .3s}
+tr.gh td{background:#eef0f4 !important;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+.pill{display:inline-block;padding:0 7px;border-radius:9px;font-size:11px;font-weight:600;transition:background .3s,color .3s}
+.pill.g{background:var(--grn-l);color:var(--grn)}
+.pill.r{background:var(--red-l);color:var(--red)}
+.pill.b{background:var(--blue-l);color:var(--blue)}
+.pill.o{background:var(--ora-l);color:var(--ora)}
+.pill.n{background:var(--g2);color:#555}
+.rtabs{display:flex;gap:4px;margin:8px 0 6px}
+#stallbox{min-height:44px}
+#detail p{margin:4px 0 8px}
+.fade{animation:fadein .3s var(--ease)}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.bits{display:grid;grid-template-columns:repeat(32,1fr);gap:1px;margin:2px 0 1px}
+.bits div{text-align:center;font-family:Consolas,monospace;font-size:11px;padding:1px 0;border-radius:2px;transition:background .3s}
+.bits .h{font-size:9px;color:#777;background:none}
+.fl{display:flex;gap:1px;margin-bottom:1px}
+.fl div{text-align:center;font-size:10.5px;padding:1px 0;border-radius:2px;overflow:hidden;white-space:nowrap;transition:flex .35s var(--ease)}
+.c0{background:#e3edfd}.c1{background:#fde7d0}.c2{background:#e2f3e4}.c3{background:#f3e2f7}.c4{background:#fff2b3}.c5{background:#dff4f7}.c6{background:#f8dede}.c7{background:#e9e9e9}
+.ctrl{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.speed{display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin:2px 0 4px}
+.speed input{flex:1}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+.pipeline div{border:1px solid var(--g2);border-radius:6px;padding:4px;font-size:11px;min-height:54px;background:#fff;transition:background .3s,border-color .3s}
+.pipeline div b{display:block;font-size:11px;color:#555}
+.pipeline div.id{border-color:var(--blue);background:var(--blue-l)}
+.pipeline div.bub{color:#aaa}
+.pipeline .in{animation:slidein .4s var(--ease)}
+@keyframes slidein{from{transform:translateX(-16px);opacity:.15}}
+#r_events{font-size:11px;color:#444;min-height:40px}
+#histwrap{flex:1}
+#hist{font-size:11px}
+#hist td{white-space:nowrap;cursor:pointer}
+#hist tr.cur td{background:var(--blue-l) !important}
+.small{font-size:11px;color:#555}
+.warn{color:var(--red)}
+.regs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px;font-family:Consolas,monospace;font-size:11px}
+.regs span.w{color:var(--blue);font-weight:700;animation:fadein .4s}
+.hidden{display:none !important}
+kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4px;font-size:11px;background:#fff;color:#333}
+.hint{font-size:11.5px;color:#555;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
+#help{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+#help.show{opacity:1;pointer-events:auto}
+#help .card{background:#fff;border-radius:10px;padding:18px 22px;max-width:600px;box-shadow:0 10px 40px #0004;transform:translateY(10px);transition:transform .3s var(--ease)}
+#help.show .card{transform:none}
+#help ol{padding-left:20px;margin:6px 0 10px}
+#help li{margin:5px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>RV-RT · ID stage explorer</h1>
+  <div class="tabs"><button id="tabE" class="on" title="Key 1">Explore one cycle<kbd>1</kbd></button><button id="tabR" title="Key 2">Run a program<kbd>2</kbd></button><button id="tabA" title="Key 3">Assumptions &amp; gaps<kbd>3</kbd></button><button id="helpbtn" title="Help (?)">?</button></div>
+</header>
+<main>
+<aside id="left">
+  <div id="leftE" class="pane">
+    <h2>Corner cases <span id="selftest" class="pill n"></span></h2>
+    <div class="nav"><button class="b" id="s_prev" title="Previous (←)">◀ Prev</button><span class="cnt" id="s_cnt"></span><button class="b p" id="s_next" title="Next (→)">Next ▶</button></div>
+    <input id="sfilter" type="text" placeholder="Search corner cases…  ( / )" style="width:100%;margin-bottom:4px">
+    <div id="scen" class="scroll"></div>
+    <details class="inp" id="inpbox"><summary>Edit inputs yourself</summary><div class="body">
+    <div class="row"><label>instr (hex)</label><input id="i_instr" class="mono hex" type="text"><span id="i_dis" class="mono small"></span></div>
+    <div class="grp"><div class="t">From IF (IF/ID register)</div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_if_valid">if_valid</label><label class="chk"><input type="checkbox" id="i_comp">is_compressed</label></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_illegal_c">illegal_c</label><label class="chk"><input type="checkbox" id="i_fetch_fault">fetch_fault</label></div>
+      <div class="row"><label>pc</label><input id="i_pc" class="mono hex" type="text"></div>
+      <div class="row"><label>instr_orig (16b)</label><input id="i_orig" class="mono hex" type="text"></div>
+    </div>
+    <div class="grp ext"><div class="t">From CSR file</div>
+      <div class="row"><label>privilege</label><select id="i_priv"><option value="1">M mode</option><option value="0">U mode</option></select></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_tw">mstatus_tw</label><span>frm</span><select id="i_frm"></select></div>
+    </div>
+    <div class="grp ext"><div class="t">From controller</div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_flush">flush</label><label class="chk"><input type="checkbox" id="i_halt">halt</label></div>
+    </div>
+    <div class="grp ext"><div class="t">Instruction in EX</div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_ex_valid">ex_valid</label><label class="chk"><input type="checkbox" id="i_ex_reg_write">ex_reg_write</label><label class="chk"><input type="checkbox" id="i_ex_is_load">ex_is_load</label></div>
+      <div class="row"><label>ex_rd</label><input id="i_ex_rd" class="reg" type="number" min="0" max="31"><label class="chk"><input type="checkbox" id="i_ex_busy">ex_busy</label></div>
+      <div class="row"><label>ex_result</label><input id="i_ex_result" class="mono hex" type="text"></div>
+    </div>
+    <div class="grp ext"><div class="t">Instruction in MEM</div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_mem_reg_write">mem_reg_write</label><span>mem_rd</span><input id="i_mem_rd" class="reg" type="number" min="0" max="31"></div>
+      <div class="row"><label>mem_result</label><input id="i_mem_result" class="mono hex" type="text"></div>
+    </div>
+    <div class="grp ext"><div class="t">Instruction in WB</div>
+      <div class="row"><label class="chk"><input type="checkbox" id="i_wb_we">wb_we</label><span>wb_rd</span><input id="i_wb_rd" class="reg" type="number" min="0" max="31"></div>
+      <div class="row"><label>wb_data</label><input id="i_wb_data" class="mono hex" type="text"></div>
+    </div>
+    <div class="small">Register file: x<i>n</i> = 0x<i>nnnnnnnn</i> (x5 = 0x05050505). EX = 0xEEEE…, MEM = 0xAAAA…, WB = 0xBBBB… by default, so you can see where each value came from.</div>
+    </div></details>
+  </div>
+  <div id="leftR" class="pane hidden">
+    <h2>Program</h2>
+    <select id="prog" style="width:100%"></select>
+    <div id="pdesc" class="small" style="margin:6px 0"></div>
+    <div class="ctrl"><button class="b" id="r_reset" title="Reset (R)">⟲</button><button class="b" id="r_back" title="Back (←)">◀</button><button class="b p" id="r_play" title="Play / pause (Space)">▶ Play</button><button class="b" id="r_step" title="Step (→)">Step ▶|</button><button class="b" id="r_run" title="Jump to the end">⏭</button></div>
+    <div class="speed">slow<input type="range" id="r_speed" min="250" max="2000" step="50" value="1000" style="direction:rtl">fast</div>
+    <h2>Cycle <span id="r_cyc"></span></h2>
+    <div class="pipeline" id="r_pipe"></div>
+    <div id="r_events"></div>
+    <h2>History <span class="small">(click a row to go back to it)</span></h2>
+    <div id="histwrap" class="scroll"><table id="hist"></table></div>
+    <details class="inp"><summary>Registers, CSRs and memory</summary><div class="body"><div id="r_regs" class="regs"></div><div id="r_csrs" class="small mono" style="margin-top:6px"></div></div></details>
+  </div>
+  <div id="leftA" class="pane scroll hidden"></div>
+</aside>
+<section id="center">
+  <div id="note"></div>
+  <div id="instrbar"><span class="dis" id="c_dis"></span><div id="bitstrip"></div></div>
+  <div id="svgwrap"></div>
+  <div class="hint"><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--blue);vertical-align:middle;margin-right:3px"></i> active</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--grn);vertical-align:middle;margin-right:3px"></i> selected forwarding input</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red);vertical-align:middle;margin-right:3px"></i> stall / exception / losing match</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--ora);vertical-align:middle;margin-right:3px"></i> from outside ID</span><span style="margin-left:auto">Click any block for its details · <kbd>?</kbd> help</span></div>
+</section>
+<aside id="right">
+  <div id="stallbox"></div>
+  <div class="rtabs"><button id="rtD" class="on" title="D">Block details <kbd>D</kbd></button><button id="rtO" title="O">ID/EX outputs <kbd>O</kbd></button></div>
+  <div id="paneD" class="pane scroll"><div id="detail"></div></div>
+  <div id="paneO" class="pane scroll hidden"><table id="outtab"></table></div>
+</aside>
+</main>
+<div id="help"><div class="card">
+  <h3>How to use the explorer</h3>
+  <ol>
+    <li><b>Pick a corner case</b> on the left, or walk through them with <kbd>←</kbd> <kbd>→</kbd> (or the Prev / Next buttons). Press <kbd>/</kbd> to search.</li>
+    <li><b>Watch the diagram.</b> Moving dashes show which wires carry data this cycle. A green mux input is the value forwarding picked; red means a stall, an exception, or an older match that lost.</li>
+    <li><b>Click any block</b> (decoder, a mux, the hazard unit…) to see how it works with the live values. <kbd>O</kbd> shows the whole ID/EX record.</li>
+    <li><b>Run a program</b> (<kbd>2</kbd>) to see instructions flow through the pipeline: <kbd>Space</kbd> play/pause, <kbd>→</kbd> step, <kbd>←</kbd> back.</li>
+    <li><b>Edit inputs yourself</b> (bottom left) to try any case not in the list.</li>
+  </ol>
+  <div style="text-align:right"><button class="b p" id="helpclose">Got it</button></div>
+</div></div>
+<script>
+"use strict";
+/* ===================== helpers ===================== */
+const hex=(x,n=8)=>'0x'+((x>>>0).toString(16).toUpperCase().padStart(n,'0'));
+const bin=(x,n)=>(x>>>0).toString(2).padStart(n,'0');
+const sx=(v,bits)=>((v<<(32-bits))>>(32-bits));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const parseHex=s=>{s=String(s).trim().replace(/_/g,'');if(!s)return 0;const v=/^0x/i.test(s)?parseInt(s,16):(/^[0-9]+$/.test(s)?parseInt(s,10):parseInt(s,16));return isNaN(v)?0:(v>>>0)};
+
+/* ===================== encoders (for scenarios and programs) ===================== */
+const R=(f7,rs2,rs1,f3,rd,op)=>(((f7&0x7F)<<25)|(rs2<<20)|(rs1<<15)|(f3<<12)|(rd<<7)|op)>>>0;
+const I=(imm,rs1,f3,rd,op)=>(((imm&0xFFF)<<20)|(rs1<<15)|(f3<<12)|(rd<<7)|op)>>>0;
+const S=(imm,rs2,rs1,f3,op)=>((((imm>>5)&0x7F)<<25)|(rs2<<20)|(rs1<<15)|(f3<<12)|((imm&0x1F)<<7)|op)>>>0;
+const Bt=(imm,rs2,rs1,f3)=>((((imm>>12)&1)<<31)|(((imm>>5)&0x3F)<<25)|(rs2<<20)|(rs1<<15)|(f3<<12)|(((imm>>1)&0xF)<<8)|(((imm>>11)&1)<<7)|0x63)>>>0;
+const U=(imm20,rd,op)=>(((imm20&0xFFFFF)<<12)|(rd<<7)|op)>>>0;
+const Jt=(imm,rd)=>((((imm>>20)&1)<<31)|(((imm>>1)&0x3FF)<<21)|(((imm>>11)&1)<<20)|(((imm>>12)&0xFF)<<12)|(rd<<7)|0x6F)>>>0;
+const R4=(rs3,rs2,rs1,rm,rd,op,fmt=0)=>((rs3<<27)|(fmt<<25)|(rs2<<20)|(rs1<<15)|(rm<<12)|(rd<<7)|op)>>>0;
+const AM=(f5,aq,rl,rs2,rs1,rd,f3=2)=>((f5<<27)|(aq<<26)|(rl<<25)|(rs2<<20)|(rs1<<15)|(f3<<12)|(rd<<7)|0x2F)>>>0;
+const CS=(csr,rs1,f3,rd)=>(((csr&0xFFF)<<20)|(rs1<<15)|(f3<<12)|(rd<<7)|0x73)>>>0;
+const A={
+ lui:(d,i)=>U(i,d,0x37), auipc:(d,i)=>U(i,d,0x17), jal:(d,o)=>Jt(o,d), jalr:(d,a,o)=>I(o,a,0,d,0x67),
+ beq:(a,b,o)=>Bt(o,b,a,0), bne:(a,b,o)=>Bt(o,b,a,1), blt:(a,b,o)=>Bt(o,b,a,4),
+ lw:(d,o,a)=>I(o,a,2,d,3), lb:(d,o,a)=>I(o,a,0,d,3), sw:(s,o,a)=>S(o,s,a,2,0x23), sb:(s,o,a)=>S(o,s,a,0,0x23),
+ addi:(d,a,i)=>I(i,a,0,d,0x13), slli:(d,a,s)=>I(s,a,1,d,0x13), srai:(d,a,s)=>I(0x400|s,a,5,d,0x13),
+ add:(d,a,b)=>R(0,b,a,0,d,0x33), sub:(d,a,b)=>R(0x20,b,a,0,d,0x33), mul:(d,a,b)=>R(1,b,a,0,d,0x33), div:(d,a,b)=>R(1,b,a,4,d,0x33), rem:(d,a,b)=>R(1,b,a,6,d,0x33),
+ fence:()=>0x0FF0000F, fencei:()=>0x0000100F, ecall:()=>0x00000073, ebreak:()=>0x00100073, mret:()=>0x30200073, wfi:()=>0x10500073,
+ csrrw:(d,c,a)=>CS(c,a,1,d), csrrs:(d,c,a)=>CS(c,a,2,d), csrrc:(d,c,a)=>CS(c,a,3,d), csrrwi:(d,c,u)=>CS(c,u,5,d), csrrsi:(d,c,u)=>CS(c,u,6,d), csrrci:(d,c,u)=>CS(c,u,7,d),
+ fadd:(d,a,b,rm)=>R(0,b,a,rm,d,0x53), fsub:(d,a,b,rm)=>R(4,b,a,rm,d,0x53), fmul:(d,a,b,rm)=>R(8,b,a,rm,d,0x53), fsqrt:(d,a,rm,rs2=0)=>R(0x2C,rs2,a,rm,d,0x53),
+ fsgnj:(d,a,b)=>R(0x10,b,a,0,d,0x53), fcvtws:(d,a,rm)=>R(0x60,0,a,rm,d,0x53), feq:(d,a,b)=>R(0x50,b,a,2,d,0x53),
+ fmadd:(d,a,b,c,rm)=>R4(c,b,a,rm,d,0x43),
+ lr:(d,a)=>AM(2,0,0,0,a,d), sc:(d,b,a)=>AM(3,0,0,b,a,d), amoadd:(d,b,a,aq=0,rl=0)=>AM(0,aq,rl,b,a,d),
+};
+
+/* ===================== tables from the spec ===================== */
+const ALU_OPS=['ADD','SUB','SLL','SLT','SLTU','XOR','SRL','SRA','OR','AND','PASS_A','PASS_B'];
+const SRC_A={RS1:0,PC:1,ZERO:2}, SRC_B={RS2:0,IMM:1}, WBSEL={ALU:0,MEM:1,PC_LINK:2,CSR:3};
+const IMM_SEL={I:0,S:1,B:2,U:3,J:4,Z:5};
+const FP_OPS=['FADD.S','FSUB.S','FMUL.S','FDIV.S','FSQRT.S','FSGNJ.S','FSGNJN.S','FSGNJX.S','FMIN.S','FMAX.S','FCVT.W.S','FCVT.WU.S','FCVT.S.W','FCVT.S.WU','FEQ.S','FLT.S','FLE.S','FCLASS.S','FMADD.S','FMSUB.S','FNMSUB.S','FNMADD.S'];
+const MD_OPS=['MUL','MULH','MULHSU','MULHU','DIV','DIVU','REM','REMU'];
+const AMO_OPS={2:'LR.W',3:'SC.W',1:'AMOSWAP.W',0:'AMOADD.W',4:'AMOXOR.W',12:'AMOAND.W',8:'AMOOR.W',16:'AMOMIN.W',20:'AMOMAX.W',24:'AMOMINU.W',28:'AMOMAXU.W'};
+const RM_NAMES=['RNE','RTZ','RDN','RUP','RMM','101 (reserved)','110 (reserved)','DYN'];
+/* Implemented CSRs: MODEL ASSUMPTION (final list belongs to the CSR owner) */
+const CSRS={0x001:'fflags',0x002:'frm',0x003:'fcsr',0xC00:'cycle',0xC02:'instret',0xC80:'cycleh',0xC82:'instreth',
+ 0xF11:'mvendorid',0xF12:'marchid',0xF13:'mimpid',0xF14:'mhartid',0xF15:'mconfigptr',0xFB1:'mintstatus',
+ 0x300:'mstatus',0x301:'misa',0x304:'mie',0x305:'mtvec',0x306:'mcounteren',0x307:'mtvt',0x310:'mstatush',0x320:'mcountinhibit',
+ 0x340:'mscratch',0x341:'mepc',0x342:'mcause',0x343:'mtval',0x344:'mip',0x345:'mnxti',0x347:'mintthresh',0x348:'mscratchcsw',0x349:'mscratchcswl',
+ 0x3A0:'pmpcfg0',0x3A1:'pmpcfg1',0x3B0:'pmpaddr0',0x3B1:'pmpaddr1',0x3B2:'pmpaddr2',0x3B3:'pmpaddr3',0x3B4:'pmpaddr4',0x3B5:'pmpaddr5',0x3B6:'pmpaddr6',0x3B7:'pmpaddr7',
+ 0xB00:'mcycle',0xB02:'minstret',0xB80:'mcycleh',0xB82:'minstreth'};
+const csrName=a=>CSRS[a]||hex(a,3);
+/* Status CSRs (spec 8.5, following CV32E40P's decoder) */
+const STATUS_ANY=[0x300,0x341,0x305,0x342,0x306,0x320,0xB00,0xB02,0xB80,0xB82,0xC00,0xC02,0xC80,0xC82];
+const isStatus=(a,we)=>STATUS_ANY.includes(a)||((a===0x002||a===0x003)&&we);
+
+/* ===================== the decoder (spec sections 4, 9, 10) ===================== */
+function decode(i,c){
+  i=i>>>0;
+  const f={opcode:i&0x7F,rd:(i>>>7)&31,funct3:(i>>>12)&7,rs1:(i>>>15)&31,rs2:(i>>>20)&31,funct7:i>>>25,rs3:i>>>27,fmt:(i>>>25)&3};
+  const d={name:'',fmt:'R',dk:'?',group:'',imm_sel:null,alu_op:null,alu_src_a:null,alu_src_b:null,uses_rs1:0,uses_rs2:0,uses_rs3:0,
+    reg_write:0,wb_sel:null,branch:0,jal:0,jalr:0,mem_read:0,mem_write:0,md_en:0,md_op:0,fp_en:0,fp_op:0,fp_rm:0,
+    amo_en:0,amo_op:0,amo_aq:0,amo_rl:0,csr_en:0,csr_op:0,csr_imm:0,csr_addr:0,csr_we:0,csr_re:0,csr_status:0,
+    fence:0,fence_i:0,ecall:0,ebreak:0,mret:0,wfi:0,f,row:''};
+  const ck={1:{s:'pass',why:'A row of section 4 matches'},3:{s:'pass',why:'inst[1:0] = 11 and inst[4:2] ≠ 111: a 32-bit instruction'},
+    4:{s:'n/a',why:'Not a Zfinx instruction with an rm field'},5:{s:'n/a',why:'Not a CSR instruction'},6:{s:'n/a',why:'Not a CSR instruction'},7:{s:'n/a',why:'Not MRET, WFI, SRET, URET, SFENCE.VMA or DRET'}};
+  const set=o=>Object.assign(d,o);
+  const unk=(why,name)=>{ck[1]={s:'fail',why};d.name=name||'(unknown)';d.dk='?';};
+  const rmCheck=()=>{const rm=f.funct3;
+    if(rm===5||rm===6){ck[4]={s:'fail',why:`rm = ${bin(rm,3)} is reserved`};return;}
+    if(rm===7){ if(c.frm>=5){ck[4]={s:'fail',why:`rm = 111 (dynamic) but frm = ${bin(c.frm,3)} is reserved`};d.fp_rm=c.frm;return;}
+      ck[4]={s:'pass',why:`rm = 111 (dynamic): uses frm = ${bin(c.frm,3)} (${RM_NAMES[c.frm]})`};d.fp_rm=c.frm;return;}
+    ck[4]={s:'pass',why:`static rm = ${bin(rm,3)} (${RM_NAMES[rm]})`};d.fp_rm=rm;};
+  if((i&3)!==3){unk('inst[1:0] ≠ 11: not a 32-bit encoding. IF should have expanded a 16-bit instruction; ID only decodes 32-bit words');}
+  else if(((i>>>2)&7)===7){ck[3]={s:'fail',why:i===0xFFFFFFFF?'0xFFFFFFFF (all ones) is reserved':'inst[4:2] = 111: this is a 48-bit or longer encoding'};d.name='(long encoding)';ck[1]={s:'n/a',why:'Caught by check 3 first'};}
+  else switch(f.opcode){
+    case 0x37: set({name:'LUI',fmt:'U',dk:'U',group:'LUI',imm_sel:'U',alu_op:'PASS_B',alu_src_a:'ZERO',alu_src_b:'IMM',reg_write:1,wb_sel:'ALU'});break;
+    case 0x17: set({name:'AUIPC',fmt:'U',dk:'U',group:'AUIPC',imm_sel:'U',alu_op:'ADD',alu_src_a:'PC',alu_src_b:'IMM',reg_write:1,wb_sel:'ALU'});break;
+    case 0x6F: set({name:'JAL',fmt:'J',dk:'J',group:'JAL',imm_sel:'J',alu_op:'ADD',alu_src_a:'PC',alu_src_b:'IMM',reg_write:1,wb_sel:'PC_LINK',jal:1});break;
+    case 0x67: if(f.funct3!==0){unk('JALR needs funct3 = 000');d.fmt='I';break;}
+      set({name:'JALR',fmt:'I',dk:'JALR',group:'JALR',imm_sel:'I',alu_op:'ADD',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,reg_write:1,wb_sel:'PC_LINK',jalr:1});break;
+    case 0x63:{const n={0:'BEQ',1:'BNE',4:'BLT',5:'BGE',6:'BLTU',7:'BGEU'}[f.funct3];d.fmt='B';
+      if(!n){unk(`Branch funct3 = ${bin(f.funct3,3)} is not used (010 and 011 are illegal)`);break;}
+      set({name:n,dk:'B',group:'Branches',imm_sel:'B',alu_op:f.funct3<2?'SUB':(f.funct3<6?'SLT':'SLTU'),alu_src_a:'RS1',alu_src_b:'RS2',uses_rs1:1,uses_rs2:1,branch:1});break;}
+    case 0x03:{const n={0:'LB',1:'LH',2:'LW',4:'LBU',5:'LHU'}[f.funct3];d.fmt='I';
+      if(!n){unk(`Load funct3 = ${bin(f.funct3,3)} is not RV32 (011 is LD, RV64 only; 110 and 111 unused)`);break;}
+      set({name:n,dk:'L',group:'Loads',imm_sel:'I',alu_op:'ADD',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,reg_write:1,wb_sel:'MEM',mem_read:1});break;}
+    case 0x23:{const n={0:'SB',1:'SH',2:'SW'}[f.funct3];d.fmt='S';
+      if(!n){unk(`Store funct3 = ${bin(f.funct3,3)} is not RV32 (011 is SD, RV64 only)`);break;}
+      set({name:n,dk:'S',group:'Stores',imm_sel:'S',alu_op:'ADD',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,uses_rs2:1,mem_write:1});break;}
+    case 0x13:{const base={fmt:'I',dk:'I',group:'OP-IMM',imm_sel:'I',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,reg_write:1,wb_sel:'ALU'};
+      if(f.funct3===1){d.fmt='IS';if(f.funct7!==0){unk(`SLLI needs funct7 = 0000000; inst[25] = 1 would be a 6-bit RV64 shift amount`);break;}set({...base,fmt:'IS',dk:'IS',name:'SLLI',alu_op:'SLL'});break;}
+      if(f.funct3===5){d.fmt='IS';if(f.funct7===0){set({...base,fmt:'IS',dk:'IS',name:'SRLI',alu_op:'SRL'});break;}
+        if(f.funct7===0x20){set({...base,fmt:'IS',dk:'IS',name:'SRAI',alu_op:'SRA'});break;}
+        unk(`SRLI/SRAI need funct7 = 0000000 or 0100000, got ${bin(f.funct7,7)}`);break;}
+      const m={0:['ADDI','ADD'],2:['SLTI','SLT'],3:['SLTIU','SLTU'],4:['XORI','XOR'],6:['ORI','OR'],7:['ANDI','AND']}[f.funct3];
+      set({...base,name:m[0],alu_op:m[1]});break;}
+    case 0x33:{d.fmt='R';
+      if(f.funct7===1){set({name:MD_OPS[f.funct3],dk:'R',group:'M extension',alu_src_a:'RS1',alu_src_b:'RS2',uses_rs1:1,uses_rs2:1,reg_write:1,wb_sel:'ALU',md_en:1,md_op:f.funct3});break;}
+      let n=null,op=null;
+      if(f.funct7===0){[n,op]=[['ADD','ADD'],['SLL','SLL'],['SLT','SLT'],['SLTU','SLTU'],['XOR','XOR'],['SRL','SRL'],['OR','OR'],['AND','AND']][f.funct3];}
+      else if(f.funct7===0x20&&f.funct3===0){n='SUB';op='SUB';}
+      else if(f.funct7===0x20&&f.funct3===5){n='SRA';op='SRA';}
+      if(!n){unk(`OP with funct7 = ${bin(f.funct7,7)} and funct3 = ${bin(f.funct3,3)} is not RV32IM (Zba/Zbb/Zbs are not supported)`);break;}
+      set({name:n,dk:'R',group:'OP (R-type)',alu_op:op,alu_src_a:'RS1',alu_src_b:'RS2',uses_rs1:1,uses_rs2:1,reg_write:1,wb_sel:'ALU'});break;}
+    case 0x0F: d.fmt='I';
+      if(f.funct3===0){set({name:'FENCE',dk:'FENCE',group:'FENCE',fence:1});break;}
+      if(f.funct3===1){set({name:'FENCE.I',dk:'FENCE',group:'FENCE.I',fence_i:1});break;}
+      unk(`MISC-MEM funct3 = ${bin(f.funct3,3)} is not used (only FENCE 000 and FENCE.I 001)`);break;
+    case 0x73: d.fmt='I';
+      if(f.funct3===0){
+        if(i===0x00000073){set({name:'ECALL',dk:'SYS',group:'System',ecall:1});break;}
+        if(i===0x00100073){set({name:'EBREAK',dk:'SYS',group:'System',ebreak:1});break;}
+        if(i===0x30200073){set({name:'MRET',dk:'SYS',group:'System',mret:1});ck[7]=c.priv_m?{s:'pass',why:'MRET in M mode is legal'}:{s:'fail',why:'MRET in U mode is illegal'};break;}
+        if(i===0x10500073){set({name:'WFI',dk:'SYS',group:'System',wfi:1});
+          ck[7]=c.priv_m?{s:'pass',why:'WFI in M mode is always legal'}:(c.tw?{s:'fail',why:'WFI in U mode with mstatus_tw = 1: illegal (time limit 0)'}:{s:'pass',why:'WFI in U mode with mstatus_tw = 0: legal'});break;}
+        if(i===0x10200073){d.name='SRET';d.dk='SYS';ck[7]={s:'fail',why:'SRET: there is no S mode'};break;}
+        if(i===0x00200073){d.name='URET';d.dk='SYS';ck[7]={s:'fail',why:'URET: there is no N extension'};break;}
+        if(i===0x7B200073){d.name='DRET';d.dk='SYS';ck[7]={s:'fail',why:'DRET: debug mode is not in this baseline'};break;}
+        if(f.funct7===0x09&&f.rd===0){d.name='SFENCE.VMA';d.dk='SYS';d.fmt='R';ck[7]={s:'fail',why:'SFENCE.VMA: no S mode and no virtual memory'};break;}
+        unk('SYSTEM with funct3 = 000 must be one exact word: ECALL, EBREAK, MRET or WFI (any other bit set is illegal)');break;}
+      if(f.funct3===4){unk('SYSTEM funct3 = 100 is not used (hypervisor space)');break;}
+      {const imm=(f.funct3&4)!==0, op=f.funct3&3, src=f.rs1;
+       const we=(op===1)?1:(src!==0?1:0), re=(op===1)?(f.rd!==0?1:0):1;
+       const nm=['','CSRRW','CSRRS','CSRRC'][op]+(imm?'I':'');
+       set({name:nm,fmt:'CSR',dk:imm?'CSRI':'CSR',group:imm?'CSR (immediate)':'CSR (register)',imm_sel:imm?'Z':null,alu_op:imm?'PASS_B':'PASS_A',alu_src_a:imm?'ZERO':'RS1',alu_src_b:imm?'IMM':null,
+         uses_rs1:imm?0:1,reg_write:1,wb_sel:'CSR',csr_en:1,csr_op:op,csr_imm:imm?1:0,csr_addr:i>>>20,csr_we:we,csr_re:re});
+       const a=i>>>20;
+       if(!(a in CSRS)) ck[5]={s:'fail',why:`CSR ${hex(a,3)} does not exist in this core`};
+       else if(((a>>>10)&3)===3&&we) ck[5]={s:'fail',why:`${csrName(a)} is read-only (address bits [11:10] = 11) and this instruction really writes it`};
+       else ck[5]={s:'pass',why:`${csrName(a)} exists`+(((a>>>10)&3)===3?' (read-only, but this instruction does not write it)':'')};
+       if(!c.priv_m&&((a>>>8)&3)!==0) ck[6]={s:'fail',why:`U mode accessing ${csrName(a)}: address bits [9:8] = ${bin((a>>>8)&3,2)} (machine level)`};
+       else ck[6]={s:'pass',why:c.priv_m?'M mode may access any CSR':`U mode, address bits [9:8] = 00 (user level)`};
+       d.csr_status=isStatus(a,we)?1:0;}
+      break;
+    case 0x2F:{d.fmt='AMO';
+      if(f.funct3!==2){unk(`AMO funct3 = ${bin(f.funct3,3)}: only .W (010) exists in RV32 (011 is .D, RV64)`);break;}
+      const n=AMO_OPS[f.rs3];
+      if(!n){unk(`funct5 = ${bin(f.rs3,5)} is not an A-extension operation`);break;}
+      if(n==='LR.W'&&f.rs2!==0){unk('LR.W needs rs2 = 00000');break;}
+      set({name:n,dk:n==='LR.W'?'LR':'AMO',group:'A extension',alu_op:'ADD',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,uses_rs2:n==='LR.W'?0:1,reg_write:1,wb_sel:'MEM',amo_en:1,amo_op:f.rs3,amo_aq:(i>>>26)&1,amo_rl:(i>>>25)&1,mem_read:0});
+      break;}
+    case 0x53:{d.fmt='R';
+      if(f.fmt!==0){unk(`inst[26:25] = ${bin(f.fmt,2)}: only single precision (00) exists (no D, Q or Zfh)`);break;}
+      const fp=(name,o)=>set({name,dk:'FP2',group:'Zfinx',alu_src_a:'RS1',alu_src_b:'RS2',uses_rs1:1,uses_rs2:1,reg_write:1,wb_sel:'ALU',fp_en:1,fp_op:FP_OPS.indexOf(name),...o});
+      const f7=f.funct7;
+      if(f7===0x00||f7===0x04||f7===0x08||f7===0x0C){fp(['FADD.S','FSUB.S','FMUL.S','FDIV.S'][f7>>2]);rmCheck();break;}
+      if(f7===0x2C){if(f.rs2!==0){unk('FSQRT.S needs rs2 = 00000');break;}fp('FSQRT.S',{dk:'FP1',uses_rs2:0,alu_src_b:null});rmCheck();break;}
+      if(f7===0x10){const n=['FSGNJ.S','FSGNJN.S','FSGNJX.S'][f.funct3];if(!n){unk(`FSGNJ funct3 = ${bin(f.funct3,3)} not used`);break;}fp(n);ck[4]={s:'n/a',why:'No rm field: funct3 selects the operation, frm is not used'};break;}
+      if(f7===0x14){const n=['FMIN.S','FMAX.S'][f.funct3];if(!n){unk(`FMIN/FMAX funct3 = ${bin(f.funct3,3)} not used`);break;}fp(n);ck[4]={s:'n/a',why:'No rm field'};break;}
+      if(f7===0x60){const n=['FCVT.W.S','FCVT.WU.S'][f.rs2];if(!n){unk(`FCVT.W[U].S needs rs2 = 00000 or 00001`);break;}fp(n,{dk:'FP1',uses_rs2:0,alu_src_b:null});rmCheck();break;}
+      if(f7===0x68){const n=['FCVT.S.W','FCVT.S.WU'][f.rs2];if(!n){unk(`FCVT.S.W[U] needs rs2 = 00000 or 00001`);break;}fp(n,{dk:'FP1',uses_rs2:0,alu_src_b:null});rmCheck();break;}
+      if(f7===0x50){const n={2:'FEQ.S',1:'FLT.S',0:'FLE.S'}[f.funct3];if(!n){unk(`FEQ/FLT/FLE funct3 = ${bin(f.funct3,3)} not used`);break;}fp(n);ck[4]={s:'n/a',why:'No rm field'};break;}
+      if(f7===0x70){if(f.rs2===0&&f.funct3===1){fp('FCLASS.S',{dk:'FP1',uses_rs2:0,alu_src_b:null});ck[4]={s:'n/a',why:'No rm field'};break;}
+        if(f.rs2===0&&f.funct3===0){unk('FMV.X.W does not exist in Zfinx: the x registers already hold the float bits (use MV)','FMV.X.W (not in Zfinx)');break;}
+        unk('funct7 1110000 needs rs2 = 0 with funct3 = 001 (FCLASS.S)');break;}
+      if(f7===0x78){unk('FMV.W.X does not exist in Zfinx','FMV.W.X (not in Zfinx)');break;}
+      unk(`OP-FP funct7 = ${bin(f7,7)} is not one of the 22 Zfinx instructions`);break;}
+    case 0x43: case 0x47: case 0x4B: case 0x4F:{d.fmt='R4';
+      const n={0x43:'FMADD.S',0x47:'FMSUB.S',0x4B:'FNMSUB.S',0x4F:'FNMADD.S'}[f.opcode];
+      if(f.fmt!==0){unk(`${n.replace('.S','')}: inst[26:25] = ${bin(f.fmt,2)}, only single precision (00) exists`);break;}
+      set({name:n,dk:'FMA',group:'Zfinx',alu_src_a:'RS1',alu_src_b:'RS2',uses_rs1:1,uses_rs2:1,uses_rs3:1,reg_write:1,wb_sel:'ALU',fp_en:1,fp_op:FP_OPS.indexOf(n)});rmCheck();break;}
+    case 0x07: d.fmt='I';unk('FLW: Zfinx has no FP loads (use LW: floats live in x registers)','FLW (not in Zfinx)');break;
+    case 0x27: d.fmt='S';unk('FSW: Zfinx has no FP stores (use SW)','FSW (not in Zfinx)');break;
+    default: unk(`opcode ${bin(f.opcode,7)} is not used by RV32IMAC + Zfinx + Zicsr + Zifencei`);
+  }
+  if(d.fmt==='CSR'&&false){}
+  d.row=d.group;
+  return {d,ck};
+}
+
+/* ===================== disassembler ===================== */
+function disasm(i){
+  i=i>>>0;const {d}=decode(i,{priv_m:1,tw:0,frm:0});const f=d.f,x=n=>'x'+n,n=d.name.toLowerCase();
+  switch(d.dk){
+    case 'R': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${x(f.rs2)}`;
+    case 'I': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${sx(i>>>20,12)}`;
+    case 'IS': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${f.rs2}`;
+    case 'L': return `${n} ${x(f.rd)}, ${sx(i>>>20,12)}(${x(f.rs1)})`;
+    case 'JALR': return `jalr ${x(f.rd)}, ${sx(i>>>20,12)}(${x(f.rs1)})`;
+    case 'S': return `${n} ${x(f.rs2)}, ${sx(immOf(i).S,32)}(${x(f.rs1)})`;
+    case 'B': {const o=immOf(i).B|0;return `${n} ${x(f.rs1)}, ${x(f.rs2)}, ${o>=0?'+':''}${o}`;}
+    case 'U': return `${n} ${x(f.rd)}, ${hex(i>>>12,5)}`;
+    case 'J': {const o=immOf(i).J|0;return `jal ${x(f.rd)}, ${o>=0?'+':''}${o}`;}
+    case 'CSR': return `${n} ${x(f.rd)}, ${csrName(i>>>20)}, ${x(f.rs1)}`;
+    case 'CSRI': return `${n} ${x(f.rd)}, ${csrName(i>>>20)}, ${f.rs1}`;
+    case 'SYS': case 'FENCE': return n;
+    case 'AMO': return `${n} ${x(f.rd)}, ${x(f.rs2)}, (${x(f.rs1)})`;
+    case 'LR': return `lr.w ${x(f.rd)}, (${x(f.rs1)})`;
+    case 'FP2': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${x(f.rs2)}`+(d.fp_op<=3?`, ${RM_NAMES[f.funct3].split(' ')[0].toLowerCase()}`:'');
+    case 'FP1': return `${n} ${x(f.rd)}, ${x(f.rs1)}`+(d.name!=='FCLASS.S'?`, ${RM_NAMES[f.funct3].split(' ')[0].toLowerCase()}`:'');
+    case 'FMA': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${x(f.rs2)}, ${x(f.rs3)}, ${RM_NAMES[f.funct3].split(' ')[0].toLowerCase()}`;
+    default: return d.name==='(unknown)'?'illegal':d.name.toLowerCase();
+  }
+}
+
+/* ===================== immediate generator (spec 5) ===================== */
+function immOf(i){
+  i=i>>>0;const b=(h,l)=>(i>>>l)&((1<<(h-l+1))-1), s=i>>>31;
+  return {
+    I:(sx(i>>>20,12))>>>0,
+    S:(sx((b(31,25)<<5)|b(11,7),12))>>>0,
+    B:(sx((s<<12)|(b(7,7)<<11)|(b(30,25)<<5)|(b(11,8)<<1),13))>>>0,
+    U:(i&0xFFFFF000)>>>0,
+    J:(sx((s<<20)|(b(19,12)<<12)|(b(20,20)<<11)|(b(30,21)<<1),21))>>>0,
+    Z:b(19,15)>>>0
+  };
+}
+
+/* ===================== one ID cycle (spec 3, 7, 8, 9) ===================== */
+function computeID(c){
+  const i=c.instr>>>0;
+  const {d,ck}=decode(i,c);
+  const raw={...d};
+  const fault=!!c.fetch_fault;
+  const checks=[
+    {n:1,name:'Unknown encoding',...ck[1]},
+    {n:2,name:'Reserved compressed',...(c.illegal_c?{s:'fail',why:`IF expander flagged the 16-bit encoding ${hex(c.orig,4)} as reserved (illegal_c)`}:(c.comp?{s:'pass',why:'Expanded by IF from a legal 16-bit instruction'}:{s:'n/a',why:'Not compressed'}))},
+    {n:3,name:'Long instruction',...ck[3]},
+    {n:4,name:'Zfinx rounding mode',...ck[4]},
+    {n:5,name:'CSR access',...ck[5]},
+    {n:6,name:'CSR privilege',...ck[6]},
+    {n:7,name:'Privileged instruction',...ck[7]},
+  ];
+  if(fault) checks.forEach(k=>{k.s='skip';k.why='Not decoded: fetch fault wins, the bits are not valid data';});
+  const illegal=!fault&&checks.some(k=>k.s==='fail');
+  const kill=fault||illegal;
+  const m={...d};
+  const KILL=['reg_write','mem_read','mem_write','csr_we','branch','jal','jalr','md_en','fp_en','amo_en'];
+  const KILL_EXTRA=['csr_en','csr_re','csr_status','fence','fence_i','ecall','ebreak','mret','wfi'];
+  if(kill){KILL.concat(KILL_EXTRA).forEach(k=>m[k]=0);m.uses_rs1=m.uses_rs2=m.uses_rs3=0;}
+  const rdz=d.f.rd===0;
+  const regWriteFinal=m.reg_write&&!rdz?1:0;
+  const imms=immOf(i);
+  const imm=m.imm_sel&&!kill?imms[m.imm_sel]:0;
+  // register file
+  const rf=c.rf||[];
+  const rfr=k=>k===0?0:(rf[k]>>>0);
+  const ports={a:{addr:d.f.rs1,val:rfr(d.f.rs1)},b:{addr:d.f.rs2,val:rfr(d.f.rs2)},c:{addr:d.f.rs3,val:rfr(d.f.rs3)}};
+  // effective pipeline write flags (x0 never counts)
+  const exW=!!(c.ex_valid&&c.ex_reg_write&&c.ex_rd!==0);
+  const memW=!!(c.mem_reg_write&&c.mem_rd!==0);
+  const wbW=!!(c.wb_we&&c.wb_rd!==0);
+  const fw=(op,rs,uses,port)=>{
+    const cmp={EX:exW&&c.ex_rd===rs,MEM:memW&&c.mem_rd===rs,WB:wbW&&c.wb_rd===rs};
+    const r={op,rs,uses,cmp,rfval:port.val,exLoad:cmp.EX&&!!c.ex_is_load};
+    if(!uses){r.sel='none';r.val=port.val;r.why=`${op} is not used by this instruction: the mux output is don't-care (shown: register file)`;}
+    else if(rs===0){r.sel='RF';r.val=0;r.why='x0 always reads 0; no stage can forward to x0';}
+    else if(cmp.EX&&!c.ex_is_load){r.sel='EX';r.val=c.ex_result>>>0;r.why=`EX writes x${rs}: the youngest producer wins`;}
+    else if(cmp.MEM){r.sel='MEM';r.val=c.mem_result>>>0;r.why=(r.exLoad?'EX is a load into x'+rs+' (no data yet, ID stalls); ':'')+`MEM writes x${rs}`;}
+    else if(cmp.WB){r.sel='WB';r.val=c.wb_data>>>0;r.why=(r.exLoad?'EX is a load (ID stalls); ':'')+`WB writes x${rs} this cycle; the register file still holds the old value`;}
+    else {r.sel='RF';r.val=port.val;r.why=(r.exLoad?'EX is a load into x'+rs+' (ID stalls); ':'')+'No older instruction in flight writes x'+rs+': register file value is current';}
+    return r;};
+  const fwd=[fw('rs1',d.f.rs1,m.uses_rs1,ports.a),fw('rs2',d.f.rs2,m.uses_rs2,ports.b),fw('rs3',d.f.rs3,m.uses_rs3,ports.c)];
+  // hazards
+  const exLoadW=!!(c.ex_valid&&c.ex_is_load&&exW);
+  const lu={rs1:exLoadW&&m.uses_rs1&&c.ex_rd===d.f.rs1,rs2:exLoadW&&m.uses_rs2&&c.ex_rd===d.f.rs2,rs3:exLoadW&&m.uses_rs3&&c.ex_rd===d.f.rs3};
+  const load_use=lu.rs1||lu.rs2||lu.rs3;
+  const want=!!(load_use||c.ex_busy||c.halt);
+  const id_stall=!!(c.if_valid&&!c.flush&&want);
+  const valid=!!(c.if_valid&&!c.flush&&!want);
+  const reasons=[];
+  if(!c.if_valid)reasons.push('IF/ID holds a bubble (if_valid = 0)');
+  if(c.flush)reasons.push('flush: the instruction in ID is discarded'+(want?' (flush beats stall)':''));
+  if(c.if_valid&&!c.flush){if(load_use)reasons.push('load-use: EX is a load into a register ID reads');if(c.ex_busy)reasons.push('ex_busy: divider/FPU still working');if(c.halt)reasons.push('halt: controller waits for a status CSR instruction to leave WB');}
+  // ID/EX record
+  const exc_valid=kill&&c.if_valid?1:(kill?1:0);
+  const exc_cause=fault?1:(illegal?2:0);
+  const exc_tval=fault?(c.pc>>>0):(illegal?(c.comp?(c.orig&0xFFFF):i):0);
+  const o={valid:valid?1:0,pc:c.pc>>>0,pc_link:(c.pc+(c.comp?2:4))>>>0,rs1_data:fwd[0].val,rs2_data:fwd[1].val,rs3_data:fwd[2].val,rd:d.f.rd,imm,
+    alu_op:m.alu_op&&!kill?m.alu_op:null,alu_src_a:kill?null:m.alu_src_a,alu_src_b:kill?null:m.alu_src_b,branch:m.branch,jal:m.jal,jalr:m.jalr,funct3:d.f.funct3,
+    md_en:m.md_en,md_op:m.md_en?m.md_op:0,fp_en:m.fp_en,fp_op:m.fp_en?m.fp_op:0,fp_rm:m.fp_en?m.fp_rm:0,
+    mem_read:m.mem_read,mem_write:m.mem_write,amo_en:m.amo_en,amo_op:m.amo_en?m.amo_op:0,amo_aq:m.amo_en?m.amo_aq:0,amo_rl:m.amo_en?m.amo_rl:0,
+    csr_en:m.csr_en,csr_op:m.csr_en?m.csr_op:0,csr_imm:m.csr_en?m.csr_imm:0,csr_status:m.csr_status,csr_addr:m.csr_en?m.csr_addr:0,csr_we:m.csr_we,csr_re:m.csr_re,
+    reg_write:regWriteFinal,wb_sel:regWriteFinal?m.wb_sel:null,fence:m.fence,fence_i:m.fence_i,ecall:m.ecall,ebreak:m.ebreak,mret:m.mret,wfi:m.wfi,
+    exc_valid,exc_cause,exc_tval};
+  return {c,i,d:raw,m,checks,illegal,fault,kill,imms,imm,ports,fwd,lu,load_use,id_stall,valid,reasons,o,exW,memW,wbW,rdz};
+}
+
+/* ===================== Explore-mode state ===================== */
+const BASE=()=>({instr:A.add(3,1,2),orig:0,if_valid:1,comp:0,illegal_c:0,fetch_fault:0,pc:0x100,priv_m:1,tw:0,frm:0,flush:0,halt:0,
+  ex_valid:0,ex_is_load:0,ex_reg_write:0,ex_rd:0,ex_result:0xEEEEEEEE,ex_busy:0,mem_reg_write:0,mem_rd:0,mem_result:0xAAAAAAAA,wb_we:0,wb_rd:0,wb_data:0xBBBBBBBB,
+  rf:Array.from({length:32},(_,k)=>k===0?0:(k*0x01010101)>>>0)});
+function ctxFrom(sc){
+  const c=BASE();c.instr=sc.i>>>0;const s=sc.s||{};
+  for(const k in s){if(k==='ex'){c.ex_valid=1;c.ex_reg_write=1;c.ex_rd=s.ex[0];c.ex_is_load=s.ex[1]?1:0;}
+    else if(k==='mem'){c.mem_reg_write=1;c.mem_rd=s.mem[0];}
+    else if(k==='wb'){c.wb_we=1;c.wb_rd=s.wb[0];}
+    else c[k]=s[k];}
+  return c;}
+
+/* ===================== corner-case library ===================== */
+const SC=[
+ // Basics
+ {g:'Basics',t:'ADD: R-type, operands from the register file',i:A.add(3,1,2),n:'Plain R-type. rs1 = x1 and rs2 = x2 come straight from the register file because nothing in EX, MEM or WB writes them.',e:{name:'ADD',fwd1:'RF',fwd2:'RF',valid:1,reg_write:1,alu_op:'ADD'}},
+ {g:'Basics',t:'SUB: only funct7 differs from ADD',i:A.sub(3,1,2),n:'Same opcode and funct3 as ADD; funct7 = 0100000 selects SUB (spec 4.0).',e:{name:'SUB',alu_op:'SUB'}},
+ {g:'Basics',t:'ADDI with a negative immediate',i:A.addi(3,1,-5),n:'I-type immediate: inst[31] is the sign bit and is copied into bits 31:11.',e:{imm:0xFFFFFFFB,fwd2:'none'}},
+ {g:'Basics',t:'SRAI: shift amount in rs2 field',i:A.srai(3,1,4),n:'I-type shift: inst[24:20] is the shift amount, not a register; uses_rs2 = 0.',e:{name:'SRAI',alu_op:'SRA',fwd2:'none'}},
+ {g:'Basics',t:'LUI: U-type, rs1 bits are immediate',i:A.lui(3,0x12345),n:'uses_rs1 = 0: the bits where rs1 would be hold immediate bits, so no forwarding or stall is triggered by them.',e:{imm:0x12345000,alu_op:'PASS_B',fwd1:'none'}},
+ {g:'Basics',t:'AUIPC: PC + upper immediate',i:A.auipc(4,1),n:'alu_src_a = PC, alu_src_b = imm.',e:{imm:0x1000,alu_op:'ADD'}},
+ {g:'Basics',t:'JAL backward: J immediate, link PC+4',i:A.jal(1,-8),n:'J-type immediate is scrambled in the encoding; the generator puts it back. EX computes the target; WB writes pc_link.',e:{imm:0xFFFFFFF8,pc_link:0x104,name:'JAL'}},
+ {g:'Basics',t:'C.JAL expanded by IF: link is PC+2',i:A.jal(1,16),s:{comp:1,orig:0x2801},n:'is_compressed = 1, so pc_link = PC+2. ID never sees the 16-bit code (spec 6).',e:{pc_link:0x102,imm:16}},
+ {g:'Basics',t:'JALR: I immediate, uses rs1',i:A.jalr(1,5,8),n:'JALR resolves in EX (target = rs1 + imm, bit 0 cleared).',e:{imm:8,fwd1:'RF',name:'JALR'}},
+ {g:'Basics',t:'BEQ backward: B immediate',i:A.beq(1,2,-16),n:'B immediate is always even; bit 0 is not stored. No register write.',e:{imm:0xFFFFFFF0,reg_write:0,name:'BEQ'}},
+ {g:'Basics',t:'LW: load',i:A.lw(5,8,6),n:'Address = rs1 + imm in EX; wb_sel = memory.',e:{imm:8,name:'LW',wb_sel:'MEM'}},
+ {g:'Basics',t:'SW: rs2 is the store data',i:A.sw(5,8,6),n:'S-type immediate is split over inst[31:25] and inst[11:7]. rs2_data goes to MEM as store data.',e:{imm:8,fwd2:'RF',reg_write:0}},
+ {g:'Basics',t:'SB with offset -1',i:A.sb(5,-1,6),n:'Negative S immediate.',e:{imm:0xFFFFFFFF}},
+ {g:'Basics',t:'NOP (addi x0, x0, 0)',i:0x00000013,n:'A legal instruction whose only effect, writing x0, is dropped: reg_write = 0.',e:{reg_write:0,valid:1,illegal:0}},
+ {g:'Basics',t:'Write to x0 is dropped',i:A.addi(0,1,5),n:'reg_write = dec_reg_write & (rd ≠ 0) (spec 7.2).',e:{reg_write:0}},
+ {g:'Basics',t:'MUL (M extension)',i:A.mul(3,1,2),n:'funct7 = 0000001 selects M; md_op = funct3.',e:{name:'MUL',md_op:0}},
+ {g:'Basics',t:'DIV',i:A.div(3,1,2),n:'Multi-cycle in EX; while it runs EX raises ex_busy.',e:{name:'DIV',md_op:4}},
+ {g:'Basics',t:'FENCE',i:A.fence(),n:'fm/pred/succ fields are ignored; FENCE.TSO and PAUSE decode as FENCE.',e:{name:'FENCE',reg_write:0}},
+ {g:'Basics',t:'FENCE.I',i:A.fencei(),n:'fence_i = 1: the controller flushes IF and ID and refetches the next instruction.',e:{name:'FENCE.I'}},
+ // Forwarding
+ {g:'Forwarding (7.4)',t:'rs1 from EX',i:A.add(3,5,2),s:{ex:[5]},n:'The instruction in EX writes x5. Its result is forwarded into ID this cycle: 0 stall.',e:{fwd1:'EX',fwd2:'RF',stall:0}},
+ {g:'Forwarding (7.4)',t:'rs1 from MEM',i:A.add(3,5,2),s:{mem:[5]},n:'The producer is two places ahead, in MEM.',e:{fwd1:'MEM'}},
+ {g:'Forwarding (7.4)',t:'rs1 from WB (register file still old)',i:A.add(3,5,2),s:{wb:[5]},n:'WB writes x5 at the end of this cycle; the register file still holds the old value, so ID takes wb_data. There is no write-through register file (spec 7.3).',e:{fwd1:'WB'}},
+ {g:'Forwarding (7.4)',t:'EX and MEM both write x5: EX wins',i:A.add(3,5,2),s:{ex:[5],mem:[5]},n:'Two older instructions write x5; the one in EX is younger, so its value is the right one.',e:{fwd1:'EX'}},
+ {g:'Forwarding (7.4)',t:'MEM and WB both write x5: MEM wins',i:A.add(3,5,2),s:{mem:[5],wb:[5]},n:'Priority EX > MEM > WB > register file.',e:{fwd1:'MEM'}},
+ {g:'Forwarding (7.4)',t:'rs1 from EX, rs2 from WB',i:A.add(3,5,6),s:{ex:[5],wb:[6]},n:'Each operand has its own mux and its own compare.',e:{fwd1:'EX',fwd2:'WB'}},
+ {g:'Forwarding (7.4)',t:'Store data (rs2) forwarded',i:A.sw(5,0,6),s:{ex:[5]},n:'The value being stored comes from EX.',e:{fwd2:'EX',fwd1:'RF'}},
+ {g:'Forwarding (7.4)',t:'x0 is never forwarded',i:A.add(3,0,2),s:{ex_valid:1,ex_reg_write:1,ex_rd:0},n:'EX claims to write x0. Its reg_write is really 0 (spec 7.2), and rs1 = x0 reads 0 anyway.',e:{fwd1:'RF',rs1_data:0}},
+ {g:'Forwarding (7.4)',t:'Immediate bits look like x5 (LUI): no forward',i:A.lui(3,0x28),s:{ex:[5]},n:'inst[19:15] = 00101 here, but LUI has no rs1: uses_rs1 = 0, so the EX match is ignored.',e:{fwd1:'none',stall:0}},
+ {g:'Forwarding (7.4)',t:'FMA rs3 from MEM',i:A.fmadd(4,1,2,7,0),s:{mem:[7]},n:'Port c reads rs3 = inst[31:27]; rs3 has its own forwarding mux, the same as rs1 and rs2.',e:{fwd3:'MEM',fwd1:'RF',fwd2:'RF'}},
+ {g:'Forwarding (7.4)',t:'FMA: rs1, rs2, rs3 from EX, MEM, WB',i:A.fmadd(4,5,6,7,0),s:{ex:[5],mem:[6],wb:[7]},n:'All three muxes pick different sources in one cycle.',e:{fwd1:'EX',fwd2:'MEM',fwd3:'WB'}},
+ {g:'Forwarding (7.4)',t:'JALR address from EX: no stall',i:A.jalr(1,5,0),s:{ex:[5]},n:'CV32E40P stalls 1 cycle here (it jumps in ID). We resolve in EX, so forwarding covers it.',e:{fwd1:'EX',stall:0}},
+ {g:'Forwarding (7.4)',t:'CSR source register forwarded',i:A.csrrw(5,0x340,6),s:{ex:[6]},n:'The value written to mscratch comes from EX.',e:{fwd1:'EX'}},
+ // Hazards
+ {g:'Hazards (8)',t:'Load-use on rs1: 1-cycle stall',i:A.add(3,5,2),s:{ex:[5,1]},n:'EX is a load into x5: its data does not exist yet. ID stalls 1 cycle and sends a bubble; next cycle the load is in MEM and its data is forwarded.',e:{stall:1,valid:0}},
+ {g:'Hazards (8)',t:'Load-use on rs2 (store data)',i:A.sw(5,0,6),s:{ex:[5,1]},n:'Even store data triggers the stall: the rule does not care which operand.',e:{stall:1}},
+ {g:'Hazards (8)',t:'Load-use on rs3 (FMA)',i:A.fmadd(4,1,2,7,0),s:{ex:[7,1]},n:'The uses_rs3 term of the load-use rule (spec 8.1).',e:{stall:1}},
+ {g:'Hazards (8)',t:'Load in EX, LUI bits match: no stall',i:A.lui(3,0x28),s:{ex:[5,1]},n:'uses_rs1 = 0 prevents a false stall.',e:{stall:0,valid:1}},
+ {g:'Hazards (8)',t:'Load to x0 never stalls',i:A.add(3,0,2),s:{ex_valid:1,ex_reg_write:1,ex_rd:0,ex_is_load:1},n:'ex_reg_write is 0 when rd = x0.',e:{stall:0}},
+ {g:'Hazards (8)',t:'Load in MEM: forwarded, no stall',i:A.add(3,5,2),s:{mem:[5]},n:'One cycle later the load data is in MEM (mem_result) and is forwarded.',e:{stall:0,fwd1:'MEM'}},
+ {g:'Hazards (8)',t:'Divider busy',i:A.add(3,1,2),s:{ex_busy:1},n:'EX holds a DIV that is still running: ID stalls until ex_busy drops.',e:{stall:1,valid:0}},
+ {g:'Hazards (8)',t:'Controller halt (status CSR in flight)',i:A.add(3,1,2),s:{halt:1},n:'A status CSR instruction (for example csrw frm) is in EX, MEM or WB; ID must not decode with the old CSR value (spec 8.5).',e:{stall:1,valid:0}},
+ {g:'Hazards (8)',t:'Flush beats stall',i:A.add(3,5,2),s:{ex:[5,1],flush:1},n:'A redirect kills the instruction in ID even while it would stall: id_stall = 0, valid = 0.',e:{stall:0,valid:0}},
+ {g:'Hazards (8)',t:'Bubble in ID never stalls',i:A.add(3,5,2),s:{ex:[5,1],if_valid:0},n:'if_valid = 0: nothing to hold.',e:{stall:0,valid:0}},
+ {g:'Hazards (8)',t:'Illegal instruction never load-use stalls',i:R(0,2,5,0,3,0x0B),s:{ex:[5,1]},n:'An illegal instruction reads no registers (uses_rs* forced to 0), so it goes down the pipe as an exception without stalling.',e:{illegal:1,stall:0,valid:1}},
+ // CSR
+ {g:'CSR (4.3, 8.5)',t:'CSRRW: writes, reads (rd ≠ x0)',i:A.csrrw(5,0x340,6),n:'mscratch: a normal CSR, so no csr_status.',e:{csr_we:1,csr_re:1,csr_status:0}},
+ {g:'CSR (4.3, 8.5)',t:'CSRRW rd = x0: no read',i:A.csrrw(0,0x340,6),n:'csrw: the old value is not needed, so the CSR is not read (no read side effects).',e:{csr_we:1,csr_re:0}},
+ {g:'CSR (4.3, 8.5)',t:'CSRRS rs1 = x0 (csrr): no write',i:A.csrrs(5,0x340,0),n:'Set with zero mask = pure read.',e:{csr_we:0,csr_re:1}},
+ {g:'CSR (4.3, 8.5)',t:'CSRRCI uimm = 0: no write',i:A.csrrci(5,0x340,0),n:'The immediate forms test uimm instead of rs1.',e:{csr_we:0,csr_re:1}},
+ {g:'CSR (4.3, 8.5)',t:'CSRRWI: Z immediate',i:A.csrrwi(5,0x340,17),n:'imm_sel = Z: the 5-bit uimm in inst[19:15], zero-extended. uses_rs1 = 0.',e:{imm:17,csr_we:1,fwd1:'none'}},
+ {g:'CSR (4.3, 8.5)',t:'Write mstatus: csr_status',i:A.csrrw(0,0x300,6),n:'mstatus holds TW, which ID reads: the controller halts ID until this instruction leaves WB.',e:{csr_status:1}},
+ {g:'CSR (4.3, 8.5)',t:'Read mstatus: also csr_status',i:A.csrrs(5,0x300,0),n:'CV32E40P marks mstatus accesses as status even for reads.',e:{csr_status:1,csr_we:0}},
+ {g:'CSR (4.3, 8.5)',t:'Read frm: not a status access',i:A.csrrs(5,0x002,0),n:'frm and fcsr are status only when written.',e:{csr_status:0}},
+ {g:'CSR (4.3, 8.5)',t:'Write frm: csr_status',i:A.csrrwi(0,0x002,1),n:'ID uses frm for fp_rm and check 4, so younger FP instructions must wait.',e:{csr_status:1}},
+ {g:'CSR (4.3, 8.5)',t:'Write read-only mvendorid: illegal',i:A.csrrw(5,0xF11,6),n:'Address bits [11:10] = 11 means read-only; CSRRW always writes.',e:{illegal:1,cause:2,csr_we:0}},
+ {g:'CSR (4.3, 8.5)',t:'Read read-only mhartid: legal',i:A.csrrs(5,0xF14,0),n:'Writing nothing to a read-only CSR is fine.',e:{illegal:0}},
+ {g:'CSR (4.3, 8.5)',t:'CSRRS mhartid with rs1 ≠ x0: illegal',i:A.csrrs(5,0xF14,1),n:'Even if x1 holds 0 at run time, rs1 ≠ x0 means "writes" (decided at decode).',e:{illegal:1}},
+ {g:'CSR (4.3, 8.5)',t:'Unknown CSR 0x7C0: illegal',i:A.csrrs(5,0x7C0,0),n:'Check 5: CSR does not exist.',e:{illegal:1}},
+ {g:'CSR (4.3, 8.5)',t:'U mode reads mstatus: illegal',i:A.csrrs(5,0x300,0),s:{priv_m:0},n:'Check 6: address bits [9:8] = 11 (machine level).',e:{illegal:1}},
+ {g:'CSR (4.3, 8.5)',t:'U mode reads cycle (0xC00): legal',i:A.csrrs(5,0xC00,0),s:{priv_m:0},n:'User-level, read-only counter.',e:{illegal:0}},
+ {g:'CSR (4.3, 8.5)',t:'U mode writes cycle: illegal (read-only)',i:A.csrrw(5,0xC00,1),s:{priv_m:0},n:'Check 5 fails (read-only), check 6 passes.',e:{illegal:1}},
+ {g:'CSR (4.3, 8.5)',t:'U mode writes frm: legal',i:A.csrrwi(0,0x002,2),s:{priv_m:0},n:'FP CSRs are user-level.',e:{illegal:0,csr_status:1}},
+ // Privileged
+ {g:'Privileged (4.4)',t:'MRET in M mode',i:A.mret(),n:'Legal.',e:{illegal:0,mret:1}},
+ {g:'Privileged (4.4)',t:'MRET in U mode: illegal',i:A.mret(),s:{priv_m:0},n:'Check 7. Note mret must be forced to 0 too, or the trap unit would still return.',e:{illegal:1,mret:0}},
+ {g:'Privileged (4.4)',t:'WFI in M mode',i:A.wfi(),s:{tw:1},n:'Always legal in M mode, whatever TW is.',e:{illegal:0,wfi:1}},
+ {g:'Privileged (4.4)',t:'WFI in U mode, TW = 0: legal',i:A.wfi(),s:{priv_m:0,tw:0},n:'No S mode, TW = 0: U-mode WFI is allowed.',e:{illegal:0}},
+ {g:'Privileged (4.4)',t:'WFI in U mode, TW = 1: illegal',i:A.wfi(),s:{priv_m:0,tw:1},n:'Time limit 0: illegal at decode (FreeRTOS sets TW = 1).',e:{illegal:1}},
+ {g:'Privileged (4.4)',t:'SRET: always illegal',i:0x10200073,n:'No S mode.',e:{illegal:1}},
+ {g:'Privileged (4.4)',t:'URET: always illegal',i:0x00200073,n:'No N extension.',e:{illegal:1}},
+ {g:'Privileged (4.4)',t:'DRET: always illegal',i:0x7B200073,n:'No debug mode in this baseline.',e:{illegal:1}},
+ {g:'Privileged (4.4)',t:'SFENCE.VMA: always illegal',i:R(0x09,0,0,0,0,0x73),n:'No virtual memory.',e:{illegal:1}},
+ {g:'Privileged (4.4)',t:'ECALL',i:A.ecall(),n:'ecall = 1; the trap unit raises cause 11 (M) or 8 (U) at WB.',e:{ecall:1,illegal:0}},
+ {g:'Privileged (4.4)',t:'EBREAK',i:A.ebreak(),n:'ebreak = 1.',e:{ebreak:1}},
+ {g:'Privileged (4.4)',t:'ECALL with rd ≠ 0: illegal',i:0x000000F3,n:'SYSTEM funct3 = 000 must match the whole word exactly.',e:{illegal:1}},
+ // Zfinx
+ {g:'Zfinx (4.7)',t:'FADD.S static rm = RNE',i:A.fadd(3,1,2,0),n:'fp_rm = rm field.',e:{fp_rm:0,illegal:0}},
+ {g:'Zfinx (4.7)',t:'FADD.S rm = 101: illegal',i:A.fadd(3,1,2,5),n:'Check 4: rm 101 and 110 are reserved.',e:{illegal:1}},
+ {g:'Zfinx (4.7)',t:'FADD.S dynamic rm, frm = RTZ',i:A.fadd(3,1,2,7),s:{frm:1},n:'rm = 111 means "use frm": fp_rm = 001.',e:{fp_rm:1,illegal:0}},
+ {g:'Zfinx (4.7)',t:'FADD.S dynamic rm, frm = 101: illegal',i:A.fadd(3,1,2,7),s:{frm:5},n:'Check 4 reads the frm input from the CSR file.',e:{illegal:1}},
+ {g:'Zfinx (4.7)',t:'FSGNJ.S ignores a bad frm',i:A.fsgnj(3,1,2),s:{frm:5},n:'No rm field: funct3 picks the operation.',e:{illegal:0}},
+ {g:'Zfinx (4.7)',t:'FSQRT.S with rs2 ≠ 0: illegal',i:A.fsqrt(3,1,0,4),n:'Fixed field rs2 must be 00000.',e:{illegal:1}},
+ {g:'Zfinx (4.7)',t:'FCVT.W.S: one operand',i:A.fcvtws(3,1,1),n:'uses_rs2 = 0; result written to an x register.',e:{fwd2:'none',reg_write:1}},
+ {g:'Zfinx (4.7)',t:'FMADD.S: three sources',i:A.fmadd(4,1,2,7,0),n:'R4 format: rs3 = inst[31:27], read on port c.',e:{fwd3:'RF',illegal:0}},
+ {g:'Zfinx (4.7)',t:'FMV.X.W does not exist in Zfinx',i:R(0x70,0,1,0,3,0x53),n:'Floats already live in x registers.',e:{illegal:1}},
+ {g:'Zfinx (4.7)',t:'FLW is illegal',i:I(0,1,2,3,0x07),n:'No FP loads in Zfinx.',e:{illegal:1}},
+ {g:'Zfinx (4.7)',t:'FADD.D (fmt = 01): illegal',i:R(0x01,2,1,0,3,0x53),n:'Only single precision.',e:{illegal:1}},
+ {g:'Zfinx (4.7)',t:'FMADD.D (fmt = 01): illegal',i:R4(7,2,1,0,4,0x43,1),n:'inst[26:25] must be 00 in R4 too.',e:{illegal:1}},
+ // A
+ {g:'Atomics (4.6)',t:'LR.W',i:A.lr(5,7),n:'uses_rs2 = 0.',e:{name:'LR.W',fwd2:'none'}},
+ {g:'Atomics (4.6)',t:'LR.W with rs2 ≠ 0: illegal',i:AM(2,0,0,3,7,5),n:'Fixed field.',e:{illegal:1}},
+ {g:'Atomics (4.6)',t:'SC.W',i:A.sc(5,6,7),n:'Writes rd = 0 on success.',e:{name:'SC.W'}},
+ {g:'Atomics (4.6)',t:'AMOADD.W.aqrl',i:A.amoadd(5,6,7,1,1),n:'aq and rl are passed to MEM.',e:{name:'AMOADD.W'}},
+ {g:'Atomics (4.6)',t:'AMOADD.D (funct3 = 011): illegal',i:AM(0,0,0,6,7,5,3),n:'RV64 only.',e:{illegal:1}},
+ {g:'Atomics (4.6)',t:'Unknown funct5 00101: illegal',i:AM(5,0,0,6,7,5),n:'Not an A operation.',e:{illegal:1}},
+ // Exceptions
+ {g:'Illegal & faults (9)',t:'0x0000 from IF: reserved compressed',i:0x00000000,s:{comp:1,illegal_c:1,orig:0x0000},n:'IF flags illegal_c. mtval = the 16-bit word, zero-extended.',e:{illegal:1,cause:2,tval:0}},
+ {g:'Illegal & faults (9)',t:'C.LWSP with rd = 0 (0x4002)',i:0x00000013,s:{comp:1,illegal_c:1,orig:0x4002},n:'Reserved compressed form: ID raises the exception from illegal_c even though the word it got looks harmless.',e:{illegal:1,tval:0x4002,reg_write:0}},
+ {g:'Illegal & faults (9)',t:'0xFFFFFFFF',i:0xFFFFFFFF,n:'Check 3.',e:{illegal:1,tval:0xFFFFFFFF}},
+ {g:'Illegal & faults (9)',t:'48-bit encoding (inst[4:2] = 111)',i:0x0000001F,n:'Check 3.',e:{illegal:1}},
+ {g:'Illegal & faults (9)',t:'Branch funct3 = 010',i:Bt(8,2,1,2),n:'Check 1.',e:{illegal:1}},
+ {g:'Illegal & faults (9)',t:'Load funct3 = 011 (LD is RV64)',i:I(0,1,3,5,3),n:'Check 1.',e:{illegal:1}},
+ {g:'Illegal & faults (9)',t:'Unknown opcode (custom-0)',i:0x0000000B,n:'Default branch of the decoder = illegal (spec 9.3).',e:{illegal:1,cause:2}},
+ {g:'Illegal & faults (9)',t:'Zbb ANDN: not supported',i:R(0x20,2,1,7,3,0x33),n:'funct7 0100000 with funct3 111 is Zbb ANDN, which this core does not implement.',e:{illegal:1}},
+ {g:'Illegal & faults (9)',t:'Fetch fault beats illegal bits',i:0xFFFFFFFF,s:{fetch_fault:1},n:'cause = 1; the bits are not decoded at all.',e:{cause:1,tval:0x100}},
+ {g:'Illegal & faults (9)',t:'Fetch fault on a legal instruction',i:A.add(3,1,2),s:{fetch_fault:1},n:'All side effects are cleared; the exception travels to WB.',e:{cause:1,reg_write:0}},
+];
+
+/* ===================== self test of the library ===================== */
+function checkExp(S,e){
+  const bad=[];const o=S.o;
+  const map={name:()=>S.d.name,illegal:()=>S.illegal?1:0,cause:()=>o.exc_cause,tval:()=>o.exc_tval,stall:()=>S.id_stall?1:0,valid:()=>o.valid,
+   fwd1:()=>S.fwd[0].sel,fwd2:()=>S.fwd[1].sel,fwd3:()=>S.fwd[2].sel,imm:()=>o.imm,pc_link:()=>o.pc_link,rs1_data:()=>o.rs1_data};
+  for(const k in e){const got=k in map?map[k]():o[k];const want=e[k];if(got!==want)bad.push(`${k}: expected ${typeof want==='number'&&want>9?hex(want):want}, got ${typeof got==='number'&&got>9?hex(got):got}`);}
+  return bad;}
+const SELF=SC.map(sc=>checkExp(computeID(ctxFrom(sc)),sc.e||{}));
+
+/* ===================== diagram ===================== */
+const MK={off:'#c3c7ce',on:'#2f62c8',sel:'#1e8449',red:'#c0392b',ext:'#b06d00'};
+function buildSVG(){
+  const W=[],add=s=>W.push(s);
+  const markers=Object.entries(MK).map(([k,c])=>`<marker id="m_${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('');
+  const wire=(id,pts,cls='w')=>`<polyline id="${id}" class="${cls}" points="${pts}" marker-end="url(#m_off)"/>`;
+  const txt=(id,x,y,t,cls='lbl',anc='start')=>`<text ${id?`id="${id}"`:''} x="${x}" y="${y}" class="${cls}" text-anchor="${anc}">${t}</text>`;
+  add(`<svg viewBox="0 0 1140 785" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg"><defs>${markers}</defs><rect width="1140" height="785" fill="#fff"/>`);
+  // pipeline registers
+  add(`<g class="pipe" data-b="ifid"><rect x="20" y="60" width="26" height="640"/><text x="33" y="380" fill="#fff" font-size="13" text-anchor="middle" transform="rotate(-90 33 380)" dy="4">IF/ID</text></g>`);
+  add(`<g class="pipe" data-b="idex"><rect x="1094" y="60" width="26" height="640"/><text x="1107" y="380" fill="#fff" font-size="13" text-anchor="middle" transform="rotate(-90 1107 380)" dy="4">ID/EX</text></g>`);
+  // pc pass-through
+  add(wire('w_pc','46,62 1092,62'));add(txt('l_pc',640,57,'pc, pc_link'));add(txt('v_pc',740,57,'','val'));
+  // externals top
+  add(`<g class="ext" data-b="csr"><rect class="box" x="360" y="4" width="260" height="42" rx="5"/>${txt('',490,21,'<tspan font-weight="700">From CSR file</tspan>','bl','middle')}${txt('v_csr',490,38,'','val','middle')}</g>`);
+  add(wire('w_csr','490,46 490,68','w ext'));
+  // decoder
+  add(`<g class="blk" data-b="dec"><rect class="box" x="80" y="70" width="220" height="620" rx="6"/>${txt('',190,95,'Decoder','bt','middle')}${txt('',190,112,'sections 4, 10','lbl','middle')}`);
+  for(let k=0;k<16;k++)add(txt('dec_l'+k,92,140+k*19,'','bm'));
+  add(`</g>`);
+  add(wire('w_instr','46,380 78,380'));add(txt('',50,372,'instr'));
+  // checks
+  add(`<g class="blk" data-b="chk"><rect class="box" x="360" y="70" width="260" height="135" rx="6"/>${txt('',490,92,'Illegal checks + masking','bt','middle')}${txt('',490,108,'section 9','lbl','middle')}`);
+  for(let k=0;k<8;k++){const x=388+k*30;add(`<circle id="lamp${k}" class="lamp" cx="${x}" cy="135" r="10" fill="#eee"/>`+txt('',x,139,k<7?String(k+1):'F','pin','middle'));}
+  add(txt('chk_l0',490,170,'','bm','middle'));add(txt('chk_l1',490,190,'','bm','middle'));add(`</g>`);
+  add(wire('w_ctrl','300,110 358,110'));add(txt('',304,104,'controls'));
+  add(wire('w_ctrl_out','620,100 1092,100'));add(txt('',630,93,'controls, rd, funct3 (masked)'));add(txt('v_ctrl',630,118,'','val'));
+  add(wire('w_exc_out','620,180 1092,180'));add(txt('',630,173,'exc_valid, exc_cause, exc_tval'));add(txt('v_exc',630,198,'','val'));
+  // imm gen
+  add(`<g class="blk" data-b="imm"><rect class="box" x="360" y="235" width="260" height="75" rx="6"/>${txt('',490,257,'Immediate generator','bt','middle')}${txt('',490,273,'section 5 · I S B U J Z','lbl','middle')}${txt('imm_l0',490,296,'','bm','middle')}</g>`);
+  add(wire('w_immsel','300,275 358,275'));add(txt('',304,268,'instr, imm_sel'));
+  add(wire('w_imm_out','620,275 1092,275'));add(txt('',840,268,'imm'));add(txt('v_imm',870,268,'','val'));
+  // regfile
+  add(`<g class="blk" data-b="rf"><rect class="box" x="360" y="335" width="260" height="195" rx="6"/>${txt('',490,357,'Register file','bt','middle')}${txt('',490,373,'x1–x31 · 3 read / 1 write (7)','lbl','middle')}`);
+  ['a','b','c'].forEach((p,k)=>add(txt('rf_'+p,372,402+k*26,'','bm')));
+  add(txt('rf_w',372,490,'','bm'));add(txt('',372,512,'x0 reads 0 · written at end of WB','lbl'));add(`</g>`);
+  add(wire('w_raddr','300,420 358,420'));add(txt('',304,413,'rs1, rs2, rs3'));
+  // buses
+  add(wire('bus_ex','660,722 660,368','w ext'));add(wire('bus_mem','900,722 900,700 680,700 680,380','w ext'));add(wire('bus_wb','1030,722 1030,690 700,690 700,392','w ext'));
+  add(`<circle class="dot" cx="660" cy="600" r="3"/><circle class="dot" cx="700" cy="520" r="3"/>`);
+  add(wire('w_wbw','700,520 622,520','w ext'));add(txt('',628,514,'WB write','lbl'));
+  // muxes
+  const CY=[375,445,515],PN=['RF','EX','MEM','WB'],DY=[-19,-7,5,17],BX=[622,660,680,700];
+  CY.forEach((cy,k)=>{
+    add(wire(`w_rfp${k}`,`620,${cy+DY[0]} 758,${cy+DY[0]}`));
+    for(let p=1;p<4;p++){add(`<circle class="dot" cx="${BX[p]}" cy="${cy+DY[p]}" r="2.5"/>`);add(wire(`w_t${k}_${p}`,`${BX[p]},${cy+DY[p]} 758,${cy+DY[p]}`,'w'));}
+    add(`<g class="blk" data-b="fwd${k}"><polygon id="mux${k}" class="mux" points="760,${cy-27} 820,${cy-15} 820,${cy+15} 760,${cy+27}"/>`);
+    PN.forEach((n,p)=>add(txt(`pin${k}_${p}`,764,cy+DY[p]+3.5,n,'pin')));
+    add(txt('',800,cy-30,'rs'+(k+1)+' mux','lbl','middle'));add(`</g>`);
+    add(wire(`w_mo${k}`,`820,${cy} 1092,${cy}`));add(txt('',830,cy-7,`rs${k+1}_data`));add(txt(`v_mo${k}`,905,cy-7,'','val'));
+  });
+  // hazard
+  add(`<g class="blk" data-b="haz"><rect class="box" x="360" y="565" width="260" height="120" rx="6"/>${txt('',490,587,'Hazard unit','bt','middle')}${txt('',490,603,'section 8','lbl','middle')}`);
+  for(let k=0;k<4;k++)add(txt('haz_l'+k,372,625+k*17,'','bm'));add(`</g>`);
+  add(wire('w_hazin','300,630 358,630'));add(txt('',304,623,'uses_rs*, rs*'));
+  add(wire('w_exhaz','660,600 622,600','w ext'));add(txt('',626,594,'EX info','lbl'));
+  add(wire('w_valid','620,665 1092,665'));add(txt('',840,658,'valid'));add(txt('v_valid',880,658,'','val'));
+  // bottom externals
+  add(`<g class="ext" data-b="ctrl"><rect class="box" x="360" y="722" width="150" height="50" rx="5"/>${txt('',435,740,'<tspan font-weight="700">From controller</tspan>','bl','middle')}${txt('v_ctrlr',435,760,'','val','middle')}</g>`);
+  add(wire('w_ctrlin','435,722 435,687','w ext'));
+  add(`<g class="outb" data-b="haz"><rect class="box" x="520" y="722" width="125" height="50" rx="5"/>${txt('',582,740,'<tspan font-weight="700">To IF</tspan>','bl','middle')}${txt('v_stall',582,760,'','val','middle')}</g>`);
+  add(wire('w_stall','582,687 582,720'));
+  add(`<g class="ext" data-b="ex"><rect class="box" x="650" y="722" width="180" height="56" rx="5"/>${txt('',740,739,'<tspan font-weight="700">EX stage</tspan>','bl','middle')}${txt('v_ex',740,756,'','val','middle')}${txt('v_ex2',740,771,'','val','middle')}</g>`);
+  add(`<g class="ext" data-b="mem"><rect class="box" x="840" y="722" width="120" height="56" rx="5"/>${txt('',900,739,'<tspan font-weight="700">MEM stage</tspan>','bl','middle')}${txt('v_mem',900,756,'','val','middle')}${txt('v_mem2',900,771,'','val','middle')}</g>`);
+  add(`<g class="ext" data-b="wb"><rect class="box" x="970" y="722" width="120" height="56" rx="5"/>${txt('',1030,739,'<tspan font-weight="700">WB stage</tspan>','bl','middle')}${txt('v_wb',1030,756,'','val','middle')}${txt('v_wb2',1030,771,'','val','middle')}</g>`);
+  add(`</svg>`);
+  return W.join('');
+}
+function setW(id,st){const e=$(id);if(!e)return;e.setAttribute('class','w'+(st&&st!=='off'?' '+st:''));e.setAttribute('marker-end',`url(#m_${st||'off'})`);}
+let FIRST=true;
+function setT(id,t){const e=$(id);if(!e||e.textContent===t)return;e.textContent=t;if(!FIRST&&(e.classList.contains('val')||e.classList.contains('bm'))){e.classList.remove('flash');void e.getBBox();e.classList.add('flash');}}
+
+let CUR=null, BLOCK='dec', LASTB=null;
+function renderDiagram(S){
+  const c=S.c,o=S.o,d=S.d,f=d.f,live=c.if_valid&&!c.flush;
+  const on=x=>x?'on':'off';
+  setW('w_pc',on(live));setT('v_pc',`${hex(o.pc)} · link ${hex(o.pc_link)}`);
+  setW('w_instr',on(c.if_valid));setW('w_csr','ext');
+  setT('v_csr',`priv=${c.priv_m?'M':'U'} · tw=${c.tw} · frm=${bin(c.frm,3)}`);
+  // decoder lines
+  const L=[`instr  ${hex(S.i)}`,`opcode ${bin(f.opcode,7)}  f3 ${bin(f.funct3,3)}`,`funct7 ${bin(f.funct7,7)}`,`rd x${f.rd}  rs1 x${f.rs1}  rs2 x${f.rs2}`,`rs3 x${f.rs3}  (inst[31:27])`,
+    S.fault?'match: (not decoded)':`match: ${d.name||'?'}`,`group: ${d.group||'—'}`,`format: ${d.fmt}`,`uses rs1/rs2/rs3: ${S.m.uses_rs1}/${S.m.uses_rs2}/${S.m.uses_rs3}`,
+    `alu_op ${o.alu_op||'—'}`,`src_a ${o.alu_src_a||'—'}  src_b ${o.alu_src_b||'—'}`,`imm_sel ${S.kill?'—':(d.imm_sel||'—')}`,`reg_write ${o.reg_write}${S.rdz&&d.reg_write&&!S.kill?' (rd=x0)':''}  wb ${o.wb_sel||'—'}`,
+    `mem r/w ${o.mem_read}/${o.mem_write}  amo ${o.amo_en}`,`md ${o.md_en}  fp ${o.fp_en}  csr ${o.csr_en}`,`disasm: ${disasm(S.i)}`];
+  L.forEach((t,k)=>setT('dec_l'+k,t));
+  setW('w_ctrl',on(c.if_valid));
+  // lamps
+  const col={pass:'#7fd19b',fail:'#e74c3c','n/a':'#eee',skip:'#ddd'};
+  S.checks.forEach((k,j)=>$('lamp'+j).setAttribute('fill',col[k.s]));
+  $('lamp7').setAttribute('fill',c.fetch_fault?'#e74c3c':'#eee');
+  setT('chk_l0',S.fault?'FETCH FAULT → cause 1':S.illegal?`ILLEGAL → cause 2 (check ${S.checks.filter(k=>k.s==='fail').map(k=>k.n).join(', ')})`:'legal');
+  setT('chk_l1',S.kill?'side effects cleared':'no masking');
+  setW('w_ctrl_out',live?(S.kill?'red':'on'):'off');
+  setT('v_ctrl',live?`${o.alu_op||'no ALU op'} · rd x${o.rd} · reg_write ${o.reg_write}`:'bubble');
+  setW('w_exc_out',live&&S.kill?'red':'off');setT('v_exc',live&&S.kill?`1 · ${o.exc_cause} · ${hex(o.exc_tval)}`:'0');
+  // imm
+  const isel=S.kill?null:d.imm_sel;
+  setT('imm_l0',isel?`${isel} → ${hex(o.imm)} (${o.imm|0})`:'imm_sel: none (imm = 0)');
+  setW('w_immsel',on(live&&isel));setW('w_imm_out',on(live&&isel));setT('v_imm',isel?hex(o.imm):'—');
+  // rf
+  const P=S.ports;
+  setT('rf_a',`a  x${P.a.addr} = ${hex(P.a.val)}`);setT('rf_b',`b  x${P.b.addr} = ${hex(P.b.val)}`);setT('rf_c',`c  x${P.c.addr} = ${hex(P.c.val)}`);
+  setT('rf_w',S.wbW?`write x${c.wb_rd} ← ${hex(c.wb_data)} (at clock edge)`:'write: none this cycle');
+  setW('w_raddr',on(c.if_valid));setW('w_wbw',S.wbW?'ext':'off');
+  setW('bus_ex',S.exW?'ext':'off');setW('bus_mem',S.memW?'ext':'off');setW('bus_wb',S.wbW?'ext':'off');
+  const SEL=['RF','EX','MEM','WB'];
+  S.fwd.forEach((r,k)=>{
+    const used=r.uses&&live;
+    setW(`w_rfp${k}`,used&&r.sel==='RF'?'sel':(used?'on':'off'));
+    for(let p=1;p<4;p++){const src=SEL[p];const hit=r.cmp[src]&&r.rs!==0;setW(`w_t${k}_${p}`,used&&r.sel===src?'sel':(used&&hit?'red':'off'));}
+    SEL.forEach((n,p)=>$(`pin${k}_${p}`).setAttribute('class','pin'+(used&&r.sel===n?' sel':'')));
+    $('mux'+k).setAttribute('class','mux'+(used&&r.sel!=='RF'?' hit':''));
+    setW(`w_mo${k}`,used?'on':'off');setT(`v_mo${k}`,used?`${hex(r.val)} ← ${r.sel==='RF'?'reg file':r.sel}`+(r.rs===0?' (x0)':''):'unused');
+  });
+  // hazard
+  setT('haz_l0',`load_use ${S.load_use?1:0}  ex_busy ${c.ex_busy?1:0}`);
+  setT('haz_l1',`halt ${c.halt?1:0}  flush ${c.flush?1:0}  if_valid ${c.if_valid?1:0}`);
+  setT('haz_l2',`id_stall ${S.id_stall?1:0}`);setT('haz_l3',`valid → ${o.valid}`);
+  setW('w_hazin',on(c.if_valid));setW('w_exhaz',c.ex_valid||c.ex_busy?'ext':'off');
+  setW('w_valid',o.valid?'on':'red');setT('v_valid',o.valid?'1':'0 (bubble)');
+  setW('w_stall',S.id_stall?'red':'off');setT('v_stall',`id_stall = ${S.id_stall?1:0}`);
+  setW('w_ctrlin',c.flush||c.halt?'ext':'off');setT('v_ctrlr',`flush ${c.flush?1:0} · halt ${c.halt?1:0}`);
+  setT('v_ex',c.ex_valid?`${S.exW?'x'+c.ex_rd:'no rd'}${c.ex_is_load?' (load)':''}${c.ex_busy?' busy':''}`:(c.ex_busy?'busy':'bubble'));
+  setT('v_ex2',c.ex_valid&&S.exW&&!c.ex_is_load?hex(c.ex_result):(c.ex_is_load&&S.exW?'data not ready':''));
+  setT('v_mem',S.memW?`x${c.mem_rd}`:'no write');setT('v_mem2',S.memW?hex(c.mem_result):'');
+  setT('v_wb',S.wbW?`x${c.wb_rd}`:'no write');setT('v_wb2',S.wbW?hex(c.wb_data):'');
+  document.querySelectorAll('#svgwrap [data-b]').forEach(g=>g.classList.toggle('act',g.dataset.b===BLOCK));
+}
+
+/* ===================== outputs table ===================== */
+const OUT_GROUPS=[
+ ['Operands',['valid','pc','pc_link','rs1_data','rs2_data','rs3_data','rd','imm']],
+ ['ALU',['alu_op','alu_src_a','alu_src_b']],
+ ['Control flow',['branch','jal','jalr','funct3']],
+ ['M',['md_en','md_op']],
+ ['Zfinx',['fp_en','fp_op','fp_rm']],
+ ['Memory / atomics',['mem_read','mem_write','amo_en','amo_op','amo_aq','amo_rl']],
+ ['CSR',['csr_en','csr_op','csr_imm','csr_status','csr_addr','csr_we','csr_re']],
+ ['Write-back',['reg_write','wb_sel']],
+ ['System',['fence','fence_i','ecall','ebreak','mret','wfi']],
+ ['Exception',['exc_valid','exc_cause','exc_tval']]];
+const WIDTH={valid:1,pc:32,pc_link:32,rs1_data:32,rs2_data:32,rs3_data:32,rd:5,imm:32,alu_op:4,alu_src_a:2,alu_src_b:1,branch:1,jal:1,jalr:1,funct3:3,md_en:1,md_op:3,fp_en:1,fp_op:5,fp_rm:3,mem_read:1,mem_write:1,amo_en:1,amo_op:5,amo_aq:1,amo_rl:1,csr_en:1,csr_op:2,csr_imm:1,csr_status:1,csr_addr:12,csr_we:1,csr_re:1,reg_write:1,wb_sel:2,fence:1,fence_i:1,ecall:1,ebreak:1,mret:1,wfi:1,exc_valid:1,exc_cause:4,exc_tval:32};
+function fmtOut(k,v){
+  if(v===null||v===undefined)return '— (don\'t care)';
+  if(k==='alu_op')return `${v} (${ALU_OPS.indexOf(v)})`;
+  if(k==='alu_src_a')return `${v} (${SRC_A[v]})`;
+  if(k==='alu_src_b')return `${v} (${SRC_B[v]})`;
+  if(k==='wb_sel')return `${v} (${WBSEL[v]})`;
+  if(k==='fp_op')return CUR?.o.fp_en?`${v} = ${FP_OPS[v]}`:'0';
+  if(k==='md_op')return CUR?.o.md_en?`${bin(v,3)} = ${MD_OPS[v]}`:'0';
+  if(k==='fp_rm')return CUR?.o.fp_en?`${bin(v,3)} = ${RM_NAMES[v]}`:'0';
+  if(k==='csr_op')return v?`${bin(v,2)} = ${['','write','set','clear'][v]}`:'0';
+  if(k==='csr_addr')return v?`${hex(v,3)} ${csrName(v)}`:'0';
+  if(k==='amo_op')return CUR?.o.amo_en?`${bin(v,5)} = ${AMO_OPS[v]}`:'0';
+  if(k==='funct3')return bin(v,3);
+  if(k==='rd')return 'x'+v;
+  if(k==='exc_cause')return v?`${v} = ${v===1?'instr. access fault':'illegal instr.'}`:'0';
+  if(WIDTH[k]===32)return hex(v);
+  return String(v);
+}
+let PREV=null;
+function renderOutputs(S){
+  const o=S.o;
+  $('stallbox').innerHTML=`<div class="row"><span class="pill ${S.id_stall?'r':'g'}">id_stall = ${S.id_stall?1:0}</span><span class="pill ${o.valid?'g':'n'}">valid = ${o.valid}</span>${S.kill?`<span class="pill r">exception cause ${o.exc_cause}</span>`:''}</div><div class="small">${S.reasons.length?S.reasons.map(esc).join('<br>'):'Normal cycle: the record goes into ID/EX (see the outputs tab).'}</div>`;
+  let h='<thead><tr><th>Signal</th><th>Bits</th><th>Value</th></tr></thead><tbody>';
+  OUT_GROUPS.forEach(([g,ks])=>{h+=`<tr class="gh"><td colspan="3">${g}</td></tr>`;
+    ks.forEach(k=>{const v=o[k];const nz=v!==0&&v!==null;const chg=PREV&&PREV[k]!==v;const dim=!o.valid&&k!=='valid';
+      h+=`<tr class="${nz?'nz':''} ${chg?'chg':''} ${dim?'dim':''}" title="${k}"><td class="mono">${k}</td><td>${WIDTH[k]}</td><td class="v">${esc(fmtOut(k,v))}</td></tr>`;});});
+  $('outtab').innerHTML=h+'</tbody>';
+  PREV={...o};
+}
+
+/* ===================== bit strip ===================== */
+const LAYOUT={
+ R:[[31,25,'funct7'],[24,20,'rs2'],[19,15,'rs1'],[14,12,'funct3'],[11,7,'rd'],[6,0,'opcode']],
+ I:[[31,20,'imm[11:0]'],[19,15,'rs1'],[14,12,'funct3'],[11,7,'rd'],[6,0,'opcode']],
+ IS:[[31,25,'funct7'],[24,20,'shamt'],[19,15,'rs1'],[14,12,'funct3'],[11,7,'rd'],[6,0,'opcode']],
+ S:[[31,25,'imm[11:5]'],[24,20,'rs2'],[19,15,'rs1'],[14,12,'funct3'],[11,7,'imm[4:0]'],[6,0,'opcode']],
+ B:[[31,25,'imm[12|10:5]'],[24,20,'rs2'],[19,15,'rs1'],[14,12,'funct3'],[11,7,'imm[4:1|11]'],[6,0,'opcode']],
+ U:[[31,12,'imm[31:12]'],[11,7,'rd'],[6,0,'opcode']],
+ J:[[31,12,'imm[20|10:1|11|19:12]'],[11,7,'rd'],[6,0,'opcode']],
+ CSR:[[31,20,'csr'],[19,15,'rs1 / uimm'],[14,12,'funct3'],[11,7,'rd'],[6,0,'opcode']],
+ AMO:[[31,27,'funct5'],[26,26,'aq'],[25,25,'rl'],[24,20,'rs2'],[19,15,'rs1'],[14,12,'funct3'],[11,7,'rd'],[6,0,'opcode']],
+ R4:[[31,27,'rs3'],[26,25,'fmt'],[24,20,'rs2'],[19,15,'rs1'],[14,12,'rm'],[11,7,'rd'],[6,0,'opcode']]};
+function bitStrip(i,fmt){
+  const L=LAYOUT[fmt]||LAYOUT.R;let h='<div class="fl">';
+  L.forEach(([hi,lo,n],k)=>h+=`<div class="c${k%8}" style="flex:${hi-lo+1}" title="${n} = inst[${hi}:${lo}]">${n}</div>`);
+  h+='</div><div class="bits">';
+  for(let b=31;b>=0;b--){const k=L.findIndex(([hi,lo])=>b<=hi&&b>=lo);h+=`<div class="c${k%8}" title="bit ${b}">${(i>>>b)&1}</div>`;}
+  h+='</div><div class="bits">';for(let b=31;b>=0;b--)h+=`<div class="h">${b%4===0||b===31?b:''}</div>`;
+  return h+'</div>';}
+
+/* ===================== detail panel ===================== */
+function tbl(rows,head){return `<table>${head?`<thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+const pill=(s)=>({pass:'<span class="pill g">pass</span>',fail:'<span class="pill r">FAIL</span>','n/a':'<span class="pill n">n/a</span>',skip:'<span class="pill n">skipped</span>'})[s];
+function renderDetail(S){
+  const c=S.c,d=S.d,f=d.f,o=S.o;let h='';
+  switch(BLOCK){
+  case 'dec':{
+    h+=`<h3>Decoder <span class="small">(spec 4, 10)</span></h3><p>Looks at the opcode, then funct3, then funct7 only when funct3 is not enough, plus any fixed fields. It produces every control signal and the <code>uses_rs1/2/3</code> flags. Anything not in the tables falls into the <code>default</code> branch and is illegal (spec 9.3). rs1, rs2 and rs3 sit at fixed bits, so the register file starts reading before the decoder has finished.</p>`;
+    h+=bitStrip(S.i,d.fmt);
+    h+=tbl([['Matched',`<b>${esc(d.name||'—')}</b> · ${esc(disasm(S.i))}`],['Group (spec 10 row)',esc(d.group||'none: illegal')],['Format',d.fmt],['uses rs1 / rs2 / rs3 (before masking)',`${d.uses_rs1} / ${d.uses_rs2} / ${d.uses_rs3}`],['reg_write before rd = x0 rule',`${d.reg_write}${S.rdz&&d.reg_write?' → 0 because rd = x0':''}`],['imm_sel',d.imm_sel||'none'],['alu_op · src_a · src_b',`${d.alu_op||'—'} · ${d.alu_src_a||'—'} · ${d.alu_src_b||'—'}`]]);
+    if(d.group==='Branches')h+=`<p class="small">Model choice: branches send alu_op SUB (BEQ/BNE), SLT (BLT/BGE) or SLTU (BLTU/BGEU); EX picks the condition from funct3. The spec table only says "from funct3 (compare)".</p>`;
+    break;}
+  case 'chk':{
+    h+=`<h3>Illegal checks + masking <span class="small">(spec 9)</span></h3><p>Seven checks are ORed into one <code>illegal</code>. If it is 1, or IF reported a fetch fault, every side effect is forced to 0 and the instruction travels to WB as an exception. The trap unit takes it at WB, after all older instructions finish.</p>`;
+    h+=tbl(S.checks.map(k=>[k.n,k.name,pill(k.s),esc(k.why)]),['#','Check','Result','Why']);
+    h+=tbl([['fetch_fault',c.fetch_fault?'<span class="pill r">1</span> wins: cause 1, bits not decoded':'0'],['illegal',S.illegal?'<span class="pill r">1</span>':'0'],['exc_cause',o.exc_cause],['exc_tval',hex(o.exc_tval)+(S.fault?' (PC: model choice, see Assumptions)':S.illegal&&c.comp?' (16-bit original, zero-extended)':'')]]);
+    h+=`<p class="small">Masked when an exception is raised: reg_write, mem_read, mem_write, csr_we, branch, jal, jalr, md_en, fp_en, amo_en (spec 9.2) <b>and also</b> csr_en, csr_re, csr_status, fence, fence_i, ecall, ebreak, mret, wfi (missing from spec 9.2: without them an illegal MRET would still return). uses_rs* are cleared too, so no stall and no forwarding.</p>`;
+    break;}
+  case 'imm':{
+    const im=S.imms,sel=S.kill?null:d.imm_sel;
+    h+=`<h3>Immediate generator <span class="small">(spec 5)</span></h3><p>All six formats are built in parallel from the same 32 bits; <code>imm_sel</code> from the decoder picks one. The sign bit is always inst[31], so sign extension never waits for the decoder.</p>`;
+    h+=tbl(Object.keys(im).map(k=>[k===sel?`<b>${k} ◀ selected</b>`:k,{I:'{{21{i[31]}}, i[30:20]}',S:'{{21{i[31]}}, i[30:25], i[11:7]}',B:'{{20{i[31]}}, i[7], i[30:25], i[11:8], 0}',U:'{i[31:12], 12\'b0}',J:'{{12{i[31]}}, i[19:12], i[20], i[30:21], 0}',Z:'{27\'b0, i[19:15]}'}[k],`<span class="mono">${hex(im[k])}</span>`,im[k]|0]),['Format','SystemVerilog','Value','Signed']);
+    break;}
+  case 'rf':{
+    h+=`<h3>Register file <span class="small">(spec 7.1–7.3)</span></h3><p>31 flip-flop registers, three read ports and one write port. Port c always reads inst[31:27]; its value is only used by the fused multiply-adds. WB writes on the clock edge at the end of the cycle, so a read in the same cycle still sees the old value; the forwarding mux supplies the new one.</p>`;
+    h+=tbl([['a',`inst[19:15] = x${S.ports.a.addr}`,hex(S.ports.a.val),S.m.uses_rs1?'used':'ignored'],['b',`inst[24:20] = x${S.ports.b.addr}`,hex(S.ports.b.val),S.m.uses_rs2?'used':'ignored'],['c',`inst[31:27] = x${S.ports.c.addr}`,hex(S.ports.c.val),S.m.uses_rs3?'used':'ignored'],['write',S.wbW?`x${c.wb_rd}`:'—',S.wbW?hex(c.wb_data):'—','end of cycle']],['Port','Address','Value now','']);
+    break;}
+  case 'fwd0':case 'fwd1':case 'fwd2':{
+    const k=+BLOCK.slice(3),r=S.fwd[k];
+    h+=`<h3>${r.op} forwarding mux <span class="small">(spec 7.4)</span></h3><p>Compares ${r.op} (x${r.rs}) with the destination of every older instruction still in flight and takes the newest match: EX, then MEM, then WB, then the register file. A load in EX has no data yet, so it is skipped and the hazard unit stalls instead.</p>`;
+    h+=tbl([
+      ['EX',`ex_valid ${c.ex_valid} & ex_reg_write ${c.ex_reg_write} & ex_rd x${c.ex_rd} == x${r.rs}`,r.cmp.EX?(c.ex_is_load?'<span class="pill r">match, but load</span>':'<span class="pill g">match</span>'):'no',hex(c.ex_result)],
+      ['MEM',`mem_reg_write ${c.mem_reg_write} & mem_rd x${c.mem_rd} == x${r.rs}`,r.cmp.MEM?'<span class="pill g">match</span>':'no',hex(c.mem_result)],
+      ['WB',`wb_we ${c.wb_we} & wb_rd x${c.wb_rd} == x${r.rs}`,r.cmp.WB?'<span class="pill g">match</span>':'no',hex(c.wb_data)],
+      ['RF','otherwise','—',hex(r.rfval)]],['Source','Condition','Match','Value']);
+    h+=`<p><b>Selected: ${r.sel==='none'?'none (operand unused)':r.sel}</b> → ${hex(r.val)}. ${esc(r.why)}.</p><p class="small">uses_${r.op} = ${r.uses}. Gating with uses_* avoids switching on immediate bits; correctness does not depend on it.</p>`;
+    break;}
+  case 'haz':{
+    const L=S.lu,exLW=c.ex_valid&&c.ex_is_load&&S.exW;
+    h+=`<h3>Hazard unit <span class="small">(spec 8)</span></h3><p>Raises <code>id_stall</code> (hold PC and IF/ID, send a bubble) for a load-use, a busy divider/FPU, or the controller's halt. A flush kills the instruction instead and wins over any stall.</p>`;
+    h+=`<pre class="mono small">load_use = ex_valid(${c.ex_valid}) && ex_is_load(${c.ex_is_load}) && ex_reg_write(${S.exW?1:0})
+   && ( uses_rs1(${S.m.uses_rs1}) && ex_rd==rs1 (${c.ex_rd}==${f.rs1})   → ${L.rs1?1:0}
+     || uses_rs2(${S.m.uses_rs2}) && ex_rd==rs2 (${c.ex_rd}==${f.rs2})   → ${L.rs2?1:0}
+     || uses_rs3(${S.m.uses_rs3}) && ex_rd==rs3 (${c.ex_rd}==${f.rs3})   → ${L.rs3?1:0} )
+         = ${S.load_use?1:0}
+id_stall = if_valid(${c.if_valid}) && !flush(${c.flush}) && (load_use(${S.load_use?1:0}) || ex_busy(${c.ex_busy}) || halt(${c.halt}))  = ${S.id_stall?1:0}
+valid    = if_valid && !flush && !(load_use || ex_busy || halt)  = ${o.valid}</pre>`;
+    h+=`<p>${S.reasons.map(esc).join('<br>')||'No hazard this cycle.'}</p>`;
+    break;}
+  case 'csr': h+=`<h3>Inputs from the CSR file</h3>${tbl([['priv_m',c.priv_m?'1 (M)':'0 (U)','Checks 6 and 7: CSR privilege, MRET, WFI'],['mstatus_tw',c.tw,'Check 7: U-mode WFI illegal when 1'],['frm',`${bin(c.frm,3)} (${RM_NAMES[c.frm]})`,'fp_rm when rm = 111; check 4']],['Signal','Value','Used for'])}<p class="small">Because ID reads these, a write to mstatus, frm or fcsr is a status-CSR access: the controller halts ID until it has left WB (spec 8.5).</p>`;break;
+  case 'ctrl': h+=`<h3>From the controller</h3>${tbl([['flush',c.flush,'Taken branch, jump, trap, MRET or FENCE.I: discard the instruction in ID (valid = 0, no stall)'],['halt',c.halt,'A status CSR instruction is in EX, MEM or WB: hold ID and send bubbles']],['Signal','Value','Meaning'])}`;break;
+  case 'ex': h+=`<h3>From EX</h3><p>Used by forwarding (ex_result) and by the hazard unit (load-use, busy). A load's data only exists one stage later, in MEM.</p>${tbl([['ex_valid',c.ex_valid],['ex_reg_write',c.ex_reg_write+(c.ex_rd===0&&c.ex_reg_write?' (rd = x0: treated as 0)':'')],['ex_rd','x'+c.ex_rd],['ex_is_load',c.ex_is_load],['ex_result',hex(c.ex_result)],['ex_busy',c.ex_busy]],['Signal','Value'])}`;break;
+  case 'mem': h+=`<h3>From MEM</h3><p>mem_result is the EX result carried along, or the load data for a load (DTCM returns it during MEM: open issue 7).</p>${tbl([['mem_reg_write',c.mem_reg_write],['mem_rd','x'+c.mem_rd],['mem_result',hex(c.mem_result)]],['Signal','Value'])}`;break;
+  case 'wb': h+=`<h3>From WB</h3><p>Written into the register file at the end of the cycle, and forwarded into ID during it.</p>${tbl([['wb_we',c.wb_we],['wb_rd','x'+c.wb_rd],['wb_data',hex(c.wb_data)]],['Signal','Value'])}`;break;
+  case 'ifid': h+=`<h3>IF/ID register</h3>${tbl([['if_valid',c.if_valid],['instr',hex(S.i)+' · '+esc(disasm(S.i))],['instr_orig',hex(c.orig,4)],['is_compressed',c.comp],['illegal_c',c.illegal_c],['fetch_fault',c.fetch_fault],['pc',hex(c.pc)]],['Field','Value'])}`;break;
+  case 'idex': h+=`<h3>ID/EX register</h3><p>One packed struct, <code>id_ex_t</code>; the full record is on the right. When valid = 0 the rest is don't-care.</p>`;break;
+  }
+  const D=$('detail');D.innerHTML=h;if(LASTB!==BLOCK){D.classList.remove('fade');void D.offsetWidth;D.classList.add('fade');LASTB=BLOCK;}
+}
+
+/* ===================== Explore mode wiring ===================== */
+const E=BASE();let SCI=-1;
+const INP=['instr','pc','orig','ex_result','mem_result','wb_data'],CHK=['if_valid','comp','illegal_c','fetch_fault','tw','flush','halt','ex_valid','ex_reg_write','ex_is_load','ex_busy','mem_reg_write','wb_we'],NUM=['ex_rd','mem_rd','wb_rd'];
+function toForm(){INP.forEach(k=>$('i_'+k).value=hex(E[k],k==='orig'?4:8));CHK.forEach(k=>$('i_'+k).checked=!!E[k]);NUM.forEach(k=>$('i_'+k).value=E[k]);$('i_priv').value=E.priv_m;$('i_frm').value=E.frm;}
+function fromForm(){INP.forEach(k=>E[k]=parseHex($('i_'+k).value));CHK.forEach(k=>E[k]=$('i_'+k).checked?1:0);NUM.forEach(k=>E[k]=Math.max(0,Math.min(31,parseInt($('i_'+k).value)||0)));E.priv_m=+$('i_priv').value;E.frm=+$('i_frm').value;}
+function showInstr(i,fmt){$('c_dis').textContent=disasm(i);$('bitstrip').innerHTML=bitStrip(i,fmt);}
+function refreshE(){CUR=computeID(E);$('i_dis').textContent=disasm(E.instr);showInstr(E.instr,CUR.d.fmt);renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);}
+function loadScenario(k){SCI=k;const sc=SC[k];Object.assign(E,ctxFrom(sc));toForm();
+  const bad=SELF[k];$('note').innerHTML=`<b>${esc(sc.g)} · ${esc(sc.t)}</b>${esc(sc.n||'')}${bad.length?`<div class="warn">Self-test mismatch: ${esc(bad.join('; '))}</div>`:''}`;
+  CLOSED.delete(sc.g);if(!document.querySelector(`.si[data-k="${k}"]`)||document.querySelector('.sg.closed'))buildScenarioList();
+  document.querySelectorAll('.si').forEach(e=>e.classList.toggle('on',+e.dataset.k===k));
+  const el=document.querySelector(`.si[data-k="${k}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  updateNav();refreshE();}
+function visibleList(){const q=$('sfilter').value.toLowerCase();return SC.map((sc,k)=>k).filter(k=>!q||(SC[k].t+' '+SC[k].g).toLowerCase().includes(q));}
+function updateNav(){const v=visibleList(),p=v.indexOf(SCI);$('s_cnt').textContent=p>=0?`${p+1} of ${v.length}`:`${v.length} cases`;$('s_prev').disabled=p<=0;$('s_next').disabled=p>=v.length-1&&p>=0;}
+function moveScenario(d){const v=visibleList();if(!v.length)return;let p=v.indexOf(SCI);p=p<0?0:Math.max(0,Math.min(v.length-1,p+d));loadScenario(v[p]);}
+const CLOSED=new Set();
+function buildScenarioList(){
+  const v=visibleList(),q=$('sfilter').value;const groups=[];
+  v.forEach(k=>{const g=SC[k].g;let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,ks:[]});G.ks.push(k);});
+  let h='';groups.forEach(G=>{const cl=!q&&CLOSED.has(G.g);
+    h+=`<div class="sg${cl?' closed':''}" data-g="${esc(G.g)}"><span class="car">▾</span>${esc(G.g)}<span class="n">${G.ks.length}</span></div><div class="sgb" style="max-height:${G.ks.length*30+10}px">`;
+    G.ks.forEach(k=>h+=`<div class="si${k===SCI?' on':''}" data-k="${k}"><span>${esc(SC[k].t)}</span>${SELF[k].length?'<span class="bad">✗</span>':'<span class="ok">✓</span>'}</div>`);h+='</div>';});
+  $('scen').innerHTML=h||'<div class="small">No match.</div>';
+  document.querySelectorAll('.si').forEach(e=>e.onclick=()=>loadScenario(+e.dataset.k));
+  document.querySelectorAll('.sg').forEach(e=>e.onclick=()=>{const g=e.dataset.g;CLOSED.has(g)?CLOSED.delete(g):CLOSED.add(g);e.classList.toggle('closed');});
+  updateNav();}
+
+/* ===================== Run mode: a small pipeline model ===================== */
+const DIV_CYCLES=4;
+const toF=(()=>{const f=new Float32Array(1),u=new Uint32Array(f.buffer);return {f:x=>{u[0]=x>>>0;return f[0];},u:v=>{f[0]=v;return u[0]>>>0;}};})();
+function alu(op,a,b){a>>>=0;b>>>=0;switch(op){case'ADD':return(a+b)>>>0;case'SUB':return(a-b)>>>0;case'SLL':return(a<<(b&31))>>>0;case'SLT':return(a|0)<(b|0)?1:0;case'SLTU':return a<b?1:0;case'XOR':return(a^b)>>>0;case'SRL':return a>>>(b&31);case'SRA':return((a|0)>>(b&31))>>>0;case'OR':return(a|b)>>>0;case'AND':return(a&b)>>>0;case'PASS_A':return a;case'PASS_B':return b;}return 0;}
+function md(op,a,b){const sA=BigInt(a|0),sB=BigInt(b|0),uA=BigInt(a>>>0),uB=BigInt(b>>>0),lo=v=>Number(BigInt.asUintN(32,v)),hi=v=>Number(BigInt.asUintN(32,v>>32n));
+  switch(op){case 0:return lo(sA*sB);case 1:return hi(sA*sB);case 2:return hi(sA*uB);case 3:return hi(uA*uB);
+   case 4:return b===0?0xFFFFFFFF:((a|0)===-2147483648&&(b|0)===-1?a>>>0:Math.trunc((a|0)/(b|0))>>>0);
+   case 5:return b===0?0xFFFFFFFF:Math.floor((a>>>0)/(b>>>0))>>>0;
+   case 6:return b===0?a>>>0:((a|0)===-2147483648&&(b|0)===-1?0:((a|0)%(b|0))>>>0);
+   case 7:return b===0?a>>>0:((a>>>0)%(b>>>0))>>>0;}return 0;}
+function roundRM(v,rm){switch(rm){case 1:return Math.trunc(v);case 2:return Math.floor(v);case 3:return Math.ceil(v);case 4:return Math.sign(v)*Math.round(Math.abs(v));default:{const r=Math.round(v);return Math.abs(v-Math.trunc(v))===0.5?2*Math.round(v/2):r;}}}
+function fpu(r,a,b,c3){const A_=toF.f(a),B_=toF.f(b),C_=toF.f(c3),U=toF.u,rm=r.fp_rm;
+  switch(FP_OPS[r.fp_op]){
+   case'FADD.S':return U(A_+B_);case'FSUB.S':return U(A_-B_);case'FMUL.S':return U(A_*B_);case'FDIV.S':return U(A_/B_);case'FSQRT.S':return U(Math.sqrt(A_));
+   case'FSGNJ.S':return((a&0x7FFFFFFF)|(b&0x80000000))>>>0;case'FSGNJN.S':return((a&0x7FFFFFFF)|(~b&0x80000000))>>>0;case'FSGNJX.S':return(a^(b&0x80000000))>>>0;
+   case'FMIN.S':return U(isNaN(A_)?B_:isNaN(B_)?A_:Math.min(A_,B_));case'FMAX.S':return U(isNaN(A_)?B_:isNaN(B_)?A_:Math.max(A_,B_));
+   case'FCVT.W.S':{if(isNaN(A_))return 0x7FFFFFFF;const v=roundRM(A_,rm);return(v>2147483647?0x7FFFFFFF:v<-2147483648?0x80000000:v)>>>0;}
+   case'FCVT.WU.S':{if(isNaN(A_))return 0xFFFFFFFF;const v=roundRM(A_,rm);return(v>4294967295?0xFFFFFFFF:v<0?0:v)>>>0;}
+   case'FCVT.S.W':return U(a|0);case'FCVT.S.WU':return U(a>>>0);
+   case'FEQ.S':return A_===B_?1:0;case'FLT.S':return A_<B_?1:0;case'FLE.S':return A_<=B_?1:0;
+   case'FCLASS.S':{const s=a>>>31,e=(a>>>23)&0xFF,m=a&0x7FFFFF;if(e===0xFF)return m?(m&0x400000?1<<9:1<<8):(s?1:1<<7);if(e===0)return m?(s?1<<2:1<<5):(s?1<<3:1<<4);return s?1<<1:1<<6;}
+   case'FMADD.S':return U(A_*B_+C_);case'FMSUB.S':return U(A_*B_-C_);case'FNMSUB.S':return U(-(A_*B_)+C_);case'FNMADD.S':return U(-(A_*B_)-C_);}
+  return 0;}
+const PROGS=[
+ {name:'1 · Forwarding from EX, MEM and WB',desc:'Each instruction uses the result of the one before it, two before it and three before it. Watch the rs1/rs2 muxes pick EX, MEM and WB. The write to x0 is never forwarded.',
+  code:[A.addi(1,0,10),A.addi(2,1,5),A.add(3,1,2),A.add(4,1,3),A.addi(0,4,1),A.add(5,0,4)]},
+ {name:'2 · Load-use stall',desc:'lw then an immediate use: one bubble, then the load data is forwarded from MEM. A load two places ahead needs no stall.',
+  code:[A.addi(6,0,0x40),A.lw(5,0,6),A.add(7,5,5),A.sw(7,4,6),A.lw(8,4,6),A.addi(9,0,1),A.add(10,8,9)],dmem:{0x40:0x11}},
+ {name:'3 · Branches and jumps: flush',desc:'A loop with a taken BNE (2-cycle penalty each time, then not taken), a JAL over an instruction, and a JALR whose address was computed by the instruction just before it (forwarded, no stall).',
+  code:[A.addi(1,0,2),A.addi(1,1,-1),A.bne(1,0,-4),A.jal(3,8),A.addi(2,0,99),A.addi(4,0,0x120),A.jalr(5,4,0),A.addi(6,0,99),A.add(7,3,5)]},
+ {name:'4 · Compressed: link = PC+2',desc:'C.ADDI and C.JALR are 2 bytes. IF expands them; ID sees is_compressed = 1, so JALR links PC+2.',
+  code:[A.addi(5,0,0x10C),{w:A.addi(8,8,1),c:0x0405},{w:A.jalr(1,5,0),c:0x9282},A.addi(6,0,99),A.add(7,1,8)]},
+ {name:'5 · Status CSR halt (frm)',desc:'csrwi frm, 1 is a status CSR write: the controller halts ID for 3 cycles so the FADD with rm = DYN is decoded with the new frm (fp_rm = RTZ). The mscratch read after it does not halt, and its result is forwarded from EX.',
+  code:[A.lui(1,0x3FC00),A.lui(2,0x40000),A.csrrwi(0,0x002,1),A.fadd(3,1,2,7),A.csrrs(4,0x340,0),A.addi(5,4,1)]},
+ {name:'6 · Divider busy',desc:`DIV takes ${DIV_CYCLES} cycles in EX in this model (spec: about 32). ID stalls on ex_busy; then the result is forwarded.`,
+  code:[A.addi(1,0,100),A.addi(2,0,7),A.div(3,1,2),A.add(4,3,0),A.rem(5,1,2)]},
+ {name:'7 · FMA with rs3 from a load',desc:'FMADD.S reads three registers in one cycle. rs3 comes from a load just before it: 1-cycle load-use stall on rs3, then MEM forwarding.',
+  code:[A.addi(6,0,0x40),A.lui(1,0x40000),A.lui(2,0x40400),A.lw(3,0,6),A.fmadd(4,1,2,3,0)],dmem:{0x40:0x3F800000}},
+ {name:'8 · Precise exception: illegal + younger CSR write and store',desc:'An illegal instruction is followed by a store and a CSR write. When the illegal reaches WB the store is in MEM and the CSR write in EX: both must be suppressed, so the handler sees mscratch = 5 and memory unchanged.',
+  code:[A.addi(1,0,5),A.csrrw(0,0x340,1),0x0000000B,A.sw(1,0x40,0),A.csrrwi(0,0x340,9)],handler:[A.csrrs(10,0x342,0),A.csrrs(11,0x343,0),A.csrrs(12,0x340,0),A.lw(13,0x40,0)],dmem:{0x40:0x1234}},
+ {name:'9 · ECALL and MRET round trip',desc:'ECALL traps at WB to mtvec = 0x200. The handler adds 4 to mepc (a status CSR write: halt) and returns with MRET.',
+  code:[A.addi(1,0,1),A.ecall(),A.addi(1,1,1),A.addi(2,1,0)],handler:[A.csrrs(5,0x341,0),A.addi(5,5,4),A.csrrw(0,0x341,5),A.mret()]},
+ {name:'10 · U-mode WFI with mstatus.TW = 1',desc:'Set TW and MPP = U, MRET into user code at 0x180; the WFI there is illegal (check 7) and traps back to M mode.',
+  code:[A.lui(1,0x00200),A.csrrw(0,0x300,1),A.addi(2,0,0x180),A.csrrw(0,0x341,2),A.mret()],user:[A.wfi(),A.addi(3,0,1)],handler:[A.csrrs(10,0x342,0),A.csrrs(11,0x343,0),A.csrrs(12,0x300,0)]},
+];
+function progState(p){
+  const imem={};let a=0x100;
+  const put=(base,arr)=>{let ad=base;arr.forEach(x=>{const e=typeof x==='number'?{w:x>>>0,c:null}:{w:x.w>>>0,c:x.c};imem[ad]=e;ad+=e.c!==null?2:4;});};
+  put(0x100,p.code);if(p.user)put(0x180,p.user);if(p.handler)put(0x200,p.handler);
+  const csr={mstatus:0x1800,mtvec:0x200,mepc:0,mcause:0,mtval:0,mscratch:0,frm:0,fflags:0,mhartid:0,mvendorid:0,misa:0x40101105};
+  return {cycle:0,pc:0x100,priv:3,csr,rf:Array(32).fill(0),dmem:{...(p.dmem||{})},imem,ifid:null,idex:null,exmem:null,memwb:null,divLeft:null,seq:0,done:false,last:null,written:[]};
+}
+function csrRead(st,a){const C=st.csr;switch(a){case 0x001:return C.fflags;case 0x002:return C.frm;case 0x003:return (C.frm<<5)|C.fflags;case 0x300:return C.mstatus;case 0x305:return C.mtvec;case 0x340:return C.mscratch;case 0x341:return C.mepc;case 0x342:return C.mcause;case 0x343:return C.mtval;case 0xF14:return 0;case 0x301:return C.misa;case 0xC00:case 0xB00:return st.cycle;default:return C['x'+a]||0;}}
+function csrWrite(st,a,v){const C=st.csr;v>>>=0;switch(a){case 0x001:C.fflags=v&31;break;case 0x002:C.frm=v&7;break;case 0x003:C.frm=(v>>5)&7;C.fflags=v&31;break;case 0x300:C.mstatus=v&0x00201888;break;case 0x305:C.mtvec=v&~3;break;case 0x340:C.mscratch=v;break;case 0x341:C.mepc=v&~1;break;case 0x342:C.mcause=v;break;case 0x343:C.mtval=v;break;default:C['x'+a]=v;}}
+const rd8=(st,a)=>((st.dmem[a&~3]||0)>>>((a&3)*8))&0xFF;
+function memRead(st,a,f3){const w=st.dmem[a&~3]||0;switch(f3){case 0:return sx(rd8(st,a),8)>>>0;case 1:return sx((w>>>((a&2)*8))&0xFFFF,16)>>>0;case 2:return w>>>0;case 4:return rd8(st,a);case 5:return(w>>>((a&2)*8))&0xFFFF;}return w>>>0;}
+function memWriteOps(a,f3,v){const wa=a&~3;if(f3===2)return{wa,mask:0xFFFFFFFF,v:v>>>0};if(f3===1){const sh=(a&2)*8;return{wa,mask:(0xFFFF<<sh)>>>0,v:((v&0xFFFF)<<sh)>>>0};}const sh=(a&3)*8;return{wa,mask:(0xFF<<sh)>>>0,v:((v&0xFF)<<sh)>>>0};}
+const isExc=r=>r&&r.valid&&(r.exc_valid||r.ecall||r.ebreak);
+const isRedirectWB=r=>r&&r.valid&&(r.exc_valid||r.ecall||r.ebreak||r.mret);
+function step(st){
+  if(st.done)return;
+  const ev=[];const r=st.idex,m=st.exmem,w=st.memwb;
+  // ---- WB
+  const trap=isExc(w), mretWB=w&&w.valid&&w.mret&&!w.exc_valid;
+  const wb_we=!!(w&&w.valid&&w.reg_write), wb_rd=w?w.rd:0, wb_data=w?w.result>>>0:0;
+  // ---- MEM
+  let memOut=null,store=null;
+  if(m&&m.valid){memOut={...m};
+    if(m.mem_read){memOut.result=memRead(st,m.result,m.funct3);ev.push(`MEM: ${m.dis} reads ${hex(m.result)} → ${hex(memOut.result)}`);}
+    if(m.mem_write){store={...memWriteOps(m.result,m.funct3,m.rs2_data),by:m.dis};}
+    if(m.amo_en){const ad=m.rs1_data>>>0,old=st.dmem[ad]||0,nm=AMO_OPS[m.amo_op];memOut.result=old>>>0;
+      if(nm==='LR.W'){}else if(nm==='SC.W'){store={wa:ad,mask:0xFFFFFFFF,v:m.rs2_data>>>0,by:m.dis};memOut.result=0;}
+      else{const b=m.rs2_data>>>0,o=old>>>0;const v={'AMOSWAP.W':b,'AMOADD.W':(o+b)>>>0,'AMOXOR.W':(o^b)>>>0,'AMOAND.W':(o&b)>>>0,'AMOOR.W':(o|b)>>>0,'AMOMIN.W':((o|0)<(b|0)?o:b),'AMOMAX.W':((o|0)>(b|0)?o:b),'AMOMINU.W':(o<b?o:b),'AMOMAXU.W':(o>b?o:b)}[nm];store={wa:ad,mask:0xFFFFFFFF,v:v>>>0,by:m.dis};}}
+    if(store&&(trap||mretWB)){ev.push(`<span class="warn">MEM: store by ${m.dis} SUPPRESSED (older ${w.dis} redirects at WB)</span>`);store=null;}
+  }
+  const mem_reg_write=!!(m&&m.valid&&m.reg_write), mem_rd=m?m.rd:0, mem_result=memOut?memOut.result>>>0:0;
+  const olderMEM=isRedirectWB(m);
+  // ---- EX
+  let exOut=null,exFlush=false,target=0,busy=false,csrW=null;
+  if(r&&r.valid){
+    if(r.md_en&&r.md_op>=4){if(st.divLeft===null)st.divLeft=DIV_CYCLES-1;busy=st.divLeft>0;}
+    if(!busy){
+      const a=r.alu_src_a==='PC'?r.pc:r.alu_src_a==='ZERO'?0:r.rs1_data, b=r.alu_src_b==='IMM'?r.imm:r.rs2_data;
+      exOut={...r};let res=r.alu_op?alu(r.alu_op,a,b):0;
+      if(r.md_en)res=md(r.md_op,r.rs1_data,r.rs2_data);
+      if(r.fp_en)res=fpu(r,r.rs1_data,r.rs2_data,r.rs3_data);
+      if(r.jal||r.jalr){target=(r.jalr?(res&~1):res)>>>0;exFlush=true;res=r.pc_link;ev.push(`EX: ${r.dis} jumps to ${hex(target)} → flush IF and ID`);}
+      if(r.branch){const x=r.rs1_data>>>0,y=r.rs2_data>>>0,t={0:x===y,1:x!==y,4:(x|0)<(y|0),5:(x|0)>=(y|0),6:x<y,7:x>=y}[r.funct3];
+        if(t){target=(r.pc+r.imm)>>>0;exFlush=true;ev.push(`EX: ${r.dis} taken → ${hex(target)}, flush IF and ID`);}else ev.push(`EX: ${r.dis} not taken`);}
+      if(r.csr_en){const old=csrRead(st,r.csr_addr),src=r.csr_imm?r.imm:r.rs1_data;
+        if(r.csr_we){const nv=r.csr_op===1?src:r.csr_op===2?(old|src):(old&~src);
+          if(olderMEM||trap||mretWB)ev.push(`<span class="warn">EX: CSR write by ${r.dis} SUPPRESSED (older instruction in MEM/WB redirects)</span>`);
+          else csrW={a:r.csr_addr,v:nv,by:r.dis};}
+        res=old;}
+      if(r.fence_i){exFlush=true;target=r.pc_link;ev.push('EX: FENCE.I → flush and refetch');}
+      exOut.result=res>>>0;
+    } else ev.push(`EX: ${r.dis} busy (${st.divLeft} more)`);
+  }
+  const ex_valid=!!(r&&r.valid),ex_is_load=!!(r&&(r.mem_read||r.amo_en)),ex_reg_write=!!(r&&r.reg_write),ex_rd=r?r.rd:0,ex_result=exOut?exOut.result>>>0:0;
+  const halt=[r,m,w].some(x=>x&&x.valid&&x.csr_status);
+  const flush=exFlush||trap||mretWB;
+  // ---- ID
+  const f=st.ifid;
+  const ctx={instr:f?f.w:0x13,orig:f&&f.c!==null?f.c:0,if_valid:f&&f.valid?1:0,comp:f&&f.c!==null?1:0,illegal_c:0,fetch_fault:0,pc:f?f.pc:0,
+    priv_m:st.priv===3?1:0,tw:(st.csr.mstatus>>>21)&1,frm:st.csr.frm,flush:flush?1:0,halt:halt?1:0,
+    ex_valid:ex_valid?1:0,ex_is_load:ex_is_load?1:0,ex_reg_write:ex_reg_write?1:0,ex_rd,ex_result,ex_busy:busy?1:0,
+    mem_reg_write:mem_reg_write?1:0,mem_rd,mem_result,wb_we:wb_we?1:0,wb_rd,wb_data,rf:st.rf.slice()};
+  const S=computeID(ctx);
+  if(f&&f.valid){S.fwd.forEach(x=>{if(x.uses&&x.sel!=='RF'&&x.sel!=='none')ev.push(`ID: ${x.op} x${x.rs} ← ${x.sel} (${hex(x.val)})`);});
+    S.reasons.forEach(x=>ev.push('ID: '+x));if(S.kill)ev.push(`<span class="warn">ID: exception cause ${S.o.exc_cause} (${S.fault?'fetch fault':'illegal'})</span>`);}
+  // ---- IF
+  const fe=st.imem[st.pc];
+  const fetched=fe?{valid:1,w:fe.w,c:fe.c,pc:st.pc}:{valid:0,w:0x13,c:null,pc:st.pc};
+  const nextPC=fe?(st.pc+(fe.c!==null?2:4))>>>0:st.pc;
+  // ---- snapshot for display
+  st.last={S,ev,stages:{IF:fe?{dis:disasm(fe.w)+(fe.c!==null?' (C)':''),pc:st.pc}:null,ID:f&&f.valid?{dis:disasm(f.w),pc:f.pc}:null,EX:r&&r.valid?r:null,MEM:m&&m.valid?m:null,WB:w&&w.valid?w:null},busy,halt,flush,trap,mretWB};
+  // ---- commit
+  st.written=[];
+  if(wb_we&&wb_rd!==0){st.rf[wb_rd]=wb_data;st.written.push(wb_rd);}
+  if(store){st.dmem[store.wa]=(((st.dmem[store.wa]||0)&~store.mask)|store.v)>>>0;ev.push(`MEM: ${store.by} writes ${hex(store.wa)}`);}
+  if(csrW){csrWrite(st,csrW.a,csrW.v);ev.push(`EX: ${csrW.by} writes ${csrName(csrW.a)} = ${hex(csrW.v)}`);}
+  const mk=(rec,inst,pc,dis)=>rec?{...rec,instr:inst,pc,dis,seq:++st.seq}:null;
+  if(trap){const cause=w.exc_valid?w.exc_cause:(w.ecall?(st.priv===3?11:8):3);
+    st.csr.mepc=w.pc;st.csr.mcause=cause;st.csr.mtval=w.exc_valid?w.exc_tval:0;
+    st.csr.mstatus=(st.csr.mstatus&~0x1800)|((st.priv===3?3:0)<<11);st.priv=3;
+    ev.push(`<span class="warn">WB: TRAP cause ${cause} at ${hex(w.pc)} → PC = mtvec ${hex(st.csr.mtvec)}; younger instructions flushed</span>`);
+    st.pc=st.csr.mtvec;st.ifid=null;st.idex=null;st.exmem=null;st.memwb=null;st.divLeft=null;}
+  else if(mretWB){const mpp=(st.csr.mstatus>>>11)&3;st.priv=mpp===3?3:0;st.csr.mstatus&=~0x1800;
+    ev.push(`WB: MRET → PC = mepc ${hex(st.csr.mepc)}, privilege ${st.priv===3?'M':'U'}`);
+    st.pc=st.csr.mepc;st.ifid=null;st.idex=null;st.exmem=null;st.memwb=null;st.divLeft=null;}
+  else{
+    st.memwb=memOut;
+    if(busy){st.exmem=null;st.divLeft--;}
+    else{st.exmem=exOut;if(r&&r.valid&&r.md_en&&r.md_op>=4)st.divLeft=null;
+      if(exFlush){st.idex=null;st.ifid=null;st.pc=target;}
+      else if(S.id_stall){st.idex=null;}
+      else{st.idex=f&&f.valid?{...S.o,valid:1,dis:disasm(f.w),seq:++st.seq}:null;st.ifid=fetched;st.pc=nextPC;}
+    }
+  }
+  if(busy&&!trap&&!mretWB){/* ID/EX, IF/ID, PC held */}
+  st.cycle++;
+  if(!st.imem[st.pc]&&!st.ifid?.valid&&!st.idex&&!st.exmem&&!st.memwb)st.done=true;
+  if(st.cycle>=90)st.done=true;
+  st.hist=(st.hist||[]).concat([{c:st.cycle-1,IF:st.last.stages.IF?.dis||'',ID:st.last.stages.ID?.dis||'',EX:st.last.stages.EX?.dis||'',MEM:st.last.stages.MEM?.dis||'',WB:st.last.stages.WB?.dis||'',ev:ev.slice(),stall:S.id_stall,busy,flush}]);
+}
+let RS=null,SNAP=[],PI=0;
+function resetRun(){RS=progState(PROGS[PI]);RS.hist=[];SNAP=[];stepRun(false);}
+function stepRun(adv=true){if(adv){SNAP.push(structuredClone(RS));step(RS);}else{SNAP=[];step(RS);}renderRun(true);}
+function backRun(){if(SNAP.length>0){RS=SNAP.pop();renderRun();}}
+let TIMER=null;
+function setPlay(on){if(TIMER){clearTimeout(TIMER);TIMER=null;}if(on&&RS&&!RS.done){const tick=()=>{if(RS.done){setPlay(false);return;}stepRun();TIMER=setTimeout(tick,+$('r_speed').value);};TIMER=setTimeout(tick,120);}
+  $('r_play').textContent=TIMER?'⏸ Pause':'▶ Play';$('r_play').classList.toggle('p',true);}
+function renderRun(fwd=false){
+  const L=RS.last;if(!L)return;CUR=L.S;showInstr(CUR.i,CUR.d.fmt);
+  renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);
+  $('r_cyc').textContent=`${RS.cycle-1}${RS.done?' (finished)':''}`;
+  const st=L.stages,cell=(n,x)=>`<div class="${n==='ID'?'id':''} ${x?'':'bub'} ${fwd&&x?'in':''}"><b>${n}</b>${x?esc(x.dis):'bubble'}${x&&x.pc!==undefined?`<br><span class="small">${hex(x.pc,3)}</span>`:''}</div>`;
+  $('r_pipe').innerHTML=['IF','ID','EX','MEM','WB'].map(n=>cell(n,st[n])).join('');
+  $('r_events').innerHTML=L.ev.length?L.ev.map(x=>'• '+x).join('<br>'):'• nothing special';
+  $('note').innerHTML=`<b>${esc(PROGS[PI].name)} · cycle ${RS.cycle-1}</b>The diagram shows the ID stage in this cycle with real values from the pipeline model. ${L.flush?'<span class="warn">Flush this cycle.</span> ':''}${L.halt?'<span class="warn">Controller halt (status CSR in flight).</span> ':''}${L.busy?'<span class="warn">EX busy.</span>':''}`;
+  let h='<thead><tr><th>#</th><th>IF</th><th>ID</th><th>EX</th><th>MEM</th><th>WB</th></tr></thead><tbody>';
+  RS.hist.forEach((x,k)=>h+=`<tr class="${k===RS.hist.length-1?'cur':''}" data-k="${k}" title="${esc(x.ev.join(' | ').replace(/<[^>]+>/g,''))}"><td>${x.c}</td><td>${esc(x.IF)}</td><td>${x.stall?'<span class="warn">':''}${esc(x.ID)}${x.stall?' ⏸</span>':''}</td><td>${esc(x.EX)}${x.busy?' ⏳':''}</td><td>${esc(x.MEM)}</td><td>${esc(x.WB)}</td></tr>`);
+  $('hist').innerHTML=h+'</tbody>';const cr=document.querySelector('#hist tr.cur');if(cr)cr.scrollIntoView({block:'nearest',behavior:'smooth'});
+  $('r_step').disabled=RS.done;$('r_run').disabled=RS.done;$('r_back').disabled=!SNAP.length;
+  document.querySelectorAll('#hist tr[data-k]').forEach(tr=>tr.onclick=()=>{setPlay(false);const k=+tr.dataset.k;while(RS.hist.length-1>k&&SNAP.length>0)RS=SNAP.pop();renderRun();});
+  $('r_regs').innerHTML=RS.rf.map((v,k)=>`<span class="${RS.written.includes(k)?'w':''}">x${k}=${(v>>>0).toString(16)}</span>`).join('');
+  const C=RS.csr;$('r_csrs').innerHTML=`priv ${RS.priv===3?'M':'U'} · mstatus ${hex(C.mstatus)} (TW ${(C.mstatus>>>21)&1}, MPP ${(C.mstatus>>>11)&3})<br>frm ${bin(C.frm,3)} · mscratch ${hex(C.mscratch)}<br>mepc ${hex(C.mepc)} · mcause ${C.mcause} · mtval ${hex(C.mtval)} · mtvec ${hex(C.mtvec)}<br>memory: `+Object.keys(RS.dmem).map(a=>`[${hex(+a,3)}]=${hex(RS.dmem[a])}`).join(' ');
+}
+
+/* ===================== assumptions page ===================== */
+const ASSUME=[
+ ['Spec gap','Spec 9.2 lists the signals cleared for an illegal instruction but leaves out mret, wfi, fence_i, ecall, ebreak, csr_en, csr_re and csr_status. Without clearing mret, an MRET in U mode would still return. The model clears them all.'],
+ ['Spec gap','exc_tval for a fetch fault: spec 3.2 says "faulting instruction bits", but for an instruction access fault the Privileged spec puts the faulting address in mtval. The model uses the PC.'],
+ ['Spec gap (outside ID)','A store in MEM must be suppressed when an older instruction redirects at WB (exception, ECALL, EBREAK or MRET), just like a CSR write in EX. Spec 8.5 only states the CSR rule. See program 8.'],
+ ['Spec gap (outside ID)','MRET in MEM or WB must also block a younger CSR write in EX (it is on the wrong path). Spec 8.5 only says "exception". The model treats MRET like an exception here.'],
+ ['Model choice','Branches send alu_op SUB (BEQ/BNE), SLT (BLT/BGE), SLTU (BLTU/BGEU); EX picks the condition with funct3.'],
+ ['Spec gap','Table 10 gives atomics alu_src_b = "zero", but alu_src_b is 1 bit (rs2 or imm). The model uses IMM with imm_sel none (imm = 0), so the address is rs1 + 0.'],
+ ['Model choice','fp_op numbering follows the order of table 4.7 (FADD.S = 0 … FNMADD.S = 21).'],
+ ['Model choice','Enum codes: alu_op in the order of table 3.2; alu_src_a RS1 = 0, PC = 1, ZERO = 2; alu_src_b RS2 = 0, IMM = 1; wb_sel ALU = 0, MEM = 1, PC_LINK = 2, CSR = 3; imm_sel I S B U J Z = 0 … 5.'],
+ ['Pending CSR owner','The list of implemented CSRs (check 5) is the model\'s: FP CSRs, cycle/instret, machine info, mstatus … mip, CLIC CSRs, PMP (8 regions), mcycle/minstret. The real list comes from the CSR owner.'],
+ ['Pending check','The status-CSR list (csr_status) follows CV32E40P\'s decoder as summarised in spec 8.5 (open issue 3).'],
+ ['Run model only',`The divider takes ${DIV_CYCLES} cycles (spec: about 32); the FPU finishes in 1 cycle and FADD/FMUL use round-to-nearest only; SC.W always succeeds; interrupts are not modelled.`],
+ ['Explore mode','ex_reg_write, mem_reg_write and wb_we with rd = x0 are treated as 0, as spec 7.2 guarantees.'],
+];
+function buildAssume(){$('leftA').innerHTML=`<h2>Assumptions &amp; gaps found</h2><p class="small">Things the spec does not fix, and what this model does. The "Spec gap" rows are worth raising before the RTL.</p>`+tbl(ASSUME.map(([a,b])=>[`<span class="pill ${a.startsWith('Spec')?'r':a.startsWith('Pending')?'o':'b'}">${a}</span>`,esc(b)]),['Kind','Detail'])
+ +`<h2>Self-test</h2><p class="small">${SELF.filter(x=>!x.length).length} of ${SC.length} corner cases match their expected values.</p>`;}
+
+/* ===================== boot ===================== */
+$('svgwrap').innerHTML=buildSVG();
+const TIPS={dec:'Decoder',chk:'Illegal checks + masking',imm:'Immediate generator',rf:'Register file',fwd0:'rs1 forwarding mux',fwd1:'rs2 forwarding mux',fwd2:'rs3 forwarding mux',haz:'Hazard unit',csr:'CSR file inputs',ctrl:'Controller inputs',ex:'EX stage inputs',mem:'MEM stage inputs',wb:'WB stage inputs',ifid:'IF/ID register',idex:'ID/EX register'};
+document.querySelectorAll('#svgwrap [data-b]').forEach(g=>{const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=`${TIPS[g.dataset.b]||''}: click for details`;g.prepend(t);
+  g.addEventListener('click',()=>{BLOCK=g.dataset.b;rtab(BLOCK==='idex'?'O':'D');if(CUR){renderDiagram(CUR);renderDetail(CUR);}});});
+function rtab(x){$('rtD').classList.toggle('on',x==='D');$('rtO').classList.toggle('on',x==='O');$('paneD').classList.toggle('hidden',x!=='D');$('paneO').classList.toggle('hidden',x!=='O');const P=$(x==='D'?'paneD':'paneO');P.classList.remove('fade');void P.offsetWidth;P.classList.add('fade');}
+$('rtD').onclick=()=>rtab('D');$('rtO').onclick=()=>rtab('O');
+const help=on=>$('help').classList.toggle('show',on);
+$('helpbtn').onclick=()=>help(true);$('helpclose').onclick=()=>help(false);$('help').onclick=e=>{if(e.target.id==='help')help(false);};
+$('s_prev').onclick=()=>moveScenario(-1);$('s_next').onclick=()=>moveScenario(1);
+$('i_frm').innerHTML=RM_NAMES.map((n,k)=>`<option value="${k}">${bin(k,3)} ${n}</option>`).join('');
+document.querySelectorAll('#leftE input,#leftE select').forEach(el=>{if(el.id==='sfilter')return;el.addEventListener('change',()=>{fromForm();toForm();SCI=-1;document.querySelectorAll('.si').forEach(e=>e.classList.remove('on'));$('note').innerHTML='<b>Custom</b>You changed an input: the stage below is recomputed.';refreshE();});});
+$('sfilter').addEventListener('input',buildScenarioList);
+$('sfilter').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=visibleList();if(v.length)loadScenario(v[0]);e.target.blur();}if(e.key==='Escape'){e.target.value='';buildScenarioList();e.target.blur();}});
+$('prog').innerHTML=PROGS.map((p,k)=>`<option value="${k}">${esc(p.name)}</option>`).join('');
+$('prog').onchange=()=>{setPlay(false);PI=+$('prog').value;$('pdesc').textContent=PROGS[PI].desc;resetRun();};
+$('r_reset').onclick=()=>{setPlay(false);resetRun();};$('r_step').onclick=()=>{setPlay(false);if(!RS.done)stepRun();};$('r_back').onclick=()=>{setPlay(false);backRun();};
+$('r_play').onclick=()=>setPlay(!TIMER);
+$('r_run').onclick=()=>{setPlay(false);let n=0;while(!RS.done&&n++<120){SNAP.push(structuredClone(RS));step(RS);}renderRun();};
+let MODE='E';
+function mode(m){MODE=m;if(m!=='R')setPlay(false);['E','R','A'].forEach(x=>{$('tab'+x).classList.toggle('on',x===m);$('left'+x).classList.toggle('hidden',x!==m);});
+  if(m==='R'){if(!RS){$('pdesc').textContent=PROGS[PI].desc;resetRun();}else renderRun();}
+  else if(m==='E'){refreshE();}
+  else buildAssume();}
+$('tabE').onclick=()=>mode('E');$('tabR').onclick=()=>mode('R');$('tabA').onclick=()=>mode('A');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){help(false);return;}
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='?'){help(!$('help').classList.contains('show'));return;}
+  if(k==='1')return mode('E');if(k==='2')return mode('R');if(k==='3')return mode('A');
+  if(k==='d'||k==='D')return rtab('D');if(k==='o'||k==='O')return rtab('O');
+  if(MODE==='E'){if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();moveScenario(1);}if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();moveScenario(-1);}if(k==='/'){e.preventDefault();$('sfilter').focus();}}
+  if(MODE==='R'){if(k==='ArrowRight'){e.preventDefault();setPlay(false);if(!RS.done)stepRun();}if(k==='ArrowLeft'){e.preventDefault();setPlay(false);backRun();}if(k===' '){e.preventDefault();setPlay(!TIMER);}if(k==='r'||k==='R'){setPlay(false);resetRun();}}
+});
+const bad=SELF.filter(x=>x.length).length;$('selftest').textContent=bad?`${bad} self-test failures`:`${SC.length} self-tested`;$('selftest').className='pill '+(bad?'r':'g');
+buildScenarioList();loadScenario(SC.findIndex(s=>s.t==='rs1 from EX'));FIRST=false;
+try{if(!localStorage.getItem('idx_help_seen')){help(true);localStorage.setItem('idx_help_seen','1');}}catch(_){}
+</script>
+</body>
+</html>
