@@ -983,7 +983,7 @@ const fmtSign=n=>(n|0)>=0?`+ ${n|0}`:`− ${-(n|0)}`;
 function whySig(S,k){
   const o=S.o,d=S.d,f=d.f,c=S.c;
   if(k==='valid')return !c.if_valid?'IF/ID holds a bubble':c.flush?'Flush: the instruction in ID is discarded':o.valid?'A real instruction leaves ID this cycle':'Stalled: '+S.reasons.join('; ');
-  if(!o.valid&&k!=='pc')return 'Bubble this cycle: EX ignores the rest of the record';
+  if(!c.if_valid&&k!=='pc')return 'Bubble: EX ignores the rest of the record';
   const MASK=['reg_write','mem_read','mem_write','csr_we','branch','jal','jalr','md_en','fp_en','amo_en','csr_en','csr_re','csr_status','fence','fence_i','ecall','ebreak','mret','wfi'];
   if(S.kill&&MASK.includes(k))return `Forced to 0: the instruction ${S.fault?'had a fetch fault':'is illegal'}, so it must not change anything`;
   if(S.kill&&['alu_op','alu_src_a','alu_src_b','imm','wb_sel'].includes(k))return 'Cleared: the instruction traps, so nothing is computed';
@@ -1156,9 +1156,11 @@ function stepHTML(S,k){
     h+=`<p class="lead">→ ${S.fault?'<span class="warn">fetch fault: cause 1</span>':S.illegal?'<span class="warn">illegal: cause 2</span>':'legal'}</p>`;break;}
   case 10:{
     const keys=OUT_GROUPS.flatMap(g=>g[1]).filter(x=>!['valid','pc','pc_link','rs1_data','rs2_data','rs3_data','exc_tval','imm'].includes(x));
-    const on=keys.filter(x=>o[x]!==0&&o[x]!==null&&o[x]!==undefined&&!(x==='rd'&&!o.reg_write)),off=keys.filter(x=>!on.includes(x));
+    const mem=o.mem_read||o.mem_write||o.amo_en,REL={md_op:o.md_en,fp_op:o.fp_en,fp_rm:o.fp_en&&S.checks[3].s!=='n/a',amo_op:o.amo_en,amo_aq:o.amo_en,amo_rl:o.amo_en,
+      csr_op:o.csr_en,csr_imm:o.csr_en,csr_addr:o.csr_en,csr_we:o.csr_en,csr_re:o.csr_en,csr_status:o.csr_en,funct3:o.branch||mem||o.csr_en||o.fp_en||o.md_en};
+    const on=keys.filter(x=>REL[x]||(o[x]!==0&&o[x]!==null&&o[x]!==undefined&&!(x==='rd'&&!o.reg_write))),off=keys.filter(x=>!on.includes(x));
     if(!o.valid)h+=`<p class="warn">This cycle sends a bubble (valid = 0), so EX ignores every control signal below.</p>`;
-    h+=`<p>Every control signal, what it means, and why it has this value. Active for <b>${esc(name)}</b>:</p>`+(on.length?sigRows(S,on):'<p class="small">None.</p>');
+    h+=`<p>Every control signal, what it means, and why it has this value. The ones that matter for <b>${esc(name)}</b>:</p>`+(on.length?sigRows(S,on):'<p class="small">None.</p>');
     h+=`<details class="more"><summary>The other ${off.length} signals (0 or don't care)</summary>${sigRows(S,off)}</details>`;break;}
   case 11:{
     h+=`<p>At the clock edge everything is captured in the ID/EX register as one record (<code>id_ex_t</code>, 44 fields). EX reads it next cycle. The data part:</p>`;
