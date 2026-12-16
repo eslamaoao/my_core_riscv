@@ -72,7 +72,15 @@ details.inp .body{max-height:42vh;overflow:auto}
 #note{border-left:4px solid var(--blue);background:var(--blue-l);padding:6px 10px;border-radius:5px;margin-bottom:6px;min-height:46px;transition:background .3s}
 #note b{display:block;margin-bottom:1px}
 #instrbar{display:flex;align-items:center;gap:10px;margin-bottom:2px}
-#instrbar .dis{font-family:Consolas,monospace;font-weight:600;color:#173f91;white-space:nowrap}
+#instrbar .dis{font-family:Consolas,monospace;font-weight:600;color:#173f91;white-space:nowrap;font-size:14px;width:200px;border:1px solid transparent;border-radius:5px;padding:3px 6px;background:transparent;transition:border-color .2s,background .2s,box-shadow .2s}
+#instrbar .dis:hover{border-color:#c9ccd2;background:#fff}
+#instrbar .dis:focus{border-color:var(--blue);background:#fff}
+#instrbar .dis[readonly]{pointer-events:none}
+#instrbar .dis.bad{border-color:var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.disw{display:flex;flex-direction:column}
+#c_hint{padding-left:7px;font-size:10.5px;color:#888;transition:color .2s}
+#c_hint.err{color:var(--red);white-space:normal;max-width:200px}
 #bitstrip{flex:1;min-width:0}
 #svgwrap{flex:1;min-height:0;display:flex;justify-content:center}
 #svgwrap svg{width:100%;height:100%;max-height:100%}
@@ -283,7 +291,7 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
 </aside>
 <section id="center">
   <div id="note"></div>
-  <div id="instrbar"><span class="dis" id="c_dis"></span><div style="flex:1;min-width:0"><div id="bitstrip"></div><div id="fieldcap"></div></div></div>
+  <div id="instrbar"><div class="disw"><input id="c_dis" class="dis" spellcheck="false" autocomplete="off" title="Type an instruction (addi x1, x2, -5) or a hex word, then Enter"><div class="small" id="c_hint">✎ type an instruction</div></div><div style="flex:1;min-width:0"><div id="bitstrip"></div><div id="fieldcap"></div></div></div>
   <div id="svgwrap"></div>
   <div class="hint"><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--blue);vertical-align:middle;margin-right:3px"></i> active</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--grn);vertical-align:middle;margin-right:3px"></i> selected forwarding input</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red);vertical-align:middle;margin-right:3px"></i> stall / exception / losing match</span><span><i style="display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--ora);vertical-align:middle;margin-right:3px"></i> from outside ID</span><span style="margin-left:auto">Click a block for details · <kbd>.</kbd> next step · <kbd>?</kbd> help</span></div>
 </section>
@@ -304,7 +312,7 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
     <li><b>Hover the instruction bits</b> (top) to see what each field means here. <b>Click a bit to flip it</b> and watch the whole stage react. Click a field name for the field table.</li>
     <li><b>Click any block</b> in the diagram for its details (<kbd>D</kbd>). <kbd>O</kbd> shows the whole ID/EX record. Moving dashes show which wires carry data: green = the value forwarding picked, red = stall, exception or a losing match, orange = from outside ID.</li>
     <li><b>Run a program</b> (<kbd>2</kbd>) to watch instructions flow through the pipeline: <kbd>Space</kbd> play/pause, <kbd>→</kbd> step, <kbd>←</kbd> back. The steps on the right follow the instruction in ID.</li>
-    <li><b>Edit inputs yourself</b> (bottom left) to try any instruction or pipeline state. <kbd>L</kbd> hides the left panel to make the diagram bigger.</li>
+    <li><b>Type your own instruction</b> in the box above the bits (e.g. <code>sw a0, -4(sp)</code>, <code>csrrs x1, mstatus, x0</code> or a hex word) and press Enter. <b>Edit inputs yourself</b> (bottom left) to change the pipeline state. <kbd>L</kbd> hides the left panel to make the diagram bigger.</li>
   </ol>
   <div style="text-align:right"><button class="b p" id="helpclose">Got it</button></div>
 </div></div>
@@ -493,8 +501,8 @@ function disasm(i){
     case 'CSR': return `${n} ${x(f.rd)}, ${csrName(i>>>20)}, ${x(f.rs1)}`;
     case 'CSRI': return `${n} ${x(f.rd)}, ${csrName(i>>>20)}, ${f.rs1}`;
     case 'SYS': case 'FENCE': return n;
-    case 'AMO': return `${n} ${x(f.rd)}, ${x(f.rs2)}, (${x(f.rs1)})`;
-    case 'LR': return `lr.w ${x(f.rd)}, (${x(f.rs1)})`;
+    case 'AMO': return `${n}${(i>>>26)&1?'.aq':''}${(i>>>25)&1?'.rl':''} ${x(f.rd)}, ${x(f.rs2)}, (${x(f.rs1)})`;
+    case 'LR': return `lr.w${(i>>>26)&1?'.aq':''}${(i>>>25)&1?'.rl':''} ${x(f.rd)}, (${x(f.rs1)})`;
     case 'FP2': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${x(f.rs2)}`+(d.fp_op<=3?`, ${RM_NAMES[f.funct3].split(' ')[0].toLowerCase()}`:'');
     case 'FP1': return `${n} ${x(f.rd)}, ${x(f.rs1)}`+(d.name!=='FCLASS.S'?`, ${RM_NAMES[f.funct3].split(' ')[0].toLowerCase()}`:'');
     case 'FMA': return `${n} ${x(f.rd)}, ${x(f.rs1)}, ${x(f.rs2)}, ${x(f.rs3)}, ${RM_NAMES[f.funct3].split(' ')[0].toLowerCase()}`;
@@ -1181,6 +1189,69 @@ function hlField(n){document.querySelectorAll('#bitstrip [data-n]').forEach(e=>e
   $('fieldcap').innerHTML=r?`<b>${esc(n)}</b> <span class="mono">[${r[0]}:${r[1]}] = ${bin(fieldVal(CUR.i,r[0],r[1]),r[0]-r[1]+1)}</span> · ${esc(fieldMeaning(n,fieldVal(CUR.i,r[0],r[1]),CUR))}`:FIELDHINT;}
 const FIELDHINT='Hover a field to see what it means · click a bit to flip it · click a field name for the field table';
 
+/* ===================== tiny assembler (type an instruction) ===================== */
+const ABI=['zero','ra','sp','gp','tp','t0','t1','t2','s0','s1','a0','a1','a2','a3','a4','a5','a6','a7','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','t3','t4','t5','t6'];
+function asmReg(s){s=(s||'').trim();if(/^x\d{1,2}$/.test(s)&&+s.slice(1)<32)return +s.slice(1);if(s==='fp')return 8;const k=ABI.indexOf(s);if(k>=0)return k;throw `"${s||'?'}" is not a register (use x0 … x31 or an ABI name like a0)`;}
+function asmNum(s){s=(s||'').trim();const m=s.match(/^([-+]?)(0x[0-9a-f_]+|0b[01_]+|\d+)$/);if(!m)throw `"${s||'?'}" is not a number`;
+  const t=m[2].replace(/_/g,''),v=t.startsWith('0x')?parseInt(t,16):t.startsWith('0b')?parseInt(t.slice(2),2):parseInt(t,10);return m[1]==='-'?-v:v;}
+function asmRange(v,lo,hi,what){if(v<lo||v>hi)throw `${what} ${v} is out of range (${lo} … ${hi})`;return v;}
+function asmMem(a){const m=(a||'').match(/^(.*)\(\s*([a-z0-9]+)\s*\)$/);if(!m)throw `expected offset(register), e.g. 8(x2), got "${a||''}"`;return [m[1].trim()?asmNum(m[1]):0,asmReg(m[2])];}
+function asmCsr(s){s=(s||'').trim();const e=Object.entries(CSRS).find(([,n])=>n===s);if(e)return +e[0];return asmRange(asmNum(s),0,0xFFF,'CSR address');}
+const RMS={rne:0,rtz:1,rdn:2,rup:3,rmm:4,dyn:7};
+function asmRm(s){if(s==null)return 7;s=s.trim();if(s in RMS)return RMS[s];throw `"${s}" is not a rounding mode (rne, rtz, rdn, rup, rmm, dyn)`;}
+function assemble(text){
+  let t=text.trim().toLowerCase().replace(/#.*$/,'').replace(/\s+/g,' ').trim();
+  if(!t)throw 'type an instruction, e.g. addi x1, x2, -5';
+  if(/^0x[0-9a-f_]{1,9}$/.test(t)||/^[0-9a-f]{8}$/.test(t))return parseInt(t.replace(/^0x/,'').replace(/_/g,''),16)>>>0;
+  const m=t.match(/^([a-z][a-z0-9.]*)\s*(.*)$/);if(!m)throw `cannot read "${text}"`;
+  const op=m[1],a=m[2]?m[2].split(',').map(x=>x.trim()):[];
+  const need=n=>{if(a.length!==n)throw `${op} needs ${n} operand${n===1?'':'s'}, got ${a.length}`;};
+  const ROP={add:[0,0],sub:[0x20,0],sll:[0,1],slt:[0,2],sltu:[0,3],xor:[0,4],srl:[0,5],sra:[0x20,5],or:[0,6],and:[0,7],
+    mul:[1,0],mulh:[1,1],mulhsu:[1,2],mulhu:[1,3],div:[1,4],divu:[1,5],rem:[1,6],remu:[1,7]};
+  if(op in ROP){need(3);return R(ROP[op][0],asmReg(a[2]),asmReg(a[1]),ROP[op][1],asmReg(a[0]),0x33);}
+  const IOP={addi:0,slti:2,sltiu:3,xori:4,ori:6,andi:7};
+  if(op in IOP){need(3);return I(asmRange(asmNum(a[2]),-2048,2047,'immediate'),asmReg(a[1]),IOP[op],asmReg(a[0]),0x13);}
+  const SH={slli:[0,1],srli:[0,5],srai:[0x400,5]};
+  if(op in SH){need(3);return I(SH[op][0]|asmRange(asmNum(a[2]),0,31,'shift amount'),asmReg(a[1]),SH[op][1],asmReg(a[0]),0x13);}
+  const LD={lb:0,lh:1,lw:2,lbu:4,lhu:5};
+  if(op in LD){need(2);const [o,r]=asmMem(a[1]);return I(asmRange(o,-2048,2047,'offset'),r,LD[op],asmReg(a[0]),0x03);}
+  const ST={sb:0,sh:1,sw:2};
+  if(op in ST){need(2);const [o,r]=asmMem(a[1]);return S(asmRange(o,-2048,2047,'offset'),asmReg(a[0]),r,ST[op],0x23);}
+  const BR={beq:0,bne:1,blt:4,bge:5,bltu:6,bgeu:7};
+  if(op in BR){need(3);const o=asmRange(asmNum(a[2]),-4096,4094,'branch offset');if(o&1)throw 'branch offset must be even';return Bt(o,asmReg(a[1]),asmReg(a[0]),BR[op]);}
+  if(op==='lui'||op==='auipc'){need(2);return U(asmRange(asmNum(a[1]),-524288,0xFFFFF,'upper immediate'),asmReg(a[0]),op==='lui'?0x37:0x17);}
+  if(op==='jal'){const [rd,o]=a.length===1?[1,a[0]]:(need(2),[asmReg(a[0]),a[1]]);const v=asmRange(asmNum(o),-1048576,1048574,'jump offset');if(v&1)throw 'jump offset must be even';return Jt(v,rd);}
+  if(op==='j'){need(1);return Jt(asmNum(a[0]),0);}
+  if(op==='jalr'){if(a.length===1)return I(0,asmReg(a[0]),0,1,0x67);
+    if(a.length===2){const [o,r]=asmMem(a[1]);return I(asmRange(o,-2048,2047,'offset'),r,0,asmReg(a[0]),0x67);}
+    need(3);return I(asmRange(asmNum(a[2]),-2048,2047,'offset'),asmReg(a[1]),0,asmReg(a[0]),0x67);}
+  if(op==='ret'){need(0);return 0x00008067;}
+  if(op==='nop'){need(0);return 0x00000013;}
+  if(op==='mv'){need(2);return I(0,asmReg(a[1]),0,asmReg(a[0]),0x13);}
+  if(op==='li'){need(2);return I(asmRange(asmNum(a[1]),-2048,2047,'li value (this assembler only does 12-bit li)'),0,0,asmReg(a[0]),0x13);}
+  const FIX={'fence':0x0FF0000F,'fence.i':0x0000100F,ecall:0x00000073,ebreak:0x00100073,mret:0x30200073,wfi:0x10500073,sret:0x10200073,uret:0x00200073,dret:0x7B200073,'sfence.vma':0x12000073};
+  if(op in FIX){need(0);return FIX[op]>>>0;}
+  const CR={csrrw:1,csrrs:2,csrrc:3},CI={csrrwi:5,csrrsi:6,csrrci:7};
+  if(op in CR){need(3);return CS(asmCsr(a[1]),asmReg(a[2]),CR[op],asmReg(a[0]));}
+  if(op in CI){need(3);return CS(asmCsr(a[1]),asmRange(asmNum(a[2]),0,31,'uimm'),CI[op],asmReg(a[0]));}
+  if(op==='csrr'){need(2);return CS(asmCsr(a[1]),0,2,asmReg(a[0]));}
+  if(op==='csrw'){need(2);return CS(asmCsr(a[0]),asmReg(a[1]),1,0);}
+  const F2={'fadd.s':0,'fsub.s':4,'fmul.s':8,'fdiv.s':12};
+  if(op in F2){if(a.length<3||a.length>4)throw `${op} needs rd, rs1, rs2 [, rm]`;return R(F2[op],asmReg(a[2]),asmReg(a[1]),asmRm(a[3]),asmReg(a[0]),0x53);}
+  const FN={'fsgnj.s':[0x10,0],'fsgnjn.s':[0x10,1],'fsgnjx.s':[0x10,2],'fmin.s':[0x14,0],'fmax.s':[0x14,1],'feq.s':[0x50,2],'flt.s':[0x50,1],'fle.s':[0x50,0]};
+  if(op in FN){need(3);return R(FN[op][0],asmReg(a[2]),asmReg(a[1]),FN[op][1],asmReg(a[0]),0x53);}
+  const F1={'fsqrt.s':[0x2C,0],'fcvt.w.s':[0x60,0],'fcvt.wu.s':[0x60,1],'fcvt.s.w':[0x68,0],'fcvt.s.wu':[0x68,1]};
+  if(op in F1){if(a.length<2||a.length>3)throw `${op} needs rd, rs1 [, rm]`;return R(F1[op][0],F1[op][1],asmReg(a[1]),asmRm(a[2]),asmReg(a[0]),0x53);}
+  if(op==='fclass.s'){need(2);return R(0x70,0,asmReg(a[1]),1,asmReg(a[0]),0x53);}
+  const F4={'fmadd.s':0x43,'fmsub.s':0x47,'fnmsub.s':0x4B,'fnmadd.s':0x4F};
+  if(op in F4){if(a.length<4||a.length>5)throw `${op} needs rd, rs1, rs2, rs3 [, rm]`;return R4(asmReg(a[3]),asmReg(a[2]),asmReg(a[1]),asmRm(a[4]),asmReg(a[0]),F4[op]);}
+  const am=op.match(/^(lr|sc|amoswap|amoadd|amoxor|amoand|amoor|amomin|amomax|amominu|amomaxu)\.w((?:\.aq)?(?:\.rl)?|\.aqrl)$/);
+  if(am){const F5={lr:2,sc:3,amoswap:1,amoadd:0,amoxor:4,amoand:12,amoor:8,amomin:16,amomax:20,amominu:24,amomaxu:28}[am[1]];
+    const aq=/aq/.test(am[2])?1:0,rl=/rl/.test(am[2])?1:0;
+    if(am[1]==='lr'){need(2);return AM(F5,aq,rl,0,asmMem(a[1])[1],asmReg(a[0]));}
+    need(3);return AM(F5,aq,rl,asmReg(a[1]),asmMem(a[2])[1],asmReg(a[0]));}
+  throw `"${op}" is not an instruction this assembler knows`;}
+
 /* ===================== detail panel ===================== */
 function tbl(rows,head){return `<table>${head?`<thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
 const pill=(s)=>({pass:'<span class="pill g">pass</span>',fail:'<span class="pill r">FAIL</span>','n/a':'<span class="pill n">n/a</span>',skip:'<span class="pill n">skipped</span>'})[s];
@@ -1248,7 +1319,8 @@ function toForm(){INP.forEach(k=>$('i_'+k).value=hex(E[k],k==='orig'?4:8));CHK.f
 function fromForm(){INP.forEach(k=>E[k]=parseHex($('i_'+k).value));CHK.forEach(k=>E[k]=$('i_'+k).checked?1:0);NUM.forEach(k=>E[k]=Math.max(0,Math.min(31,parseInt($('i_'+k).value)||0)));E.priv_m=+$('i_priv').value;E.frm=+$('i_frm').value;}
 let STRIP=null;
 function showInstr(i,fmt,bub){
-  setText('c_dis',bub?'bubble':disasm(i));
+  {const e=$('c_dis'),t=bub?'bubble':disasm(i);e.readOnly=MODE!=='E';$('c_hint').classList.toggle('hidden',MODE!=='E');
+   if(document.activeElement!==e&&e.value!==t){e.value=t;e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade');}}
   const L=LAYOUT[fmt]||LAYOUT.R,B=$('bitstrip');
   if(!STRIP){B.innerHTML='<div class="fl"></div><div class="bits"></div><div class="bits"></div>';
     const fl=B.children[0],bits=B.children[1];
@@ -1493,6 +1565,15 @@ function saveHash(){try{history.replaceState(null,'','#'+new URLSearchParams({m:
 const toggleLeft=()=>{document.body.classList.toggle('noleft');try{localStorage.setItem('idx_noleft',document.body.classList.contains('noleft')?'1':'');}catch(_){}};
 $('lefttog').onclick=toggleLeft;try{if(localStorage.getItem('idx_noleft'))document.body.classList.add('noleft');}catch(_){}
 $('rtW').onclick=()=>rtab('W');$('rtD').onclick=()=>rtab('D');$('rtO').onclick=()=>rtab('O');
+$('c_dis').addEventListener('keydown',e=>{const el=e.target;
+  if(e.key==='Escape'){el.value=disasm(E.instr);el.classList.remove('bad');$('c_hint').textContent='✎ type an instruction';$('c_hint').classList.remove('err');el.blur();return;}
+  if(e.key!=='Enter')return;
+  try{const w=assemble(el.value);E.instr=w;toForm();SCI=-1;document.querySelectorAll('.si').forEach(x=>x.classList.remove('on'));updateNav();
+    $('note').innerHTML=`<b>Custom: you typed an instruction</b>${esc(el.value.trim())} → ${hex(w)}. Pick a corner case to get back to the list.`;
+    el.classList.remove('bad');$('c_hint').textContent='✎ type an instruction';$('c_hint').classList.remove('err');el.blur();refreshE();saveHash();}
+  catch(err){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');$('c_hint').textContent=String(err);$('c_hint').classList.add('err');}});
+$('c_dis').addEventListener('focus',e=>e.target.select());
+$('c_dis').addEventListener('blur',e=>{if(!e.target.classList.contains('bad'))e.target.value=disasm(E.instr);});
 $('w_prev').onclick=()=>goStep(WSTEP-1);$('w_next').onclick=()=>goStep(WSTEP+1);
 const help=on=>$('help').classList.toggle('show',on);
 $('helpbtn').onclick=()=>help(true);$('helpclose').onclick=()=>help(false);$('help').onclick=e=>{if(e.target.id==='help')help(false);};
