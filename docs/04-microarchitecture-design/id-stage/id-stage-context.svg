@@ -20,7 +20,7 @@
     <rect x="180" y="120" width="240" height="90" rx="6" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
     <text x="300" y="148" font-weight="bold">ID (decode)</text>
     <text x="300" y="172" font-size="12.5">Decoder · Immediate generator</text>
-    <text x="300" y="192" font-size="12.5">Register file · Hazard unit</text>
+    <text x="300" y="192" font-size="12.5">Register file · Forwarding · Hazards</text>
 
     <rect x="480" y="120" width="120" height="90" rx="6" fill="#f4f4f4" stroke="#888"/>
     <text x="540" y="170">EX</text>
@@ -55,16 +55,18 @@
   </g>
   <g font-size="12.5" fill="#c0392b" text-anchor="middle">
     <text x="150" y="67">id_stall: hold PC and IF/ID</text>
-    <text x="440" y="32">flush: taken branch, jump, trap</text>
+    <text x="440" y="32">flush (branch, jump, trap) · halt (status CSR)</text>
   </g>
 
   <!-- Bottom: data loops (green) -->
   <g stroke="#1e8449" stroke-width="1.8" fill="none">
-    <polyline points="520,210 520,250 360,250 360,212" marker-end="url(#g)"/>
-    <polyline points="860,210 860,290 260,290 260,212" marker-end="url(#g)"/>
+    <polyline points="540,210 540,240 380,240 380,212" marker-end="url(#g)"/>
+    <polyline points="700,210 700,272 320,272 320,212" marker-end="url(#g)"/>
+    <polyline points="860,210 860,304 260,304 260,212" marker-end="url(#g)"/>
   </g>
   <g font-size="12.5" fill="#1e8449" text-anchor="middle">
-    <text x="440" y="243">is EX a load into my source?</text>
-    <text x="560" y="283">write rd (seen by ID in the same cycle)</text>
+    <text x="460" y="234">EX result (load: stall)</text>
+    <text x="510" y="266">MEM result (incl. load data)</text>
+    <text x="560" y="298">WB: write rd + forward</text>
   </g>
 </svg>

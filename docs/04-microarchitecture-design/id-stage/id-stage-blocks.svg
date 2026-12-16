@@ -23,7 +23,7 @@
     <rect x="140" y="120" width="200" height="240" rx="6"/>
     <rect x="440" y="155" width="200" height="55" rx="6"/>
     <rect x="440" y="240" width="200" height="90" rx="6"/>
-    <rect x="670" y="285" width="130" height="70" rx="6"/>
+    <rect x="670" y="240" width="160" height="90" rx="6"/>
     <rect x="140" y="400" width="200" height="80" rx="6"/>
   </g>
   <g text-anchor="middle" fill="#111">
@@ -31,51 +31,51 @@
     <text x="240" y="230" font-size="12.5">field extract</text>
     <text x="240" y="250" font-size="12.5">control table (section 10)</text>
     <text x="240" y="270" font-size="12.5">illegal checks (section 9)</text>
-    <text x="240" y="290" font-size="12.5">FMA phase select (7.1)</text>
+    <text x="240" y="290" font-size="12.5">csr_status (8.5)</text>
 
     <text x="540" y="179" font-size="14" font-weight="bold">Immediate generator</text>
     <text x="540" y="198" font-size="12.5">I, S, B, U, J, Z</text>
 
     <text x="540" y="268" font-size="14" font-weight="bold">Register file</text>
-    <text x="540" y="289" font-size="12.5">x1 to x31, 2 read / 1 write</text>
-    <text x="540" y="308" font-size="12.5">+ WB bypass</text>
+    <text x="540" y="289" font-size="12.5">x1 to x31</text>
+    <text x="540" y="308" font-size="12.5">3 read / 1 write</text>
 
-    <text x="735" y="306" font-size="13.5" font-weight="bold">FMA hold</text>
-    <text x="735" y="324" font-size="11.5">fma_phase, rs3_hold</text>
-    <text x="735" y="341" font-size="11.5">cleared by flush</text>
+    <text x="750" y="268" font-size="14" font-weight="bold">Forwarding muxes</text>
+    <text x="750" y="289" font-size="12">rs1, rs2, rs3</text>
+    <text x="750" y="308" font-size="12">EX &gt; MEM &gt; WB &gt; file</text>
 
     <text x="240" y="430" font-size="14" font-weight="bold">Hazard unit</text>
     <text x="240" y="450" font-size="12.5">load-use, divider/FPU busy,</text>
-    <text x="240" y="468" font-size="12.5">FMA phase 0</text>
+    <text x="240" y="468" font-size="12.5">controller halt</text>
   </g>
 
   <!-- Inputs from outside ID (orange, dashed) -->
   <g fill="#fff4e0" stroke="#b06d00" stroke-dasharray="5,3" stroke-width="1.5">
     <rect x="150" y="10" width="180" height="42" rx="5"/>
-    <rect x="450" y="375" width="180" height="42" rx="5"/>
+    <rect x="450" y="375" width="380" height="42" rx="5"/>
     <rect x="5" y="418" width="115" height="46" rx="5"/>
     <rect x="40" y="530" width="220" height="46" rx="5"/>
   </g>
   <g text-anchor="middle" fill="#6b4300">
     <text x="240" y="27" font-size="12.5" font-weight="bold">From CSR file</text>
     <text x="240" y="44" font-size="12">priv_m, mstatus_tw, frm</text>
-    <text x="540" y="392" font-size="12.5" font-weight="bold">From WB stage</text>
-    <text x="540" y="409" font-size="12">wb_we, wb_rd, wb_data</text>
+    <text x="640" y="392" font-size="12.5" font-weight="bold">From EX, MEM, WB stages</text>
+    <text x="640" y="409" font-size="12">ex_result, mem_result, wb_data, with their rd and write enable</text>
     <text x="62" y="437" font-size="12.5" font-weight="bold">From controller</text>
-    <text x="62" y="455" font-size="12">flush</text>
+    <text x="62" y="455" font-size="12">flush, halt</text>
     <text x="150" y="549" font-size="12.5" font-weight="bold">From EX stage</text>
     <text x="150" y="567" font-size="12">ex_valid, ex_is_load, ex_rd, ex_busy</text>
   </g>
   <g stroke="#b06d00" stroke-width="1.8" fill="none" marker-end="url(#o)">
     <line x1="240" y1="52" x2="240" y2="118"/>
     <line x1="540" y1="375" x2="540" y2="332"/>
-    <polyline points="630,396 735,396 735,357"/>
+    <line x1="750" y1="375" x2="750" y2="332"/>
     <line x1="120" y1="441" x2="138" y2="441"/>
     <line x1="190" y1="530" x2="190" y2="482"/>
   </g>
   <g font-size="11.5" fill="#6b4300">
-    <text x="548" y="358">write + bypass</text>
-    <text x="645" y="389">snoop rs3</text>
+    <text x="548" y="358">WB write</text>
+    <text x="758" y="358">forward</text>
   </g>
 
   <!-- Output to IF (red) -->
@@ -91,21 +91,19 @@
     <line x1="340" y1="182" x2="438" y2="182"/>
     <line x1="640" y1="182" x2="868" y2="182"/>
     <line x1="340" y1="285" x2="438" y2="285"/>
-    <line x1="640" y1="258" x2="868" y2="258"/>
-    <line x1="640" y1="312" x2="668" y2="312"/>
-    <line x1="800" y1="315" x2="868" y2="315"/>
+    <line x1="640" y1="285" x2="668" y2="285"/>
+    <line x1="830" y1="285" x2="868" y2="285"/>
     <line x1="240" y1="360" x2="240" y2="398"/>
     <line x1="340" y1="445" x2="868" y2="445"/>
   </g>
   <g font-size="12" fill="#222">
     <text x="104" y="272" text-anchor="middle">instr</text>
-    <text x="600" y="127" text-anchor="middle">controls, rd, exception info</text>
+    <text x="600" y="127" text-anchor="middle">controls (incl. csr_status), rd, exception info</text>
     <text x="390" y="174" text-anchor="middle">instr, imm_sel</text>
     <text x="755" y="174" text-anchor="middle">imm</text>
     <text x="390" y="277" text-anchor="middle">read addresses</text>
-    <text x="755" y="250" text-anchor="middle">rs1_data, rs2_data</text>
-    <text x="654" y="305" text-anchor="middle" font-size="11">rs3</text>
-    <text x="834" y="307" text-anchor="middle" font-size="11.5">rs3_data</text>
+    <text x="849" y="232" text-anchor="middle" font-size="11">rs1/2/3</text>
+    <text x="849" y="245" text-anchor="middle" font-size="11">_data</text>
     <text x="250" y="384">uses_rs1/2/3, rs1/2/3</text>
     <text x="700" y="437" text-anchor="middle">valid (0 = bubble)</text>
   </g>
