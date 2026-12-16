@@ -173,6 +173,7 @@ kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4p
 .dots span.done{background:#9db7ea}
 .dots span.on{background:var(--blue)}
 #w_body p{margin:4px 0 8px}
+.ban{background:var(--ora-l);border-left:3px solid var(--ora);padding:5px 8px;border-radius:4px;margin:0 0 8px;font-size:12px}
 #w_body .lead,.lead{font-size:13.5px}
 #w_body table{margin:4px 0 8px;font-size:12px}
 ol.toc{padding-left:22px;margin:4px 0}
@@ -190,6 +191,11 @@ tr.fhl td{background:#fff3c4 !important}
 table.fields td:nth-child(4){font-size:11.5px}
 table.fields td:nth-child(-n+3){white-space:nowrap}
 .why{color:#1b1f24}
+#outtab tr.xr{cursor:pointer}
+#outtab tr.xr:hover td{background:var(--blue-l)}
+#outtab .car{display:inline-block;width:12px;font-size:9px;color:#888;transition:transform .2s var(--ease)}
+#outtab tr.open .car{transform:rotate(90deg)}
+#outtab tr.whyr td{font-size:11.5px;padding:2px 6px 6px 18px;background:#fbfbfd}
 .why::before{content:'→ ';color:var(--blue);font-weight:700}
 #svgwrap svg text.lhl{fill:#c25e00;font-weight:700}
 #svgwrap svg text.bm{transition:fill .35s var(--ease)}
@@ -862,15 +868,17 @@ function fmtOut(k,v){
   if(WIDTH[k]===32)return hex(v);
   return String(v);
 }
-let PREV=null;
+let PREV=null;const OPENR=new Set();
 function renderOutputs(S){
   const o=S.o;
   $('stallbox').innerHTML=`<div class="row"><span class="pill ${S.id_stall?'r':'g'}">id_stall = ${S.id_stall?1:0}</span><span class="pill ${o.valid?'g':'n'}">valid = ${o.valid}</span>${S.kill?`<span class="pill r">exception cause ${o.exc_cause}</span>`:''}</div><div class="small">${S.reasons.length?S.reasons.map(esc).join('<br>'):'Normal cycle: the record goes into ID/EX (see the ID/EX record tab).'}</div>`;
-  let h='<thead><tr><th>Signal</th><th>Bits</th><th>Value</th></tr></thead><tbody>';
+  let h='<thead><tr><th>Signal <span class="small" style="font-weight:400">(click a row: what it means and why)</span></th><th>Bits</th><th>Value</th></tr></thead><tbody>';
   OUT_GROUPS.forEach(([g,ks])=>{h+=`<tr class="gh"><td colspan="3">${g}</td></tr>`;
     ks.forEach(k=>{const v=o[k];const nz=v!==0&&v!==null;const chg=PREV&&PREV[k]!==v;const dim=!o.valid&&k!=='valid';
-      h+=`<tr class="${nz?'nz':''} ${chg?'chg':''} ${dim?'dim':''}" title="${k}"><td class="mono">${k}</td><td>${WIDTH[k]}</td><td class="v">${esc(fmtOut(k,v))}</td></tr>`;});});
+      h+=`<tr class="xr ${nz?'nz':''} ${chg?'chg':''} ${dim?'dim':''} ${OPENR.has(k)?'open':''}" data-k="${k}"><td class="mono"><span class="car">▸</span>${k}</td><td>${WIDTH[k]}</td><td class="v">${esc(fmtOut(k,v))}</td></tr>`+
+        `<tr class="whyr ${OPENR.has(k)?'':'hidden'}" data-w="${k}"><td colspan="3"><span class="mean">${esc(MEANING[k]||'')}</span><br><span class="why">${esc(whySig(S,k))}</span></td></tr>`;});});
   $('outtab').innerHTML=h+'</tbody>';
+  $('outtab').querySelectorAll('tr.xr').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.k;OPENR.has(k)?OPENR.delete(k):OPENR.add(k);tr.classList.toggle('open');const w=tr.nextElementSibling;w.classList.toggle('hidden');if(!w.classList.contains('hidden')){w.classList.remove('fade');void w.offsetWidth;w.classList.add('fade');}});
   PREV={...o};
 }
 
@@ -1076,7 +1084,7 @@ function stepHTML(S,k){
   const name=S.fault?'(not decoded: fetch fault)':(d.name||'?');
   switch(k){
   case 0:
-    h+=`<p class="lead"><b class="mono">${esc(disasm(i))}</b><br>${esc(name)}${d.group?` · ${esc(d.group)}`:''}</p>`;
+    h+=c.if_valid?`<p class="lead"><b class="mono">${esc(disasm(i))}</b><br>${esc(name)}${d.group?` · ${esc(d.group)}`:''}</p>`:`<p class="lead"><b>No instruction (bubble)</b></p>`;
     h+=`<p>${esc(story(S))}</p>`;
     h+=`<p class="small">ID does all of this in one clock cycle. The steps go through it in the order the hardware works it out; the diagram dims everything except the part each step talks about. Use <kbd>.</kbd> next and <kbd>,</kbd> back, or click a step:</p>`;
     h+=`<ol class="toc">${WSTEPS.slice(1).map((s,j)=>`<li data-s="${j+1}">${esc(s.t)}</li>`).join('')}</ol>`;break;
@@ -1117,7 +1125,7 @@ function stepHTML(S,k){
   case 8:{
     h+=`<p>ID asks: can this instruction leave now? It must wait if a value it needs is not ready (load-use), if EX is busy, or if the controller says halt. A flush throws it away instead.</p>`;
     h+=tbl([['Load-use',yes(S.load_use),S.load_use?`EX is a load into x${c.ex_rd}, which this instruction reads`:'No load in EX writes a register we read'],['EX busy',yes(c.ex_busy),'Divider or FPU still working'],['Halt',yes(c.halt),'A status CSR instruction is in EX, MEM or WB'],['Flush',yes(c.flush),'Taken branch, jump, trap, MRET or FENCE.I'],['if_valid',c.if_valid?'1':'<span class="pill n">0</span>','A bubble never stalls']],['Condition','Now','Meaning']);
-    h+=`<p class="small">In RTL terms:<br><code>load_use = ex_valid &amp; ex_is_load &amp; ex_rd ≠ 0 &amp; ((uses_rs1 &amp; ex_rd = rs1) | (uses_rs2 &amp; ex_rd = rs2) | (uses_rs3 &amp; ex_rd = rs3))</code><br><code>id_stall = if_valid &amp; !flush &amp; (load_use | ex_busy | halt)</code><br><code>valid = if_valid &amp; !flush &amp; !id_stall</code></p>`;
+    h+=`<p class="small">In RTL terms:<br><code>load_use = ex_valid &amp; ex_is_load &amp; ex_reg_write &amp; ex_rd ≠ 0 &amp; ((uses_rs1 &amp; ex_rd = rs1) | (uses_rs2 &amp; ex_rd = rs2) | (uses_rs3 &amp; ex_rd = rs3))</code><br><code>id_stall = if_valid &amp; !flush &amp; (load_use | ex_busy | halt)</code><br><code>valid = if_valid &amp; !flush &amp; !id_stall</code></p>`;
     h+=`<p class="lead">→ id_stall = <b>${S.id_stall?1:0}</b>, valid = <b>${o.valid}</b></p><p class="small">${S.id_stall?'The PC and IF/ID hold their values, and a bubble goes to EX.':o.valid?'The instruction moves on to EX at the clock edge.':c.flush?'Flush beats stall: the instruction is dropped.':'Nothing to send.'}</p>`;break;}
   case 9:{
     h+=`<p>Seven checks run in parallel with decoding. If any fails (or IF reported a fetch fault), the instruction becomes an exception: it keeps moving but all its side effects are cleared, and it traps at WB.</p>`;
@@ -1146,7 +1154,11 @@ function renderWalk(S,anim){
   $('w_title').innerHTML=WSTEP?`<span class="num">${WSTEP}</span>${esc(WSTEPS[WSTEP].t)}`:esc(WSTEPS[0].t);
   $('w_prev').disabled=WSTEP===0;$('w_next').disabled=WSTEP===n-1;
   $('w_dots').innerHTML=WSTEPS.map((s,j)=>`<span class="${j===WSTEP?'on':''} ${j<WSTEP?'done':''}" data-s="${j}" title="${j?j+'. ':''}${esc(s.t)}"></span>`).join('');
-  const B=$('w_body');B.innerHTML=stepHTML(S,WSTEP);
+  const B=$('w_body');
+  const ban=WSTEP===0?'':!S.c.if_valid?'<div class="ban">ID holds a <b>bubble</b> this cycle (if_valid = 0). The logic still runs on the leftover bits, but valid = 0, so EX ignores all of it.</div>'
+    :S.c.flush?'<div class="ban">This instruction is being <b>flushed</b>: everything below is computed, then thrown away (valid = 0).</div>'
+    :S.id_stall?'<div class="ban">ID is <b>stalled</b> this cycle: it sends a bubble now and decodes the same instruction again next cycle.</div>':'';
+  B.innerHTML=ban+stepHTML(S,WSTEP);
   if(anim){B.classList.remove('fade');void B.offsetWidth;B.classList.add('fade');$('paneW').scrollTop=0;}
   B.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>goStep(+e.dataset.s));
   $('w_dots').querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>goStep(+e.dataset.s));
@@ -1225,8 +1237,8 @@ const INP=['instr','pc','orig','ex_result','mem_result','wb_data'],CHK=['if_vali
 function toForm(){INP.forEach(k=>$('i_'+k).value=hex(E[k],k==='orig'?4:8));CHK.forEach(k=>$('i_'+k).checked=!!E[k]);NUM.forEach(k=>$('i_'+k).value=E[k]);$('i_priv').value=E.priv_m;$('i_frm').value=E.frm;}
 function fromForm(){INP.forEach(k=>E[k]=parseHex($('i_'+k).value));CHK.forEach(k=>E[k]=$('i_'+k).checked?1:0);NUM.forEach(k=>E[k]=Math.max(0,Math.min(31,parseInt($('i_'+k).value)||0)));E.priv_m=+$('i_priv').value;E.frm=+$('i_frm').value;}
 let STRIP=null;
-function showInstr(i,fmt){
-  setText('c_dis',disasm(i));
+function showInstr(i,fmt,bub){
+  setText('c_dis',bub?'bubble':disasm(i));
   const L=LAYOUT[fmt]||LAYOUT.R,B=$('bitstrip');
   if(!STRIP){B.innerHTML='<div class="fl"></div><div class="bits"></div><div class="bits"></div>';
     const fl=B.children[0],bits=B.children[1];
@@ -1418,7 +1430,7 @@ let TIMER=null;
 function setPlay(on){if(TIMER){clearTimeout(TIMER);TIMER=null;}if(on&&RS&&!RS.done){const tick=()=>{if(RS.done){setPlay(false);return;}stepRun();TIMER=setTimeout(tick,+$('r_speed').value);};TIMER=setTimeout(tick,120);}
   $('r_play').textContent=TIMER?'⏸ Pause':'▶ Play';$('r_play').classList.toggle('p',true);}
 function renderRun(fwd=false){
-  const L=RS.last;if(!L)return;CUR=L.S;showInstr(CUR.i,CUR.d.fmt);
+  const L=RS.last;if(!L)return;CUR=L.S;showInstr(CUR.i,CUR.d.fmt,!CUR.c.if_valid);
   renderDiagram(CUR);renderOutputs(CUR);renderDetail(CUR);if(FOCUS)renderWalk(CUR);
   $('r_cyc').textContent=`${RS.cycle-1}${RS.done?' (finished)':''}`;
   const st=L.stages,cell=(n,x)=>`<div class="${n==='ID'?'id':''} ${x?'':'bub'} ${fwd&&x?'in':''}"><b>${n}</b>${x?esc(x.dis):'bubble'}${x&&x.pc!==undefined?`<br><span class="small">${hex(x.pc,3)}</span>`:''}</div>`;
