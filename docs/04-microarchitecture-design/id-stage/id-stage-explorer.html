@@ -112,6 +112,8 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
 @keyframes flow{to{stroke-dashoffset:-17}}
 .mux{fill:#fff;stroke:var(--blue);stroke-width:2;transition:fill .4s var(--ease),stroke .4s}
 .mux.hit{fill:var(--grn-l);stroke:var(--grn)}
+.blk.act .mux{stroke-width:3.5;filter:drop-shadow(0 2px 6px #2f62c855)}
+.blk:hover .mux{stroke-width:3}
 .pin{font-size:10px;fill:#666;transition:fill .3s}
 .pin.sel{fill:var(--grn);font-weight:700}
 .lamp{stroke:#555;stroke-width:1;transition:fill .4s var(--ease)}
@@ -1286,10 +1288,11 @@ function renderDetail(S){
   case 'fwd0':case 'fwd1':case 'fwd2':{
     const k=+BLOCK.slice(3),r=S.fwd[k];
     h+=`<h3>${r.op} forwarding mux <span class="small">(spec 7.4)</span></h3><p>Compares ${r.op} (x${r.rs}) with the destination of every older instruction still in flight and takes the newest match: EX, then MEM, then WB, then the register file. A load in EX has no data yet, so it is skipped and the hazard unit stalls instead.</p>`;
+    const MP=src=>r.sel===src&&r.uses?'<span class="pill g">match ✔ picked</span>':'<span class="pill o">match, older: loses</span>';
     h+=tbl([
-      ['EX',`ex_valid ${c.ex_valid} & ex_reg_write ${c.ex_reg_write} & ex_rd x${c.ex_rd} == x${r.rs}`,r.cmp.EX?(c.ex_is_load?'<span class="pill r">match, but load</span>':'<span class="pill g">match</span>'):'no',hex(c.ex_result)],
-      ['MEM',`mem_reg_write ${c.mem_reg_write} & mem_rd x${c.mem_rd} == x${r.rs}`,r.cmp.MEM?'<span class="pill g">match</span>':'no',hex(c.mem_result)],
-      ['WB',`wb_we ${c.wb_we} & wb_rd x${c.wb_rd} == x${r.rs}`,r.cmp.WB?'<span class="pill g">match</span>':'no',hex(c.wb_data)],
+      ['EX',`ex_valid ${c.ex_valid} & ex_reg_write ${c.ex_reg_write} & ex_rd x${c.ex_rd} == x${r.rs}`,r.cmp.EX?(c.ex_is_load?'<span class="pill r">match, but load</span>':MP('EX')):'no',hex(c.ex_result)],
+      ['MEM',`mem_reg_write ${c.mem_reg_write} & mem_rd x${c.mem_rd} == x${r.rs}`,r.cmp.MEM?MP('MEM'):'no',hex(c.mem_result)],
+      ['WB',`wb_we ${c.wb_we} & wb_rd x${c.wb_rd} == x${r.rs}`,r.cmp.WB?MP('WB'):'no',hex(c.wb_data)],
       ['RF','otherwise','—',hex(r.rfval)]],['Source','Condition','Match','Value']);
     h+=`<p><b>Selected: ${r.sel==='none'?'none (operand unused)':r.sel}</b> → ${hex(r.val)}. ${esc(r.why)}.</p><p class="small">uses_${r.op} = ${r.uses}. Gating with uses_* avoids switching on immediate bits; correctness does not depend on it.</p>`;
     break;}
@@ -1612,7 +1615,7 @@ buildScenarioList();
 {const H=new URLSearchParams(location.hash.slice(1));const c=+H.get('c');
  loadScenario(H.has('c')&&c>=0&&c<SC.length?c:SC.findIndex(s=>s.t==='rs1 from EX'));
  if(H.has('s'))WSTEP=Math.max(0,Math.min(WSTEPS.length-1,+H.get('s')||0));
- if(H.has('b')&&document.querySelector(`#svgwrap [data-b="${H.get('b')}"]`))BLOCK=H.get('b');
+ if(H.has('b')&&document.querySelector(`#svgwrap [data-b="${H.get('b')}"]`)){BLOCK=H.get('b');renderDiagram(CUR);renderDetail(CUR);}
  rtab(['W','D','O'].includes(H.get('t'))?H.get('t'):'W');
  if(['R','A'].includes(H.get('m')))mode(H.get('m'));
  if(H.has('nohelp'))try{localStorage.setItem('idx_help_seen','1');}catch(_){}
