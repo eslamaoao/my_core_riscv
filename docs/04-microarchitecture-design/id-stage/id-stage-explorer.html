@@ -231,6 +231,7 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
 #svgwrap svg.focus>text,#svgwrap svg.focus .dot{opacity:.35}
 #svgwrap svg.focus [data-b].hl rect.box{filter:drop-shadow(0 2px 8px #2f62c866)}
 @media (max-width:1500px){main{grid-template-columns:250px minmax(500px,1fr) 390px}body.noleft main{grid-template-columns:0 minmax(500px,1fr) 390px !important}}
+@media (max-width:1100px){body{overflow:auto}main{display:block;height:auto}aside,section{overflow:visible;border:none !important}#scen{max-height:40vh}#svgwrap{height:70vh}#paneW,#paneD,#paneO{max-height:none}header{height:auto;flex-wrap:wrap}#lefttog{display:none}#instrbar{flex-wrap:wrap}#instrbar>div:last-child{flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -1176,7 +1177,8 @@ function applyFocus(){
 function renderWalk(S,anim){
   const n=WSTEPS.length;
   $('w_title').innerHTML=WSTEP?`<span class="num">${WSTEP}</span>${esc(WSTEPS[WSTEP].t)}`:esc(WSTEPS[0].t);
-  $('w_prev').disabled=WSTEP===0;$('w_next').disabled=WSTEP===n-1;
+  const last=WSTEP===n-1,canCase=MODE==='E'&&SCI>=0&&visibleList().indexOf(SCI)<visibleList().length-1;
+  $('w_prev').disabled=WSTEP===0;$('w_next').disabled=last&&!canCase;$('w_next').innerHTML=last?(canCase?'Next case ▶':'Done'):'Next ▶';
   $('w_dots').innerHTML=WSTEPS.map((s,j)=>`<span class="${j===WSTEP?'on':''} ${j<WSTEP?'done':''}" data-s="${j}" title="${j?j+'. ':''}${esc(s.t)}"></span>`).join('');
   const B=$('w_body');
   const ban=WSTEP===0?'':!S.c.if_valid?'<div class="ban">ID holds a <b>bubble</b> this cycle (if_valid = 0). The logic still runs on the leftover bits, but valid = 0, so EX ignores all of it.</div>'
@@ -1581,7 +1583,7 @@ $('c_dis').addEventListener('keydown',e=>{const el=e.target;
   catch(err){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');$('c_hint').textContent=String(err);$('c_hint').classList.add('err');}});
 $('c_dis').addEventListener('focus',e=>e.target.select());
 $('c_dis').addEventListener('blur',e=>{if(!e.target.classList.contains('bad'))e.target.value=disasm(E.instr);});
-$('w_prev').onclick=()=>goStep(WSTEP-1);$('w_next').onclick=()=>goStep(WSTEP+1);
+$('w_prev').onclick=()=>goStep(WSTEP-1);$('w_next').onclick=()=>{if(WSTEP===WSTEPS.length-1){WSTEP=0;moveScenario(1);renderWalk(CUR,true);}else goStep(WSTEP+1);};
 const help=on=>$('help').classList.toggle('show',on);
 $('helpbtn').onclick=()=>help(true);$('helpclose').onclick=()=>help(false);$('help').onclick=e=>{if(e.target.id==='help')help(false);};
 $('s_prev').onclick=()=>moveScenario(-1);$('s_next').onclick=()=>moveScenario(1);
@@ -1594,8 +1596,8 @@ $('prog').onchange=()=>{setPlay(false);PI=+$('prog').value;$('pdesc').textConten
 $('r_reset').onclick=()=>{setPlay(false);resetRun();};$('r_step').onclick=()=>{setPlay(false);if(!RS.done)stepRun();};$('r_back').onclick=()=>{setPlay(false);backRun();};
 $('r_play').onclick=()=>setPlay(!TIMER);
 $('r_run').onclick=()=>{setPlay(false);let n=0;while(!RS.done&&n++<120){SNAP.push(structuredClone(RS));step(RS);}renderRun();};
-let MODE='E';
-function mode(m){MODE=m;if(typeof saveHash==='function')setTimeout(saveHash);if(m!=='R')setPlay(false);['E','R','A'].forEach(x=>{$('tab'+x).classList.toggle('on',x===m);$('left'+x).classList.toggle('hidden',x!==m);});
+let MODE='E',NOTE_E='';
+function mode(m){if(MODE==='E'&&m!=='E')NOTE_E=$('note').innerHTML;if(m==='E'&&MODE!=='E'&&NOTE_E)$('note').innerHTML=NOTE_E;MODE=m;if(typeof saveHash==='function')setTimeout(saveHash);if(m!=='R')setPlay(false);['E','R','A'].forEach(x=>{$('tab'+x).classList.toggle('on',x===m);$('left'+x).classList.toggle('hidden',x!==m);});
   if(m==='R'){if(!RS){$('pdesc').textContent=PROGS[PI].desc;resetRun();}else renderRun();}
   else if(m==='E'){refreshE();}
   else buildAssume();}
@@ -1606,7 +1608,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='?'){help(!$('help').classList.contains('show'));return;}
   if(k==='1')return mode('E');if(k==='2')return mode('R');if(k==='3')return mode('A');
-  if(k==='l'||k==='L')return toggleLeft();if(k==='d'||k==='D')return rtab('D');if(k==='s'||k==='S')return rtab('W');if(k==='.'||k===']')return goStep(WSTEP+1);if(k===','||k==='[')return goStep(WSTEP-1);if(k==='o'||k==='O')return rtab('O');
+  if(k==='l'||k==='L')return toggleLeft();if(k==='d'||k==='D')return rtab('D');if(k==='s'||k==='S')return rtab('W');if(k==='.'||k===']'){if(TAB!=='W')return goStep(WSTEP);if(!$('w_next').disabled)$('w_next').click();return;}if(k===','||k==='[')return goStep(WSTEP-1);if(k==='o'||k==='O')return rtab('O');
   if(MODE==='E'){if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();moveScenario(1);}if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();moveScenario(-1);}if(k==='/'){e.preventDefault();$('sfilter').focus();}}
   if(MODE==='R'){if(k==='ArrowRight'){e.preventDefault();setPlay(false);if(!RS.done)stepRun();}if(k==='ArrowLeft'){e.preventDefault();setPlay(false);backRun();}if(k===' '){e.preventDefault();setPlay(!TIMER);}if(k==='r'||k==='R'){setPlay(false);resetRun();}}
 });
