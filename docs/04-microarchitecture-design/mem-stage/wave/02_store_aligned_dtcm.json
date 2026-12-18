@@ -1,0 +1,82 @@
+{
+ "signal": [
+  {
+   "name": "clk",
+   "wave": "p...."
+  },
+  {
+   "name": "MEM stage",
+   "wave": "x22x.",
+   "data": [
+    "SW x7,0(x6)",
+    "ADD"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x.22x",
+   "data": [
+    "SW",
+    "ADD"
+   ]
+  },
+  {},
+  {
+   "name": "data_req",
+   "wave": "010.."
+  },
+  {
+   "name": "data_gnt",
+   "wave": "1...."
+  },
+  {
+   "name": "data_addr",
+   "wave": "x3x..",
+   "data": [
+    "A (word)"
+   ]
+  },
+  {
+   "name": "data_we",
+   "wave": "x1x.."
+  },
+  {
+   "name": "data_be",
+   "wave": "x5x..",
+   "data": [
+    "1111"
+   ]
+  },
+  {
+   "name": "data_wdata",
+   "wave": "x4x..",
+   "data": [
+    "x7"
+   ]
+  },
+  {
+   "name": "data_rvalid",
+   "wave": "0.10."
+  },
+  {
+   "name": "data_err",
+   "wave": "0...."
+  },
+  {},
+  {
+   "name": "lsu_req_stall",
+   "wave": "0...."
+  },
+  {
+   "name": "lsu_resp_stall",
+   "wave": "0...."
+  }
+ ],
+ "head": {
+  "text": "2. Aligned store",
+  "tick": 0
+ },
+ "config": {
+  "hscale": 3
+ }
+}

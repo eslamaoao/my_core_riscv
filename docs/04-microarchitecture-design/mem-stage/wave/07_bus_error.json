@@ -1,0 +1,84 @@
+{
+ "signal": [
+  {
+   "name": "clk",
+   "wave": "p....."
+  },
+  {
+   "name": "MEM stage",
+   "wave": "x22.x.",
+   "data": [
+    "SW (peripheral)",
+    "LW (younger)"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x.2.x.",
+   "data": [
+    "SW (waiting)"
+   ]
+  },
+  {},
+  {
+   "name": "data_req",
+   "wave": "010..."
+  },
+  {
+   "name": "data_gnt",
+   "wave": "x1x..."
+  },
+  {
+   "name": "data_rvalid",
+   "wave": "0..10."
+  },
+  {
+   "name": "data_err",
+   "wave": "0..10."
+  },
+  {},
+  {
+   "name": "HREADY",
+   "wave": "1.01.."
+  },
+  {
+   "name": "HRESP",
+   "wave": "0.1.0."
+  },
+  {},
+  {
+   "name": "lsu_resp_stall",
+   "wave": "0.10.."
+  },
+  {
+   "name": "lsu_wb_err",
+   "wave": "0..10.",
+   "data": []
+  },
+  {
+   "name": "exc_cause",
+   "wave": "x..5x.",
+   "data": [
+    "7 store fault"
+   ]
+  },
+  {
+   "name": "mtval",
+   "wave": "x..5x.",
+   "data": [
+    "P (address)"
+   ]
+  },
+  {
+   "name": "flush_mem",
+   "wave": "0..10."
+  }
+ ],
+ "head": {
+  "text": "7. Bus error",
+  "tick": 0
+ },
+ "config": {
+  "hscale": 3
+ }
+}
