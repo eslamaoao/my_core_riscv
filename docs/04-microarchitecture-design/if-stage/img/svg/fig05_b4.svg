@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="990" viewBox="0 0 1590 990" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000000"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b85450"/></marker>
+</defs>
+<rect x="0" y="0" width="1590" height="990" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" text-anchor="start" fill="#000000" font-weight="bold">Figure 5. B4 request controller</text>
+<text x="20" y="54" font-size="12" text-anchor="start" fill="#444444">Decides whether a request goes out, keeps answers in order, and feeds one ordered stream into the FIFO.</text>
+<rect x="440" y="90" width="720" height="820" rx="8" fill="#f7fbff" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="450" y="110" font-size="13" text-anchor="start" fill="#000000" font-weight="bold">B4 Request controller</text>
+<rect x="486" y="134" width="628.0" height="86" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="800.0" y="152.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Redirect handling</text>
+<text x="800.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#000000">redir = redirect_valid_i | int_redirect</text>
+<text x="800.0" y="183.5" font-size="11.5" text-anchor="middle" fill="#000000">kills both memories, drops the arriving answer</text>
+<text x="800.0" y="199.0" font-size="11.5" text-anchor="middle" fill="#000000">out_eff, cnt_eff, fs_eff, vis_eff</text>
+<polyline points="380,166.0 458,166.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="170.0" font-size="11.5" text-anchor="end" fill="#000000">redirect_valid_i  (controller)</text>
+<circle cx="458" cy="166.0" r="3.2" fill="#b85450"/>
+<polyline points="380,188.0 458,188.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="192.0" font-size="11.5" text-anchor="end" fill="#000000">int_redirect  (B1)</text>
+<circle cx="458" cy="188.0" r="3.2" fill="#b85450"/>
+<polyline points="458,166.0 458,188.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<polyline points="458,177.0 486,177.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<polyline points="1114.0,177.0 1142,177.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<polyline points="1142,166.0 1142,188.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<circle cx="1142" cy="166.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,166.0 1220,166.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="170.0" font-size="11.5" text-anchor="start" fill="#000000">itcm_kill_o  (ITCM)</text>
+<circle cx="1142" cy="188.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,188.0 1220,188.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="192.0" font-size="11.5" text-anchor="start" fill="#000000">ic_kill  (B6)</text>
+<rect x="486" y="266" width="628.0" height="192" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="800.0" y="284.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Issue logic</text>
+<text x="800.0" y="300.0" font-size="11.5" text-anchor="middle" fill="#000000">room = cnt_eff + out_eff &lt; 3</text>
+<text x="800.0" y="315.5" font-size="11.5" text-anchor="middle" fill="#000000">want = fetch_enable_i &amp; ~fs_eff &amp; room &amp; ~(vec_wait &amp; vis_eff)</text>
+<text x="800.0" y="331.0" font-size="11.5" text-anchor="middle" fill="#000000">legal = (dec_itcm | dec_flash) &amp; pmp_allow</text>
+<text x="800.0" y="346.5" font-size="11.5" text-anchor="middle" fill="#000000">same_mem = (out_eff == 0) | (tgt_flash == dec_flash)</text>
+<text x="800.0" y="362.0" font-size="11.5" text-anchor="middle" fill="#000000">issue = want &amp; legal &amp; same_mem</text>
+<polyline points="380,285.0 458,285.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="289.0" font-size="11.5" text-anchor="end" fill="#000000">fetch_enable_i  (controller)</text>
+<circle cx="458" cy="285.0" r="3.2" fill="#b85450"/>
+<polyline points="380,307.0 458,307.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="311.0" font-size="11.5" text-anchor="end" fill="#000000">vec_wait  (B1)</text>
+<circle cx="458" cy="307.0" r="3.2" fill="#b85450"/>
+<polyline points="380,329.0 458,329.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="333.0" font-size="11.5" text-anchor="end" fill="#000000">dec_itcm  (B2)</text>
+<circle cx="458" cy="329.0" r="3.2" fill="#b85450"/>
+<polyline points="380,351.0 458,351.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="355.0" font-size="11.5" text-anchor="end" fill="#000000">dec_flash  (B2)</text>
+<circle cx="458" cy="351.0" r="3.2" fill="#b85450"/>
+<polyline points="380,373.0 458,373.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="377.0" font-size="11.5" text-anchor="end" fill="#000000">pmp_allow  (B3)</text>
+<circle cx="458" cy="373.0" r="3.2" fill="#b85450"/>
+<polyline points="380,395.0 458,395.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="399.0" font-size="11.5" text-anchor="end" fill="#000000">fifo_count [1:0]  (B7)</text>
+<circle cx="458" cy="395.0" r="3.2" fill="#000000"/>
+<polyline points="380,417.0 458,417.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="421.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_gnt_i  (ITCM)</text>
+<circle cx="458" cy="417.0" r="3.2" fill="#b85450"/>
+<polyline points="380,439.0 458,439.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="443.0" font-size="11.5" text-anchor="end" fill="#000000">ic_gnt  (B6)</text>
+<circle cx="458" cy="439.0" r="3.2" fill="#b85450"/>
+<polyline points="458,285.0 458,439.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="458,362.0 486,362.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<polyline points="1114.0,362.0 1142,362.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<polyline points="1142,340.0 1142,384.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<circle cx="1142" cy="340.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,340.0 1220,340.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="344.0" font-size="11.5" text-anchor="start" fill="#000000">itcm_req_o  (ITCM)</text>
+<circle cx="1142" cy="362.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,362.0 1220,362.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="366.0" font-size="11.5" text-anchor="start" fill="#000000">ic_req  (B6)</text>
+<circle cx="1142" cy="384.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,384.0 1220,384.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="388.0" font-size="11.5" text-anchor="start" fill="#000000">req_accept  (B1)</text>
+<rect x="486" y="504" width="326.70000000000005" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="649.35" y="522.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Fault-entry generator</text>
+<text x="649.35" y="538.0" font-size="11.5" text-anchor="middle" fill="#000000">fault_new = want &amp; ~legal &amp; (out_eff == 0)</text>
+<text x="649.35" y="553.5" font-size="11.5" text-anchor="middle" fill="#000000">cause = 00 PMP, 01 no memory</text>
+<rect x="846.7" y="504" width="267.3" height="70" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="980.35" y="522.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">State registers</text>
+<text x="980.35" y="538.0" font-size="11.5" text-anchor="middle" fill="#000000">outstanding[1:0], tgt_flash</text>
+<text x="980.35" y="553.5" font-size="11.5" text-anchor="middle" fill="#000000">fault_stop, vec_issued</text>
+<polyline points="812.7,539.0 846.7,539.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<rect x="486" y="620" width="628.0" height="170" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="800.0" y="638.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Answer router</text>
+<text x="800.0" y="654.0" font-size="11.5" text-anchor="middle" fill="#000000">resp_v = ~redir &amp; (itcm_rvalid_i | ic_rvalid)</text>
+<text x="800.0" y="669.5" font-size="11.5" text-anchor="middle" fill="#000000">word -&gt; push_*;  vector word -&gt; vec_resp_valid</text>
+<text x="800.0" y="685.0" font-size="11.5" text-anchor="middle" fill="#000000">error -&gt; fault entry (10 ITCM ECC, 11 flash)</text>
+<polyline points="380,650.0 458,650.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="654.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_rvalid_i  (ITCM)</text>
+<circle cx="458" cy="650.0" r="3.2" fill="#b85450"/>
+<polyline points="380,672.0 458,672.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="676.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_rdata_i [31:0]  (ITCM)</text>
+<circle cx="458" cy="672.0" r="3.2" fill="#000000"/>
+<polyline points="380,694.0 458,694.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="698.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_err_i  (ITCM)</text>
+<circle cx="458" cy="694.0" r="3.2" fill="#b85450"/>
+<polyline points="380,716.0 458,716.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="720.0" font-size="11.5" text-anchor="end" fill="#000000">ic_rvalid  (B6)</text>
+<circle cx="458" cy="716.0" r="3.2" fill="#b85450"/>
+<polyline points="380,738.0 458,738.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="742.0" font-size="11.5" text-anchor="end" fill="#000000">ic_rdata [31:0]  (B6)</text>
+<circle cx="458" cy="738.0" r="3.2" fill="#000000"/>
+<polyline points="380,760.0 458,760.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="764.0" font-size="11.5" text-anchor="end" fill="#000000">ic_err  (B6)</text>
+<circle cx="458" cy="760.0" r="3.2" fill="#b85450"/>
+<polyline points="458,650.0 458,760.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="458,705.0 486,705.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<polyline points="1114.0,705.0 1142,705.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="1142,639.0 1142,771.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<circle cx="1142" cy="639.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,639.0 1220,639.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="643.0" font-size="11.5" text-anchor="start" fill="#000000">push_valid  (B7)</text>
+<circle cx="1142" cy="661.0" r="3.2" fill="#000000"/>
+<polyline points="1142,661.0 1220,661.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1226" y="665.0" font-size="11.5" text-anchor="start" fill="#000000">push_data [31:0]  (B7)</text>
+<circle cx="1142" cy="683.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,683.0 1220,683.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="687.0" font-size="11.5" text-anchor="start" fill="#000000">push_flt  (B7)</text>
+<circle cx="1142" cy="705.0" r="3.2" fill="#000000"/>
+<polyline points="1142,705.0 1220,705.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1226" y="709.0" font-size="11.5" text-anchor="start" fill="#000000">push_cause [1:0]  (B7)</text>
+<circle cx="1142" cy="727.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,727.0 1220,727.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="731.0" font-size="11.5" text-anchor="start" fill="#000000">push_vec  (B7)</text>
+<circle cx="1142" cy="749.0" r="3.2" fill="#b85450"/>
+<polyline points="1142,749.0 1220,749.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="753.0" font-size="11.5" text-anchor="start" fill="#000000">vec_resp_valid  (B1)</text>
+<circle cx="1142" cy="771.0" r="3.2" fill="#000000"/>
+<polyline points="1142,771.0 1220,771.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1226" y="775.0" font-size="11.5" text-anchor="start" fill="#000000">resp_data [31:0]  (B1, B7)</text>
+<rect x="486" y="836" width="628.0" height="50" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="800.0" y="854.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Idle logic</text>
+<text x="800.0" y="870.0" font-size="11.5" text-anchor="middle" fill="#000000">if_idle_o = (outstanding == 0) &amp; ~ic_busy   (outstanding from the state registers)</text>
+<polyline points="380,861.0 486,861.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="374" y="865.0" font-size="11.5" text-anchor="end" fill="#000000">ic_busy  (B6)</text>
+<polyline points="1114.0,861.0 1220,861.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1226" y="865.0" font-size="11.5" text-anchor="start" fill="#000000">if_idle_o  (controller)</text>
+<polyline points="800.0,220 800.0,266" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="806.0" y="246.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">out_eff, cnt_eff, fs_eff, vis_eff</text>
+<polyline points="649.35,458 649.35,504" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="655.35" y="484.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">want, legal</text>
+<polyline points="926.89,458 926.89,504" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="932.89" y="484.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">req_accept, dec_flash</text>
+<polyline points="1047.175,504 1047.175,458" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1053.175" y="484.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">outstanding, tgt_flash, fault_stop, vec_issued</text>
+<polyline points="584.01,574 584.01,620" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="590.01" y="600.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">fault entry</text>
+<polyline points="1007.08,620 1007.08,574" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1013.08" y="600.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">resp_v, err</text>
+<rect x="20" y="943" width="22" height="16" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="31.0" y="962" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="48" y="956" font-size="11" text-anchor="start" fill="#000000">IF block</text>
+<rect x="119.6" y="943" width="22" height="16" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="130.6" y="962" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="147.6" y="956" font-size="11" text-anchor="start" fill="#000000">Combinational logic</text>
+<rect x="287.4" y="943" width="22" height="16" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="298.4" y="962" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="315.4" y="956" font-size="11" text-anchor="start" fill="#000000">Register / flip-flops</text>
+<rect x="467.6" y="943" width="22" height="16" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="478.6" y="962" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="495.6" y="956" font-size="11" text-anchor="start" fill="#000000">SRAM</text>
+<polygon points="542.4,943 558.4,946.6 558.4,957.4 542.4,961" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="570.4" y="956" font-size="11" text-anchor="start" fill="#000000">Multiplexer</text>
+<rect x="660.6" y="943" width="22" height="16" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="671.6" y="962" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="688.6" y="956" font-size="11" text-anchor="start" fill="#000000">Outside IF</text>
+<polyline points="772.6,951 806.6,951" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="812.6" y="956" font-size="11" text-anchor="start" fill="#000000">Data</text>
+<polyline points="852.6,951 886.6,951" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="892.6" y="956" font-size="11" text-anchor="start" fill="#000000">Control</text>
+<text x="20" y="978" font-size="11" text-anchor="start" fill="#444444">clk_i and rst_ni reach every register; they are not drawn.</text>
+</svg>

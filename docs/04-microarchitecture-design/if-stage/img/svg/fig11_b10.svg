@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="602" viewBox="0 0 1510 602" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000000"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b85450"/></marker>
+</defs>
+<rect x="0" y="0" width="1510" height="602" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" text-anchor="start" fill="#000000" font-weight="bold">Figure 11. B10 IF/ID register</text>
+<text x="20" y="54" font-size="12" text-anchor="start" fill="#444444">Loads when ID can accept, holds during a stall, becomes a bubble on a redirect or reset.</text>
+<rect x="440" y="90" width="640" height="432" rx="8" fill="#f7fbff" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="450" y="110" font-size="13" text-anchor="start" fill="#000000" font-weight="bold">B10 IF/ID register</text>
+<rect x="486" y="134" width="548.0" height="82" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="760.0" y="152.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Load control</text>
+<text x="760.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#000000">reset or redirect_valid_i or int_redirect: valid &lt;= 0</text>
+<text x="760.0" y="183.5" font-size="11.5" text-anchor="middle" fill="#000000">else if_stall_i: hold;   else load all fields</text>
+<polyline points="380,153.0 458,153.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="157.0" font-size="11.5" text-anchor="end" fill="#000000">if_stall_i  (controller)</text>
+<circle cx="458" cy="153.0" r="3.2" fill="#b85450"/>
+<polyline points="380,175.0 458,175.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="179.0" font-size="11.5" text-anchor="end" fill="#000000">redirect_valid_i  (controller)</text>
+<circle cx="458" cy="175.0" r="3.2" fill="#b85450"/>
+<polyline points="380,197.0 458,197.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="201.0" font-size="11.5" text-anchor="end" fill="#000000">int_redirect  (B1)</text>
+<circle cx="458" cy="197.0" r="3.2" fill="#b85450"/>
+<polyline points="458,153.0 458,197.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<polyline points="458,175.0 486,175.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<rect x="486" y="262" width="548.0" height="236" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="760.0" y="280.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">IF/ID register, 135 flip-flops</text>
+<text x="760.0" y="296.0" font-size="11.5" text-anchor="middle" fill="#000000">valid 1    pc 32    instr 32    instr_raw 32</text>
+<text x="760.0" y="311.5" font-size="11.5" text-anchor="middle" fill="#000000">is_compressed 1    illegal_c 1    fetch_fault 1</text>
+<text x="760.0" y="327.0" font-size="11.5" text-anchor="middle" fill="#000000">fault_cause 2    fault_addr 32    vec 1</text>
+<polyline points="380,281.0 458,281.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="285.0" font-size="11.5" text-anchor="end" fill="#000000">al_valid  (B8)</text>
+<circle cx="458" cy="281.0" r="3.2" fill="#b85450"/>
+<polyline points="380,303.0 458,303.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="307.0" font-size="11.5" text-anchor="end" fill="#000000">pc [31:0]  (B8)</text>
+<circle cx="458" cy="303.0" r="3.2" fill="#000000"/>
+<polyline points="380,325.0 458,325.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="329.0" font-size="11.5" text-anchor="end" fill="#000000">ex_instr [31:0]  (B9)</text>
+<circle cx="458" cy="325.0" r="3.2" fill="#000000"/>
+<polyline points="380,347.0 458,347.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="351.0" font-size="11.5" text-anchor="end" fill="#000000">al_instr [31:0]  (B8)</text>
+<circle cx="458" cy="347.0" r="3.2" fill="#000000"/>
+<polyline points="380,369.0 458,369.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="373.0" font-size="11.5" text-anchor="end" fill="#000000">al_is_c  (B8)</text>
+<circle cx="458" cy="369.0" r="3.2" fill="#b85450"/>
+<polyline points="380,391.0 458,391.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="395.0" font-size="11.5" text-anchor="end" fill="#000000">ex_illegal_c &amp; al_is_c &amp; ~al_flt</text>
+<circle cx="458" cy="391.0" r="3.2" fill="#b85450"/>
+<polyline points="380,413.0 458,413.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="417.0" font-size="11.5" text-anchor="end" fill="#000000">al_flt  (B8)</text>
+<circle cx="458" cy="413.0" r="3.2" fill="#b85450"/>
+<polyline points="380,435.0 458,435.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="439.0" font-size="11.5" text-anchor="end" fill="#000000">al_cause [1:0]  (B8)</text>
+<circle cx="458" cy="435.0" r="3.2" fill="#000000"/>
+<polyline points="380,457.0 458,457.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="461.0" font-size="11.5" text-anchor="end" fill="#000000">al_fault_addr [31:0]  (B8)</text>
+<circle cx="458" cy="457.0" r="3.2" fill="#000000"/>
+<polyline points="380,479.0 458,479.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="483.0" font-size="11.5" text-anchor="end" fill="#000000">al_vec  (B8)</text>
+<circle cx="458" cy="479.0" r="3.2" fill="#b85450"/>
+<polyline points="458,281.0 458,479.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="458,380.0 486,380.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<polyline points="1034.0,380.0 1062,380.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="1062,281.0 1062,479.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<circle cx="1062" cy="281.0" r="3.2" fill="#b85450"/>
+<polyline points="1062,281.0 1140,281.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1146" y="285.0" font-size="11.5" text-anchor="start" fill="#000000">id_valid_o</text>
+<circle cx="1062" cy="303.0" r="3.2" fill="#000000"/>
+<polyline points="1062,303.0 1140,303.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1146" y="307.0" font-size="11.5" text-anchor="start" fill="#000000">id_pc_o [31:0]</text>
+<circle cx="1062" cy="325.0" r="3.2" fill="#000000"/>
+<polyline points="1062,325.0 1140,325.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1146" y="329.0" font-size="11.5" text-anchor="start" fill="#000000">id_instr_o [31:0]</text>
+<circle cx="1062" cy="347.0" r="3.2" fill="#000000"/>
+<polyline points="1062,347.0 1140,347.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1146" y="351.0" font-size="11.5" text-anchor="start" fill="#000000">id_instr_raw_o [31:0]</text>
+<circle cx="1062" cy="369.0" r="3.2" fill="#b85450"/>
+<polyline points="1062,369.0 1140,369.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1146" y="373.0" font-size="11.5" text-anchor="start" fill="#000000">id_is_compressed_o</text>
+<circle cx="1062" cy="391.0" r="3.2" fill="#b85450"/>
+<polyline points="1062,391.0 1140,391.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1146" y="395.0" font-size="11.5" text-anchor="start" fill="#000000">id_illegal_c_o</text>
+<circle cx="1062" cy="413.0" r="3.2" fill="#b85450"/>
+<polyline points="1062,413.0 1140,413.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1146" y="417.0" font-size="11.5" text-anchor="start" fill="#000000">id_fetch_fault_o</text>
+<circle cx="1062" cy="435.0" r="3.2" fill="#000000"/>
+<polyline points="1062,435.0 1140,435.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1146" y="439.0" font-size="11.5" text-anchor="start" fill="#000000">id_fault_cause_o [1:0]</text>
+<circle cx="1062" cy="457.0" r="3.2" fill="#000000"/>
+<polyline points="1062,457.0 1140,457.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1146" y="461.0" font-size="11.5" text-anchor="start" fill="#000000">id_fault_addr_o [31:0]</text>
+<circle cx="1062" cy="479.0" r="3.2" fill="#b85450"/>
+<polyline points="1062,479.0 1140,479.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1146" y="483.0" font-size="11.5" text-anchor="start" fill="#000000">id_vec_o  (all to ID)</text>
+<polyline points="760.0,216 760.0,262" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="766.0" y="242.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">load enable, clear valid</text>
+<rect x="20" y="555" width="22" height="16" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="31.0" y="574" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="48" y="568" font-size="11" text-anchor="start" fill="#000000">IF block</text>
+<rect x="119.6" y="555" width="22" height="16" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="130.6" y="574" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="147.6" y="568" font-size="11" text-anchor="start" fill="#000000">Combinational logic</text>
+<rect x="287.4" y="555" width="22" height="16" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="298.4" y="574" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="315.4" y="568" font-size="11" text-anchor="start" fill="#000000">Register / flip-flops</text>
+<rect x="467.6" y="555" width="22" height="16" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="478.6" y="574" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="495.6" y="568" font-size="11" text-anchor="start" fill="#000000">SRAM</text>
+<polygon points="542.4,555 558.4,558.6 558.4,569.4 542.4,573" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="570.4" y="568" font-size="11" text-anchor="start" fill="#000000">Multiplexer</text>
+<rect x="660.6" y="555" width="22" height="16" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="671.6" y="574" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="688.6" y="568" font-size="11" text-anchor="start" fill="#000000">Outside IF</text>
+<polyline points="772.6,563 806.6,563" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="812.6" y="568" font-size="11" text-anchor="start" fill="#000000">Data</text>
+<polyline points="852.6,563 886.6,563" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="892.6" y="568" font-size="11" text-anchor="start" fill="#000000">Control</text>
+<text x="20" y="590" font-size="11" text-anchor="start" fill="#444444">clk_i and rst_ni reach every register; they are not drawn.</text>
+</svg>

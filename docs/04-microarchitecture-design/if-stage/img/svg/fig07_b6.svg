@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1690" height="820" viewBox="0 0 1690 820" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000000"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b85450"/></marker>
+</defs>
+<rect x="0" y="0" width="1690" height="820" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" text-anchor="start" fill="#000000" font-weight="bold">Figure 7. B6 I-cache</text>
+<text x="20" y="54" font-size="12" text-anchor="start" fill="#444444">4 KB, 2-way, 32-byte lines, read-only, parity. Refill writes the data RAM, tag, valid and LRU of the victim way.</text>
+<rect x="440" y="90" width="820" height="650" rx="8" fill="#f7fbff" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="450" y="110" font-size="13" text-anchor="start" fill="#000000" font-weight="bold">B6 I-cache</text>
+<rect x="486" y="134" width="728.0" height="50" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="850.0" y="152.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Address split</text>
+<text x="850.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#000000">tag = ic_addr[31:11]   index = ic_addr[10:5]   word = ic_addr[4:2]</text>
+<polyline points="380,159.0 486,159.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="374" y="163.0" font-size="11.5" text-anchor="end" fill="#000000">ic_addr [31:0]  (fa_addr, B1)</text>
+<rect x="486" y="230" width="156.5" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="564.25" y="248.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Tag RAM way 0</text>
+<text x="564.25" y="264.0" font-size="11.5" text-anchor="middle" fill="#000000">64 x 22 b</text>
+<text x="564.25" y="279.5" font-size="11.5" text-anchor="middle" fill="#000000">(21 tag + parity)</text>
+<rect x="676.5" y="230" width="156.5" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="754.75" y="248.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Tag RAM way 1</text>
+<text x="754.75" y="264.0" font-size="11.5" text-anchor="middle" fill="#000000">64 x 22 b</text>
+<text x="754.75" y="279.5" font-size="11.5" text-anchor="middle" fill="#000000">(21 tag + parity)</text>
+<rect x="867.0" y="230" width="156.5" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="945.25" y="248.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Data RAM way 0</text>
+<text x="945.25" y="264.0" font-size="11.5" text-anchor="middle" fill="#000000">512 x 33 b</text>
+<text x="945.25" y="279.5" font-size="11.5" text-anchor="middle" fill="#000000">(32 data + parity)</text>
+<rect x="1057.5" y="230" width="156.5" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="1135.75" y="248.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Data RAM way 1</text>
+<text x="1135.75" y="264.0" font-size="11.5" text-anchor="middle" fill="#000000">512 x 33 b</text>
+<text x="1135.75" y="279.5" font-size="11.5" text-anchor="middle" fill="#000000">(32 data + parity)</text>
+<rect x="486" y="346" width="147.2941176470588" height="70" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="559.6470588235294" y="364.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Valid + LRU</text>
+<text x="559.6470588235294" y="380.0" font-size="11.5" text-anchor="middle" fill="#000000">valid 2 x 64 FF</text>
+<text x="559.6470588235294" y="395.5" font-size="11.5" text-anchor="middle" fill="#000000">lru 64 FF</text>
+<rect x="667.2941176470588" y="346" width="184.1176470588235" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="759.3529411764705" y="364.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Tag compare x 2</text>
+<text x="759.3529411764705" y="380.0" font-size="11.5" text-anchor="middle" fill="#000000">+ parity check</text>
+<text x="759.3529411764705" y="395.5" font-size="11.5" text-anchor="middle" fill="#000000">hit_0, hit_1</text>
+<rect x="885.4117647058823" y="346" width="147.2941176470588" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="959.0588235294117" y="364.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Way mux</text>
+<text x="959.0588235294117" y="380.0" font-size="11.5" text-anchor="middle" fill="#000000">data of hit way</text>
+<rect x="1066.7058823529412" y="346" width="147.2941176470588" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="1140.3529411764707" y="364.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Answer mux</text>
+<text x="1140.3529411764707" y="380.0" font-size="11.5" text-anchor="middle" fill="#000000">hit data or</text>
+<text x="1140.3529411764707" y="395.5" font-size="11.5" text-anchor="middle" fill="#000000">refill_word</text>
+<polyline points="633.2941176470588,381.0 667.2941176470588,381.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="637.2941176470588" y="375.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">valid</text>
+<polyline points="851.4117647058823,381.0 885.4117647058823,381.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="855.4117647058823" y="375.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">hit way</text>
+<polyline points="1032.7058823529412,381.0 1066.7058823529412,381.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<polyline points="1214.0,381.0 1320,381.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1326" y="385.0" font-size="11.5" text-anchor="start" fill="#000000">ic_rdata [31:0]  (B4)</text>
+<rect x="486" y="462" width="318.0833333333333" height="104" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="645.0416666666666" y="480.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Controller FSM (Figure 7b)</text>
+<text x="645.0416666666666" y="496.0" font-size="11.5" text-anchor="middle" fill="#000000">IDLE, LOOKUP, REFILL_REQ,</text>
+<text x="645.0416666666666" y="511.5" font-size="11.5" text-anchor="middle" fill="#000000">REFILL, RESPOND</text>
+<rect x="838.0833333333333" y="462" width="375.91666666666663" height="104" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="1026.0416666666665" y="480.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Refill registers</text>
+<text x="1026.0416666666665" y="496.0" font-size="11.5" text-anchor="middle" fill="#000000">req_addr, killed, victim, refill_cnt</text>
+<text x="1026.0416666666665" y="511.5" font-size="11.5" text-anchor="middle" fill="#000000">refill_word, refill_err, inv_pending</text>
+<polyline points="804.0833333333333,514.0 838.0833333333333,514.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="808.0833333333333" y="508.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">control</text>
+<polyline points="380,492.0 458,492.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="496.0" font-size="11.5" text-anchor="end" fill="#000000">ic_req  (B4)</text>
+<circle cx="458" cy="492.0" r="3.2" fill="#b85450"/>
+<polyline points="380,514.0 458,514.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="518.0" font-size="11.5" text-anchor="end" fill="#000000">ic_kill  (B4)</text>
+<circle cx="458" cy="514.0" r="3.2" fill="#b85450"/>
+<polyline points="380,536.0 458,536.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="540.0" font-size="11.5" text-anchor="end" fill="#000000">icache_inv_i  (controller)</text>
+<circle cx="458" cy="536.0" r="3.2" fill="#b85450"/>
+<polyline points="458,492.0 458,536.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<polyline points="458,514.0 486,514.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<polyline points="1214.0,514.0 1242,514.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<polyline points="1242,481.0 1242,547.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<circle cx="1242" cy="481.0" r="3.2" fill="#b85450"/>
+<polyline points="1242,481.0 1320,481.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1326" y="485.0" font-size="11.5" text-anchor="start" fill="#000000">ic_gnt  (B4)</text>
+<circle cx="1242" cy="503.0" r="3.2" fill="#b85450"/>
+<polyline points="1242,503.0 1320,503.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1326" y="507.0" font-size="11.5" text-anchor="start" fill="#000000">ic_rvalid  (B4)</text>
+<circle cx="1242" cy="525.0" r="3.2" fill="#b85450"/>
+<polyline points="1242,525.0 1320,525.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1326" y="529.0" font-size="11.5" text-anchor="start" fill="#000000">ic_err  (B4)</text>
+<circle cx="1242" cy="547.0" r="3.2" fill="#b85450"/>
+<polyline points="1242,547.0 1320,547.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1326" y="551.0" font-size="11.5" text-anchor="start" fill="#000000">ic_busy  (B4)</text>
+<rect x="486" y="612" width="728.0" height="104" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="850.0" y="630.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">QSPI refill port</text>
+<text x="850.0" y="646.0" font-size="11.5" text-anchor="middle" fill="#000000">one 32-byte line per request, 8 words in address order</text>
+<polyline points="380,631.0 458,631.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="635.0" font-size="11.5" text-anchor="end" fill="#000000">qspi_gnt_i  (QSPI)</text>
+<circle cx="458" cy="631.0" r="3.2" fill="#b85450"/>
+<polyline points="380,653.0 458,653.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="657.0" font-size="11.5" text-anchor="end" fill="#000000">qspi_rvalid_i  (QSPI)</text>
+<circle cx="458" cy="653.0" r="3.2" fill="#b85450"/>
+<polyline points="380,675.0 458,675.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<text x="374" y="679.0" font-size="11.5" text-anchor="end" fill="#000000">qspi_rdata_i [31:0]  (QSPI)</text>
+<circle cx="458" cy="675.0" r="3.2" fill="#000000"/>
+<polyline points="380,697.0 458,697.0" fill="none" stroke="#b85450" stroke-width="1.3"/>
+<text x="374" y="701.0" font-size="11.5" text-anchor="end" fill="#000000">qspi_err_i  (QSPI)</text>
+<circle cx="458" cy="697.0" r="3.2" fill="#b85450"/>
+<polyline points="458,631.0 458,697.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="458,664.0 486,664.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<polyline points="1214.0,664.0 1242,664.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="1242,653.0 1242,675.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<circle cx="1242" cy="653.0" r="3.2" fill="#b85450"/>
+<polyline points="1242,653.0 1320,653.0" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="1326" y="657.0" font-size="11.5" text-anchor="start" fill="#000000">qspi_req_o  (QSPI)</text>
+<circle cx="1242" cy="675.0" r="3.2" fill="#000000"/>
+<polyline points="1242,675.0 1320,675.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1326" y="679.0" font-size="11.5" text-anchor="start" fill="#000000">qspi_addr_o [31:0]  (QSPI)</text>
+<polyline points="564.25,184 564.25,230" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="570.25" y="210.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">index</text>
+<polyline points="945.25,184 945.25,230" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="951.25" y="210.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">index, word</text>
+<polyline points="661.0955882352941,300 661.0955882352941,346" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="667.0955882352941" y="326.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">tag 0</text>
+<polyline points="770.4,300 770.4,346" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="776.4" y="326.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">tag 1</text>
+<polyline points="954.4558823529412,300 954.4558823529412,346" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="960.4558823529412" y="326.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">data 0, 1</text>
+<polyline points="735.688725490196,416 735.688725490196,462" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="741.688725490196" y="442.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">hit / miss</text>
+<polyline points="1140.3529411764707,462 1140.3529411764707,416" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1146.3529411764707" y="442.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refill_word</text>
+<polyline points="950.8583333333332,566 950.8583333333332,612" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="956.8583333333332" y="592.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">line address</text>
+<polyline points="1120.0208333333333,612 1120.0208333333333,566" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1126.0208333333333" y="592.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">words, errors</text>
+<rect x="20" y="773" width="22" height="16" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="31.0" y="792" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="48" y="786" font-size="11" text-anchor="start" fill="#000000">IF block</text>
+<rect x="119.6" y="773" width="22" height="16" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="130.6" y="792" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="147.6" y="786" font-size="11" text-anchor="start" fill="#000000">Combinational logic</text>
+<rect x="287.4" y="773" width="22" height="16" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="298.4" y="792" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="315.4" y="786" font-size="11" text-anchor="start" fill="#000000">Register / flip-flops</text>
+<rect x="467.6" y="773" width="22" height="16" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="478.6" y="792" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="495.6" y="786" font-size="11" text-anchor="start" fill="#000000">SRAM</text>
+<polygon points="542.4,773 558.4,776.6 558.4,787.4 542.4,791" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="570.4" y="786" font-size="11" text-anchor="start" fill="#000000">Multiplexer</text>
+<rect x="660.6" y="773" width="22" height="16" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="671.6" y="792" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="688.6" y="786" font-size="11" text-anchor="start" fill="#000000">Outside IF</text>
+<polyline points="772.6,781 806.6,781" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="812.6" y="786" font-size="11" text-anchor="start" fill="#000000">Data</text>
+<polyline points="852.6,781 886.6,781" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="892.6" y="786" font-size="11" text-anchor="start" fill="#000000">Control</text>
+<text x="20" y="808" font-size="11" text-anchor="start" fill="#444444">clk_i and rst_ni reach every register; they are not drawn.</text>
+</svg>

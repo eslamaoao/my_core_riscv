@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="600" viewBox="0 0 1500 600" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000000"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b85450"/></marker>
+</defs>
+<rect x="0" y="0" width="1500" height="600" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" text-anchor="start" fill="#000000" font-weight="bold">Figure 6. B5 ITCM port and the ITCM wrapper it requires</text>
+<text x="20" y="54" font-size="12" text-anchor="start" fill="#444444">B5 is wiring only. The ITCM wrapper (outside IF) provides arbitration, ECC and the answer timing of section 8.2.</text>
+<rect x="440" y="100" width="170" height="300" rx="8" fill="#f7fbff" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="525.0" y="119" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">B5 ITCM port</text>
+<text x="525.0" y="135" font-size="12" text-anchor="middle" fill="#000000">(wiring)</text>
+<text x="525.0" y="151" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="167" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="183" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="199" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="215" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="231" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="247" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="263" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="279" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="295" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="311" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="327" font-size="12" text-anchor="middle" fill="#000000"></text>
+<text x="525.0" y="343" font-size="12" text-anchor="middle" fill="#000000">itcm_addr_o =</text>
+<text x="525.0" y="359" font-size="12" text-anchor="middle" fill="#000000">fa_addr[16:2]</text>
+<rect x="760" y="80" width="680" height="440" rx="8" fill="none" stroke="#666666" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="770" y="100" font-size="13" text-anchor="start" fill="#000000" font-weight="bold">ITCM wrapper (outside IF)</text>
+<rect x="790" y="120" width="160" height="100" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="870.0" y="138.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Port arbiter</text>
+<text x="870.0" y="154.0" font-size="11.5" text-anchor="middle" fill="#000000">MEM stage has</text>
+<text x="870.0" y="169.5" font-size="11.5" text-anchor="middle" fill="#000000">priority; IF gets</text>
+<text x="870.0" y="185.0" font-size="11.5" text-anchor="middle" fill="#000000">gnt = 0 then</text>
+<rect x="1000" y="120" width="170" height="100" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="1085.0" y="138.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">SRAM</text>
+<text x="1085.0" y="154.0" font-size="11.5" text-anchor="middle" fill="#000000">32,768 x 39 bits</text>
+<text x="1085.0" y="169.5" font-size="11.5" text-anchor="middle" fill="#000000">32 data + 7 ECC</text>
+<rect x="1230" y="120" width="170" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="1315.0" y="138.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">ECC check</text>
+<text x="1315.0" y="154.0" font-size="11.5" text-anchor="middle" fill="#000000">syndrome</text>
+<rect x="1230" y="240" width="170" height="80" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="1315.0" y="258.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">ECC correct</text>
+<text x="1315.0" y="274.0" font-size="11.5" text-anchor="middle" fill="#000000">+1 cycle; 2-bit</text>
+<text x="1315.0" y="289.5" font-size="11.5" text-anchor="middle" fill="#000000">error -&gt; err = 1</text>
+<rect x="1000" y="300" width="170" height="110" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="1085.0" y="318.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">Answer control</text>
+<text x="1085.0" y="334.0" font-size="11.5" text-anchor="middle" fill="#000000">rvalid timing</text>
+<text x="1085.0" y="349.5" font-size="11.5" text-anchor="middle" fill="#000000">kill: drop owed</text>
+<text x="1085.0" y="365.0" font-size="11.5" text-anchor="middle" fill="#000000">answers</text>
+<rect x="790" y="320" width="160" height="70" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="870.0" y="338.5" font-size="11.5" text-anchor="middle" fill="#000000" font-weight="bold">MEM stage port</text>
+<text x="870.0" y="354.0" font-size="11.5" text-anchor="middle" fill="#000000">(Omda)</text>
+<text x="790" y="500" font-size="11" text-anchor="start" fill="#444444">Reports corrected and uncorrectable ECC events to the fault-collection unit.</text>
+<polyline points="380,140 790,140" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="374" y="144.0" font-size="11.5" text-anchor="end" fill="#000000">fa_addr[16:2]  (B1)</text>
+<text x="620" y="134.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">itcm_addr_o [14:0]</text>
+<polyline points="380,165 790,165" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="374" y="169.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_req_o  (B4)</text>
+<text x="620" y="159.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">itcm_req_o</text>
+<polyline points="380,190 720,190 720,460 1085,460 1085,410" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="374" y="194.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_kill_o  (B4)</text>
+<text x="620" y="184.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">itcm_kill_o</text>
+<polyline points="790,210 380,210" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="374" y="218.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_gnt_i  -&gt; B4</text>
+<text x="620" y="228.0" font-size="10.5" text-anchor="start" fill="#7a2e2b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">itcm_gnt_i</text>
+<polyline points="1030,300 1030,270 380,270" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="374" y="278.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_rvalid_i, itcm_rdata_i [31:0],</text>
+<text x="374" y="292.0" font-size="11.5" text-anchor="end" fill="#000000">itcm_err_i  -&gt; B4</text>
+<text x="620" y="264.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">answer</text>
+<polyline points="950,170 1000,170" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="953" y="164" font-size="10" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">addr</text>
+<polyline points="870,320 870,220" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="876" y="300.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">read / write</text>
+<polyline points="1170,155 1230,155" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1174" y="149" font-size="10" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">39 b</text>
+<polyline points="1315,190 1315,240" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1321" y="220.0" font-size="10.5" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">error</text>
+<polyline points="1230,175 1200,175 1200,330 1170,330" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1206" y="320" font-size="10" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">no error</text>
+<polyline points="1315,320 1315,380 1170,380" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="1180" y="374" font-size="10" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">corrected / err</text>
+<rect x="20" y="557" width="22" height="16" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.3"/>
+<text x="31.0" y="576" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="48" y="570" font-size="11" text-anchor="start" fill="#000000">IF block</text>
+<rect x="119.6" y="557" width="22" height="16" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+<text x="130.6" y="576" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="147.6" y="570" font-size="11" text-anchor="start" fill="#000000">Combinational logic</text>
+<rect x="287.4" y="557" width="22" height="16" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+<text x="298.4" y="576" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="315.4" y="570" font-size="11" text-anchor="start" fill="#000000">Register / flip-flops</text>
+<rect x="467.6" y="557" width="22" height="16" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.3"/>
+<text x="478.6" y="576" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="495.6" y="570" font-size="11" text-anchor="start" fill="#000000">SRAM</text>
+<polygon points="542.4,557 558.4,560.6 558.4,571.4 542.4,575" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.3"/>
+<text x="570.4" y="570" font-size="11" text-anchor="start" fill="#000000">Multiplexer</text>
+<rect x="660.6" y="557" width="22" height="16" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="671.6" y="576" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold"></text>
+<text x="688.6" y="570" font-size="11" text-anchor="start" fill="#000000">Outside IF</text>
+<polyline points="772.6,565 806.6,565" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ad)"/>
+<text x="812.6" y="570" font-size="11" text-anchor="start" fill="#000000">Data</text>
+<polyline points="852.6,565 886.6,565" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#ac)"/>
+<text x="892.6" y="570" font-size="11" text-anchor="start" fill="#000000">Control</text>
+</svg>
