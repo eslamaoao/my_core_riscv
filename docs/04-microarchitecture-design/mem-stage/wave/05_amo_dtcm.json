@@ -1,0 +1,99 @@
+{
+ "signal": [
+  {
+   "name": "clk",
+   "wave": "p....."
+  },
+  {
+   "name": "MEM stage",
+   "wave": "x2.2x.",
+   "data": [
+    "AMOADD.W x5,x7,(x6)",
+    "ADD"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x..22x",
+   "data": [
+    "AMOADD (rd = old)",
+    "ADD"
+   ]
+  },
+  {},
+  {
+   "name": "data_req",
+   "wave": "01.0.."
+  },
+  {
+   "name": "data_gnt",
+   "wave": "1....."
+  },
+  {
+   "name": "data_addr",
+   "wave": "x3.x..",
+   "data": [
+    "A (word)"
+   ]
+  },
+  {
+   "name": "data_we",
+   "wave": "x01x.."
+  },
+  {
+   "name": "data_lock",
+   "wave": "01.0.."
+  },
+  {
+   "name": "data_be",
+   "wave": "x5.x..",
+   "data": [
+    "1111"
+   ]
+  },
+  {
+   "name": "data_rvalid",
+   "wave": "0.1.0."
+  },
+  {
+   "name": "data_rdata",
+   "wave": "x.4x..",
+   "data": [
+    "old"
+   ]
+  },
+  {
+   "name": "data_wdata",
+   "wave": "x.5x..",
+   "data": [
+    "old + x7"
+   ]
+  },
+  {},
+  {
+   "name": "amo_old_q",
+   "wave": "x..4x.",
+   "data": [
+    "old"
+   ]
+  },
+  {
+   "name": "lsu_wb_rdata",
+   "wave": "x..4x.",
+   "data": [
+    "old"
+   ]
+  },
+  {
+   "name": "lsu_req_stall",
+   "wave": "010..."
+  }
+ ],
+ "head": {
+  "text": "5. AMO",
+  "tick": 0
+ },
+ "config": {
+  "hscale": 3
+ }
+}

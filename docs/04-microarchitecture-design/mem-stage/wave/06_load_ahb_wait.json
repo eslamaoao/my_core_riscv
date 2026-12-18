@@ -1,0 +1,98 @@
+{
+ "signal": [
+  {
+   "name": "clk",
+   "wave": "p......"
+  },
+  {
+   "name": "MEM stage",
+   "wave": "x22..2x",
+   "data": [
+    "LW x5 (SRAM)",
+    "ADD (held)",
+    "SUB"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x.2..2x",
+   "data": [
+    "LW x5 (waiting)",
+    "ADD"
+   ]
+  },
+  {},
+  {
+   "name": "data_req",
+   "wave": "010...."
+  },
+  {
+   "name": "data_gnt",
+   "wave": "x1x...."
+  },
+  {
+   "name": "data_addr",
+   "wave": "x3x....",
+   "data": [
+    "S"
+   ]
+  },
+  {
+   "name": "data_rvalid",
+   "wave": "0...10."
+  },
+  {
+   "name": "data_rdata",
+   "wave": "x...4x.",
+   "data": [
+    "mem[S]"
+   ]
+  },
+  {},
+  {
+   "name": "HTRANS",
+   "wave": "x3x....",
+   "data": [
+    "NONSEQ"
+   ]
+  },
+  {
+   "name": "HADDR",
+   "wave": "x3x....",
+   "data": [
+    "S"
+   ]
+  },
+  {
+   "name": "HREADY",
+   "wave": "1.0.1.."
+  },
+  {
+   "name": "HRDATA",
+   "wave": "x...4x.",
+   "data": [
+    "mem[S]"
+   ]
+  },
+  {},
+  {
+   "name": "lsu_resp_stall",
+   "wave": "0.1.0.."
+  },
+  {
+   "name": "timeout count",
+   "wave": "x.==x..",
+   "data": [
+    "1",
+    "2"
+   ]
+  }
+ ],
+ "head": {
+  "text": "6. Load over AHB-Lite with 2 wait states",
+  "tick": 0
+ },
+ "config": {
+  "hscale": 3
+ }
+}

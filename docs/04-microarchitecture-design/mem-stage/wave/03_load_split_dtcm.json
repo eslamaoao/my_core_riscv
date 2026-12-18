@@ -1,0 +1,95 @@
+{
+ "signal": [
+  {
+   "name": "clk",
+   "wave": "p....."
+  },
+  {
+   "name": "MEM stage",
+   "wave": "x2.2x.",
+   "data": [
+    "LW x5,2(x6) (crosses word)",
+    "ADD"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x..22x",
+   "data": [
+    "LW x5",
+    "ADD"
+   ]
+  },
+  {},
+  {
+   "name": "data_req",
+   "wave": "01.0.."
+  },
+  {
+   "name": "data_gnt",
+   "wave": "1....."
+  },
+  {
+   "name": "data_addr",
+   "wave": "x34x..",
+   "data": [
+    "A",
+    "A+4"
+   ]
+  },
+  {
+   "name": "data_we",
+   "wave": "x0.x.."
+  },
+  {
+   "name": "data_be",
+   "wave": "x56x..",
+   "data": [
+    "1100",
+    "0011"
+   ]
+  },
+  {
+   "name": "data_rvalid",
+   "wave": "0.1.0."
+  },
+  {
+   "name": "data_rdata",
+   "wave": "x.34x.",
+   "data": [
+    "mem[A]",
+    "mem[A+4]"
+   ]
+  },
+  {},
+  {
+   "name": "merge_buf_q",
+   "wave": "x..3x.",
+   "data": [
+    "mem[A] bytes 2-3"
+   ]
+  },
+  {
+   "name": "lsu_wb_rdata",
+   "wave": "x..4x.",
+   "data": [
+    "merged x5"
+   ]
+  },
+  {
+   "name": "lsu_req_stall",
+   "wave": "010..."
+  },
+  {
+   "name": "lsu_resp_stall",
+   "wave": "0....."
+  }
+ ],
+ "head": {
+  "text": "3. Misaligned load that crosses a word",
+  "tick": 0
+ },
+ "config": {
+  "hscale": 3
+ }
+}

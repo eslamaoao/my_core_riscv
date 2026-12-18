@@ -1,0 +1,86 @@
+{
+ "signal": [
+  {
+   "name": "clk",
+   "wave": "p....."
+  },
+  {
+   "name": "MEM stage",
+   "wave": "x2.2x.",
+   "data": [
+    "SB x7,1(x6)",
+    "ADD"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x..22x",
+   "data": [
+    "SB",
+    "ADD"
+   ]
+  },
+  {},
+  {
+   "name": "data_req",
+   "wave": "01.0.."
+  },
+  {
+   "name": "data_gnt",
+   "wave": "101..."
+  },
+  {
+   "name": "data_addr",
+   "wave": "x3.x..",
+   "data": [
+    "A (word)"
+   ]
+  },
+  {
+   "name": "data_we",
+   "wave": "x1.x.."
+  },
+  {
+   "name": "data_be",
+   "wave": "x5.x..",
+   "data": [
+    "0010"
+   ]
+  },
+  {
+   "name": "data_wdata",
+   "wave": "x4.x..",
+   "data": [
+    "x7 in byte 1"
+   ]
+  },
+  {
+   "name": "DTCM wrapper",
+   "wave": "x23x..",
+   "data": [
+    "read word",
+    "merge, ECC, write"
+   ]
+  },
+  {
+   "name": "data_rvalid",
+   "wave": "0..10."
+  },
+  {},
+  {
+   "name": "lsu_req_stall",
+   "wave": "010..."
+  },
+  {
+   "name": "lsu_resp_stall",
+   "wave": "0....."
+  }
+ ],
+ "head": {
+  "text": "4. SB / SH to the DTCM",
+  "tick": 0
+ },
+ "config": {
+  "hscale": 3
+ }
+}
