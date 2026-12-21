@@ -1,8 +1,8 @@
-# AutoRV IF stage specification
+# RV-RT IF stage specification
 
-Dec 18, 2026 · @Ahmed
+Dec 21, 2026 (first version Dec 18) · @Ahmed
 
-This spec defines the instruction fetch (IF) stage of the AutoRV core. IF hands ID one instruction per cycle, together with its address and its fault status. Read sections 1 to 4 first; they explain the whole stage before the block-by-block detail.
+This spec defines the instruction fetch (IF) stage of the RV-RT core. IF hands ID one instruction per cycle, together with its address and its fault status. Read sections 1 to 4 first; they explain the whole stage before the block-by-block detail.
 
 - [1. IF at a glance](#1-if-at-a-glance)
   - [The ten blocks](#the-ten-blocks)
@@ -99,7 +99,7 @@ This spec defines the instruction fetch (IF) stage of the AutoRV core. IF hands 
   - [Hardware summary](#hardware-summary)
 - [18. More examples](#18-more-examples)
   - [I-cache miss](#i-cache-miss)
-  - [Reset and boot from flash](#reset-and-boot-from-flash)
+  - [Reset and boot from the boot ROM](#reset-and-boot-from-the-boot-rom)
 - [19. What IF needs from the other stages](#19-what-if-needs-from-the-other-stages)
 - [20. Glossary](#20-glossary)
 - [Appendix A. IF stage ports](#appendix-a-if-stage-ports)
@@ -119,12 +119,12 @@ IF reads 32-bit words from memory, cuts them into 16-bit and 32-bit instructions
 | Item | Value |
 | --- | --- |
 | Throughput | 1 instruction per cycle, for any mix of 16-bit and 32-bit instructions |
-| Taken-branch cost | 2 cycles (no branch prediction) |
-| Instruction memories | 128 KB ITCM (1-cycle access) and 16 MB QSPI flash behind a 4 KB I-cache |
+| Taken-branch cost | 2 cycles, or 3 when the target is a 32-bit instruction that is not word-aligned (no branch prediction) |
+| Instruction memories | Boot ROM (1-cycle access), 128 KB ITCM (1-cycle access) and 16 MB QSPI flash behind a 4 KB I-cache |
 | I-cache | 4 KB, 2-way, 32-byte lines, read-only, parity-protected |
 | Compressed (16-bit) instructions | Expanded to 32 bits inside IF, so ID decodes only 32-bit instructions |
 | Memory protection | 8-region PMP check before every fetch |
-| First address after reset | `boot_addr_i`, default `0x6000_0000` (start of flash) |
+| First address after reset | `boot_addr_i`, default `0x0001_0000` (start of the boot ROM) |
 | Clock target | 100 MHz |
 | Fetch faults | IF never traps. A failed fetch becomes a poisoned instruction that traps when it reaches commit |
 
@@ -135,10 +135,10 @@ The blocks form two sides. The request side picks the next address, checks it an
 | Block | Name | What it does | Side |
 | --- | --- | --- | --- |
 | B1 | Next-address logic | Chooses which word to fetch this cycle | Request |
-| B2 | Address decoder | Says which memory holds the address: ITCM, flash or none | Request |
+| B2 | Address decoder | Says which memory holds the address: boot ROM, ITCM, flash or none | Request |
 | B3 | PMP checker | Says whether the current privilege mode may execute from the address | Request |
 | B4 | Request controller | Sends the request, keeps answers in order, turns illegal addresses into fault entries | Request |
-| B5 | ITCM port | Wires IF to the 128 KB ITCM | Request |
+| B5 | ITCM port | Wires IF to the 128 KB ITCM and the boot ROM | Request |
 | B6 | I-cache | Holds copies of flash code; refills 32-byte lines from the QSPI controller | Request |
 | B7 | Prefetch FIFO | Stores up to 3 returned words until they are used | Response |
 | B8 | Aligner and PC | Cuts one instruction out of the words at the PC; moves the PC by 2 or 4 | Response |
@@ -149,11 +149,14 @@ The blocks form two sides. The request side picks the next address, checks it an
 
 | Address range | Size | Memory | Fetch allowed |
 | --- | --- | --- | --- |
+| `0x0001_0000` to `0x0001_7FFF` | 32 KB | Boot ROM | Yes |
 | `0x1000_0000` to `0x1001_FFFF` | 128 KB | ITCM | Yes |
 | `0x6000_0000` to `0x60FF_FFFF` | 16 MB | QSPI flash, through the I-cache | Yes |
 | Any other address | - | DTCM, SRAM, peripherals, unused | No: instruction access fault |
 
-Not part of IF: the ITCM array and its ECC (section 9 lists what IF needs from them), the QSPI flash controller, the pipeline controller, the CSR file, and debug.
+These addresses are proposed until the team agrees on the memory map; the boot ROM size is also a proposal.
+
+Not part of IF: the ITCM array and its ECC, the boot ROM (section 9 lists what IF needs from them), the QSPI flash controller, the pipeline controller, the CSR file, and debug.
 
 ## 2. How an instruction moves through IF
 
@@ -167,7 +170,7 @@ Figure 1. IF top-level block diagram. Top lane: request side. Bottom lane: respo
 
 1. **Choose the address.** B1 picks `fa_addr`, the word to fetch: the redirect target if one arrives this cycle, otherwise the next word in sequence.
 2. **Check it.** In the same cycle, B2 finds which memory holds it and B3 checks that the current privilege mode may execute there.
-3. **Send it.** B4 sends the request to the ITCM (B5) or the I-cache (B6). An illegal address is never sent; B4 creates a fault entry instead.
+3. **Send it.** B4 sends the request to the ITCM or boot ROM (B5) or to the I-cache (B6). An illegal address is never sent; B4 creates a fault entry instead.
 4. **Receive the word.** One cycle later (about 160 cycles on an I-cache miss) the word comes back to B4, which pushes it into the FIFO (B7).
 5. **Cut out the instruction.** B8 reads the two oldest FIFO words and cuts out the 16-bit or 32-bit instruction that starts at the PC.
 6. **Expand and hand over.** B9 expands a 16-bit instruction to 32 bits, and B10 holds the result for ID.
@@ -257,11 +260,11 @@ Sections 5 to 14 cover one block each, always in the same order: its job in one 
 | --- | --- | --- | --- | --- |
 | D1 | Compressed instructions | The RVC expander sits in IF | ID decodes only 32-bit instructions | The expander adds delay to the IF response path |
 | D2 | Redirect timing | A redirect address reaches memory in the same cycle it arrives | A taken branch costs 2 cycles | Long timing path: EX target, address mux, PMP, ITCM address |
-| D3 | Reset address | `boot_addr_i` input, fixed at integration, default `0x6000_0000` (flash) | Flash keeps the program with power off; the ITCM is empty at power-on | No secure boot in version 1 |
-| D4 | Fetch sources | ITCM and QSPI flash only | Code cannot run from DTCM, SRAM or peripherals | Code cannot be executed from SRAM |
+| D3 | Reset address | `boot_addr_i` input, fixed at integration, default `0x0001_0000` (boot ROM) | REQ-BOOT-003 and REQ-SEC-001: an unchangeable boot ROM checks the firmware before it runs | One more fetch range and a 32 KB ROM |
+| D4 | Fetch sources | Boot ROM, ITCM and QSPI flash only | Code cannot run from DTCM, SRAM or peripherals | Code cannot be executed from SRAM |
 | D5 | I-cache | 4 KB, 2-way, 32-byte lines, LRU, read-only, parity, cleared by `fence.i` | Loops in flash run at 1 word per cycle after the first miss | About 4.5 KB of SRAM and 192 flip-flops |
-| D6 | ITCM errors | SECDED ECC inside the ITCM wrapper; a correction costs 1 cycle; an uncorrectable error becomes a fetch fault | IF needs no ECC logic | 7 check bits per ITCM word |
-| D7 | Flash access path | Dedicated refill port from the I-cache to the QSPI controller, not the AHB-Lite bus | IF is not a bus master, so fetch needs no bus arbiter | The QSPI controller needs a second port if MEM also reads flash |
+| D6 | ITCM errors | SECDED ECC inside the ITCM wrapper; a correction costs no extra cycle; an uncorrectable error becomes a fetch fault | IF needs no ECC logic; the ITCM always answers in 1 cycle | 7 check bits per ITCM word; the correction logic is on the response path |
+| D7 | Flash access path | Dedicated refill port from the I-cache to the QSPI controller, not the AHB-Lite bus | IF is not a bus master, so fetch needs no bus arbiter | The QSPI controller needs a second port, because the load/store unit also reads flash (over AHB-Lite) |
 | D8 | CLIC vectored interrupts | IF reads the handler address from the vector table itself | The table read is checked like any fetch | About 2 extra cycles on interrupt entry |
 | D9 | Branch prediction | None: fetch is sequential until a redirect | No speculative state for side-channel attacks; fixed branch cost | Every taken branch costs 2 cycles |
 | D10 | Debug | Not in version 1 | Kept for a later revision | No debug hooks in IF |
@@ -342,16 +345,16 @@ if (vec_resp_valid) { vec_target <= {resp_data[31:1], 1'b0}; vec_wait <= 0; vec_
 
 ## 6. B2 · Address decoder
 
-**Job:** say which memory holds `fa_addr`: the ITCM, QSPI flash, or neither.
+**Job:** say which memory holds `fa_addr`: the boot ROM, the ITCM, QSPI flash, or none.
 
 | Property | Value |
 | --- | --- |
 | Kind | Combinational, no registers |
 | Gets from | B1 (`fa_addr`) |
-| Feeds | B4 (`dec_itcm`, `dec_flash`) |
+| Feeds | B4 (`dec_rom`, `dec_itcm`, `dec_flash`) |
 | Timing | Small; runs in parallel with B3 |
 
-![B2 address decoder: ITCM and flash range comparators](img/fig03_b2.png)
+![B2 address decoder: boot ROM, ITCM and flash range comparators](img/fig03_b2.png)
 
 Figure 3. B2 address decoder.
 
@@ -360,31 +363,34 @@ Figure 3. B2 address decoder.
 | Signal | Dir | Width | Connects to | Meaning |
 | --- | --- | --- | --- | --- |
 | `fa_addr` | in | 32 | B1 | Word address requested this cycle |
+| `dec_rom` | out | 1 | B4, B5 | Address is in `0x0001_0000` to `0x0001_7FFF` |
 | `dec_itcm` | out | 1 | B4 | Address is in `0x1000_0000` to `0x1001_FFFF` |
 | `dec_flash` | out | 1 | B4 | Address is in `0x6000_0000` to `0x60FF_FFFF` |
 
 ### How it works
 
-B2 compares the upper address bits with the two memory ranges. An address in neither range is never sent to any memory and becomes an instruction access fault, so IF cannot execute from DTCM, SRAM or peripherals.
+B2 compares the upper address bits with the three memory ranges. An address in none of them is never sent to any memory and becomes an instruction access fault, so IF cannot execute from DTCM, SRAM or peripherals.
 
 ### Logic
 
 ```
+dec_rom   = (fa_addr[31:15] == 17'h00002);  // 0x0001_0000 >> 15 = 2
 dec_itcm  = (fa_addr[31:17] == 15'h0800);   // 0x1000_0000 >> 17 = 0x800
 dec_flash = (fa_addr[31:24] ==  8'h60);
 ```
 
-| `dec_itcm` | `dec_flash` | Address is in | What B4 does |
-| --- | --- | --- | --- |
-| 1 | 0 | ITCM | Sends the request to B5 |
-| 0 | 1 | QSPI flash | Sends the request to B6 |
-| 0 | 0 | No instruction memory | Creates a fault entry, cause `01` |
-| 1 | 1 | Cannot happen | - |
+| `dec_rom` | `dec_itcm` | `dec_flash` | Address is in | What B4 does |
+| --- | --- | --- | --- | --- |
+| 1 | 0 | 0 | Boot ROM | Sends the request to B5 with `itcm_rom_sel_o` = 1 |
+| 0 | 1 | 0 | ITCM | Sends the request to B5 |
+| 0 | 0 | 1 | QSPI flash | Sends the request to B6 |
+| 0 | 0 | 0 | No instruction memory | Creates a fault entry, cause `01` |
+| more than one 1 | | | Cannot happen | - |
 
 ### Control events, timing and cost
 
 - No state, so reset, stall and redirect have no effect.
-- Hardware: one 15-bit and one 8-bit equality comparator. If the memory map changes, only the two constants change.
+- Hardware: one 17-bit, one 15-bit and one 8-bit equality comparator. If the memory map changes, only the three constants change.
 
 ## 7. B3 · PMP checker
 
@@ -455,7 +461,8 @@ The smallest region is 4 bytes and every fetch is one aligned 4-byte word, so a 
 ### Rules for the CSR file (WB)
 
 - Any write to `pmpcfg0`, `pmpcfg1` or `pmpaddr0` to `pmpaddr7` must be followed by a redirect to the next instruction, because words already fetched were checked with the old rules.
-- `priv_mode_i` changes only together with a redirect (trap entry or `mret`), so every fetch after it is checked with the new mode.
+- `priv_mode_i` changes only on trap entry or `mret`, and both are followed by a redirect.
+- **The redirect comes one cycle after the update.** A redirect is checked in the cycle it arrives (D2), and a register shows its new value only in the next cycle. The pipeline controller guarantees this order, so every fetch from the redirect on is checked with the new rules.
 
 ### Control events, timing and cost
 
@@ -487,10 +494,10 @@ Figure 5. B4 request controller.
 | `fa_addr` | in | 32 | B1 | Address to request |
 | `vec_wait` | in | 1 | B1 | The current request is a vector-table read |
 | `int_redirect` | in | 1 | B1 | Jump to the interrupt handler this cycle |
-| `dec_itcm`, `dec_flash` | in | 1, 1 | B2 | Which memory holds `fa_addr` |
+| `dec_rom`, `dec_itcm`, `dec_flash` | in | 1, 1, 1 | B2 | Which memory holds `fa_addr` |
 | `pmp_allow` | in | 1 | B3 | Execution allowed at `fa_addr` |
 | `fifo_count` | in | 2 | B7 | Entries stored in the FIFO |
-| `itcm_req_o` | out | 1 | ITCM (through B5) | Request to the ITCM |
+| `itcm_req_o` | out | 1 | ITCM (through B5) | Request to the ITCM or boot ROM |
 | `itcm_gnt_i` | in | 1 | ITCM | ITCM accepted the request |
 | `itcm_rvalid_i`, `itcm_rdata_i`, `itcm_err_i` | in | 1, 32, 1 | ITCM | ITCM answer |
 | `itcm_kill_o` | out | 1 | ITCM | Drop every owed answer |
@@ -510,7 +517,7 @@ Figure 5. B4 request controller.
 | Register | Width | Reset value | Holds |
 | --- | --- | --- | --- |
 | `outstanding` | 2 | 0 | Accepted requests whose answer has not arrived and was not killed |
-| `tgt_flash` | 1 | 0 | Which memory those requests went to: 0 = ITCM, 1 = I-cache |
+| `tgt_flash` | 1 | 0 | Which memory those requests went to: 0 = ITCM or boot ROM, 1 = I-cache |
 | `fault_stop` | 1 | 0 | A fault entry was produced; send nothing until the next redirect |
 | `vec_issued` | 1 | 0 | The vector-table request has been accepted |
 
@@ -534,7 +541,7 @@ Every cycle B4 runs five steps in order.
 4. **Route an arriving answer.** A normal word goes into the FIFO. A vector-table word goes to B1 instead. A word with an error becomes a fault entry.
 5. **Update the registers.**
 
-Why “same memory”: the ITCM answers in 1 cycle and an I-cache miss takes about 160, so an ITCM answer could overtake a flash answer. B4 switches memory only when nothing is in flight.
+Why “same memory”: the ITCM and the boot ROM answer in 1 cycle and an I-cache miss takes about 160, so their answer could overtake a flash answer. B4 switches memory only when nothing is in flight.
 
 ### Logic
 
@@ -549,16 +556,16 @@ vis_eff = redirect_valid_i ? 0 : vec_issued;
 // Step 2: send a request?
 room     = (cnt_eff + out_eff) < 3;
 want     = fetch_enable_i & ~fs_eff & room & ~(vec_wait & vis_eff);
-legal    = (dec_itcm | dec_flash) & pmp_allow;
+legal    = (dec_rom | dec_itcm | dec_flash) & pmp_allow;
 same_mem = (out_eff == 0) | (tgt_flash == dec_flash);
 issue    = want & legal & same_mem;
-itcm_req_o = issue & dec_itcm;
+itcm_req_o = issue & (dec_itcm | dec_rom);
 ic_req     = issue & dec_flash;
 req_accept = (itcm_req_o & itcm_gnt_i) | (ic_req & ic_gnt);
 
 // Step 3: fault entry for an illegal address
 fault_new = want & ~legal & (out_eff == 0);
-cause     = (dec_itcm | dec_flash) ? 2'b00 : 2'b01;   // 00 PMP, 01 no memory
+cause     = (dec_rom | dec_itcm | dec_flash) ? 2'b00 : 2'b01;   // 00 PMP, 01 no memory
 // push: push_flt = 1, push_data = 0, push_vec = vec_wait
 
 // Step 4: arriving answer (data and err from the memory in tgt_flash)
@@ -597,14 +604,14 @@ About 5 flip-flops, a 2-bit adder for the room check, and the 32-bit answer mux.
 
 ## 9. B5 · ITCM port
 
-**Job:** connect IF to the 128 KB ITCM. Inside IF this is only wiring; this section also lists what the ITCM wrapper (outside IF) must do.
+**Job:** connect IF to the 128 KB ITCM and the boot ROM. Inside IF this is only wiring; this section also lists what the ITCM wrapper (outside IF) must do.
 
 | Property | Value |
 | --- | --- |
 | Kind | Wiring only (no logic inside IF) |
-| Gets from | B1 (address bits), B4 (request, kill) |
+| Gets from | B1 (address bits), B2 (`dec_rom`), B4 (request, kill) |
 | Feeds | ITCM wrapper; its answers go back to B4 |
-| Timing | Answer 1 cycle after acceptance; 2 cycles when ECC corrects an error |
+| Timing | Answer always 1 cycle after acceptance, also when ECC corrects an error |
 
 ![B5 ITCM port wiring and the ITCM wrapper: arbiter, SRAM with ECC, check, correct and answer control](img/fig06_b5.png)
 
@@ -616,7 +623,8 @@ Figure 6. B5 ITCM port and ITCM wrapper.
 | --- | --- | --- | --- | --- |
 | `fa_addr[16:2]` | in | 15 | B1 | Word index inside the ITCM |
 | `itcm_req_o` | out | 1 | ITCM wrapper (from B4) | Read request |
-| `itcm_addr_o` | out | 15 | ITCM wrapper | Equal to `fa_addr[16:2]` |
+| `itcm_addr_o` | out | 15 | ITCM wrapper | Equal to `fa_addr[16:2]`. The boot ROM uses the low 13 bits |
+| `itcm_rom_sel_o` | out | 1 | ITCM wrapper | Equal to `dec_rom`: 1 = read the boot ROM, 0 = read the ITCM |
 | `itcm_kill_o` | out | 1 | ITCM wrapper (from B4) | Drop every owed answer |
 | `itcm_gnt_i` | in | 1 | B4 | Request accepted this cycle |
 | `itcm_rvalid_i` | in | 1 | B4 | Answer valid |
@@ -628,23 +636,24 @@ Figure 6. B5 ITCM port and ITCM wrapper.
 | # | Requirement |
 | --- | --- |
 | R1 | Array: 32,768 words of 39 bits (32 data + 7 SECDED check bits), single-port synchronous SRAM |
-| R2 | The port is shared by IF (reads) and the MEM stage (reads and writes, to load code). MEM has priority; IF sees `itcm_gnt_i = 0` in that cycle |
+| R2 | The port is shared by IF (reads) and the load/store unit (reads and writes, to load code and read tables). The load/store unit has priority; IF sees `itcm_gnt_i = 0` in that cycle |
 | R3 | Follow the handshake rules of section 8 |
-| R4 | Compute the ECC syndrome in the cycle the data leaves the SRAM |
+| R4 | Check and correct in the cycle the data leaves the SRAM, so the access time never changes |
 | R5 | No error: `itcm_rvalid_i = 1` one cycle after acceptance, with the data as read |
-| R6 | Single-bit error: correct it and answer one cycle later (2 cycles after acceptance). Hold `itcm_gnt_i = 0` during the correction cycle and report the correction to the fault-collection unit |
-| R7 | Double-bit error: answer with `itcm_err_i = 1`, 2 cycles after acceptance, and report it to the fault-collection unit |
+| R6 | Single-bit error: same timing, with the corrected data. Report the correction to the safety island |
+| R7 | Double-bit error: same timing, with `itcm_err_i = 1`. Report it to the safety island |
 | R8 | Kill: give no answer for requests accepted before the kill cycle, including an answer due in the kill cycle itself |
 | R9 | IF never writes the ITCM |
+| R10 | When `itcm_rom_sel_o` = 1, read the boot ROM instead, with the same handshake and the same 1-cycle timing. The ROM is read only |
 
 ### Timing
 
 | Case | Cycle N | Cycle N+1 | Cycle N+2 |
 | --- | --- | --- | --- |
 | Normal read | `req` = 1, `gnt` = 1 | `rvalid` = 1, data | - |
-| Single-bit error | `req` = 1, `gnt` = 1 | Error found, `gnt` = 0 | `rvalid` = 1, corrected data |
-| Double-bit error | `req` = 1, `gnt` = 1 | Error found, `gnt` = 0 | `rvalid` = 1, `err` = 1 |
-| MEM stage holds the port | `req` = 1, `gnt` = 0 | Request again | - |
+| Single-bit error | `req` = 1, `gnt` = 1 | `rvalid` = 1, corrected data | - |
+| Double-bit error | `req` = 1, `gnt` = 1 | `rvalid` = 1, `err` = 1 | - |
+| Load/store unit uses the port | `req` = 1, `gnt` = 0 | Request again | - |
 
 In normal operation the ITCM delivers one word per cycle, enough for one instruction per cycle.
 
@@ -1116,13 +1125,13 @@ IF reacts to five control events. When several arrive in the same cycle the prio
 
 ### fence.i
 
-1. Software has written new code (into the ITCM through the MEM stage, or into flash).
-2. The controller raises `redirect_valid_i` with the PC of `fence.i` + 4, and `icache_inv_i` in the same cycle. (`fence.i` has no 16-bit form, so the step is always 4.)
+1. Software has written new code (into the ITCM through the load/store unit, or into flash).
+2. In the cycle `fence.i` leaves EX, the controller raises `redirect_valid_i` with the PC of `fence.i` + 4, and `icache_inv_i` in the same cycle. (`fence.i` has no 16-bit form, so the step is always 4.)
 3. IF flushes everything it holds and B6 clears all valid bits, so every later instruction is fetched again from memory.
 
 ### Vectored interrupt (CLIC)
 
-1. Cycle N: WB raises `redirect_valid_i` and `redirect_vec_i`; `redirect_pc_i` is the address of the vector-table entry. IF requests that word; B2 and B3 check it like any fetch.
+1. Cycle N: the controller raises `redirect_valid_i` and `redirect_vec_i`, one cycle after WB has updated the CSRs; `redirect_pc_i` is the address of the vector-table entry. IF requests that word; B2 and B3 check it like any fetch.
 2. Cycle N+1: the word arrives. B4 sends it to B1 instead of the FIFO.
 3. Cycle N+2: B1 raises `int_redirect` and requests the handler address. B8 loads it into `pc`.
 4. Cycle N+3: the first handler instruction is loaded into IF/ID; in cycle N+4 it is in ID.
@@ -1133,7 +1142,7 @@ IF reacts to five control events. When several arrive in the same cycle the prio
 1. After `wfi` commits, the sleep unit drops `fetch_enable_i`.
 2. B4 sends no new requests; answers already in flight are stored.
 3. When `if_idle_o = 1`, the sleep unit may stop the IF clock.
-4. On wake-up the clock restarts, `fetch_enable_i` rises, and WB redirects IF to the handler (or to the instruction after `wfi`).
+4. On wake-up the clock restarts, `fetch_enable_i` rises, and the controller redirects IF to the handler (or to the instruction after `wfi`).
 
 ### Stall from ID
 
@@ -1146,7 +1155,7 @@ No instruction is lost or repeated, and the FIFO is full when the stall ends.
 
 ### PMP or privilege change
 
-A write to a PMP CSR, a trap entry or an `mret` always comes with a redirect, so every word fetched afterwards is checked with the new rules (section 7).
+A write to a PMP CSR, a trap entry or an `mret` is always followed by a redirect one cycle later, so every word fetched afterwards is checked with the new rules (section 7).
 
 ## 16. Faults
 
@@ -1187,7 +1196,7 @@ Region 0 is NAPOT `0x1000_0000` to `0x1000_7FFF` with X = 1. A task in U-mode ex
 2. B4 sends no request. It pushes a fault entry with cause `00` and sets `fault_stop`.
 3. Cycle N+1: B8 sees the fault entry (case B) and delivers a poisoned instruction with `pc` = `fault_addr` = `0x1000_8000`.
 4. The instruction passes ID, EX and MEM doing nothing. WB raises an instruction access fault: `mcause` = 1, `mepc` = `mtval` = `0x1000_8000`, and the mode becomes M.
-5. WB redirects IF to the trap handler; `fault_stop` and `al_stop` clear and fetching resumes.
+5. One cycle later the controller redirects IF to the trap handler; `fault_stop` and `al_stop` clear and fetching resumes.
 
 ## 17. Timing and performance
 
@@ -1198,13 +1207,13 @@ IF delivers one instruction per cycle from the ITCM or from I-cache hits at 100 
 | Situation | Cost |
 | --- | --- |
 | Sequential code, ITCM or I-cache hit, any mix of 16/32-bit | 1 instruction per cycle |
-| Reset release to first instruction in ID | 3 cycles from the ITCM; the first fetch from flash is an I-cache miss |
+| Reset release to first instruction in ID | 3 cycles from the boot ROM or ITCM; the first fetch from flash is an I-cache miss |
 | Taken branch, JAL or JALR (resolved in EX) | 2 cycles |
 | Taken branch to a 32-bit instruction at `pc[1] = 1` | 3 cycles |
 | Trap or `mret` | 2 cycles from redirect to the first handler instruction in ID |
 | Vectored interrupt (CLIC, table in the ITCM) | 4 cycles from redirect to the first handler instruction in ID |
-| ITCM port held by the MEM stage | +1 cycle per conflict |
-| ITCM single-bit ECC correction | +1 cycle |
+| ITCM port used by the load/store unit | +1 cycle per conflict |
+| ITCM single-bit ECC correction | 0 extra cycles |
 | I-cache miss | About 163 cycles (3 + about 160 for the QSPI line at 50 MHz, quad mode) |
 
 ### Critical timing path
@@ -1213,14 +1222,14 @@ IF delivers one instruction per cycle from the ITCM or from I-cache hits at 100 
 
 ### Response path
 
-`itcm_rdata_i` or `ic_rdata` → B4 answer mux → B7 view mux → B8 aligner mux → B9 expander → B10 register, in one cycle.
+ITCM read and ECC correction → `itcm_rdata_i` (or `ic_rdata`) → B4 answer mux → B7 view mux → B8 aligner mux → B9 expander → B10 register, in one cycle. If synthesis shows this path fails, the fallback is to correct single-bit errors one cycle later, in the ITCM and the DTCM together.
 
 ### Hardware summary
 
 | Block | Storage | Main logic |
 | --- | --- | --- |
 | B1 | 66 flip-flops | 3-input 30-bit mux, 30-bit incrementer |
-| B2 | - | 2 equality comparators |
+| B2 | - | 3 equality comparators |
 | B3 | - | 8 TOR comparators, 8 NAPOT/NA4 comparators, priority encoder |
 | B4 | 5 flip-flops | Room check, answer mux |
 | B5 | - | Wiring only |
@@ -1242,11 +1251,12 @@ The PC is `0x6000_0104` and the I-cache is empty.
 4. After word 8 it writes the tag, sets the valid bit, sets `lru[8] = 1`, and answers in RESPOND.
 5. The next requests (`0x...108` to `0x...11C`) hit and arrive one per cycle.
 
-### Reset and boot from flash
+### Reset and boot from the boot ROM
 
-1. While `rst_ni = 0`: `fetch_addr` = `pc` = `0x6000_0000`, B7 is empty, B10 holds a bubble, all I-cache valid bits are 0. The core is in M-mode with all PMP regions OFF.
-2. First cycle after release: request `0x6000_0000` from B6; it misses and fills the first line.
-3. The startup code runs from flash, copies time-critical code into the ITCM through the MEM stage, executes `fence.i`, and jumps into the ITCM.
+1. While `rst_ni = 0`: `fetch_addr` = `pc` = `0x0001_0000`, B7 is empty, B10 holds a bubble, all I-cache valid bits are 0. The core is in M-mode with all PMP regions OFF.
+2. First cycle after release: request `0x0001_0000` from the boot ROM through B5; the word arrives one cycle later.
+3. The boot code reads the firmware image from flash through the load/store unit and checks it (secure boot). A bad image is refused.
+4. It copies time-critical code into the ITCM through the load/store unit, executes `fence.i`, and jumps to the firmware in the ITCM or in flash.
 
 ## 19. What IF needs from the other stages
 
@@ -1256,16 +1266,16 @@ Each item needs its owner’s agreement before the interface is frozen.
 | --- | --- | --- | --- |
 | Islam | ID | Load-use stall forwarded to `if_stall_i`; agreement to the rules in section 14 | IF/ID fields, `id_illegal_c_o`, poisoned instructions |
 | Menna | EX | Branch, JAL and JALR target and taken flag in the same cycle (`redirect_pc_i`); stall while MUL/DIV/FPU is busy | 2-cycle taken-branch cost |
-| Omda | MEM | ITCM port arbitration with MEM priority (section 9, R2); stall while waiting for data memory | IF never writes the ITCM |
-| Toqa | WB and CSR file | Trap, `mret` and interrupt redirects; `redirect_vec_i` for CLIC vectored mode; `priv_mode_i`, `pmpcfg_i`, `pmpaddr_i`; a redirect after any PMP CSR write | Fault cause and address for `mcause`/`mtval`; `id_vec_o` for vector-table faults |
-| To be assigned | Pipeline controller | Merges stall and redirect requests and applies the priority of section 15 | `if_idle_o` |
-| To be assigned | ITCM wrapper | Requirements R1 to R9 (section 9) | - |
-| To be assigned | QSPI controller | 8-word line reads on the refill port; arbitration if MEM also reads flash | Line requests only, never writes |
+| Mohamed | MEM | ITCM port arbitration with load/store unit priority (section 9, R2); stall while waiting for data memory | IF never writes the ITCM |
+| Toqa | WB and CSR file | Trap, `mret` and interrupt targets, sent through the pipeline controller; `priv_mode_i`, `pmpcfg_i`, `pmpaddr_i` | Fault cause and address for `mcause`/`mtval`; `id_vec_o` for vector-table faults |
+| Mohamed | [Pipeline controller](../pipeline-controller/pipeline_controller.md) | Merges stall and redirect requests and applies the priority of section 15; redirects one cycle after a privilege or PMP update | `if_idle_o`, `if_pc_o` |
+| To be assigned | ITCM wrapper and boot ROM | Requirements R1 to R10 (section 9) | - |
+| To be assigned | QSPI controller | 8-word line reads on the refill port; arbitration with the load/store unit, which reads flash over AHB-Lite | Line requests only, never writes |
 | To be assigned | Sleep unit | `fetch_enable_i` control and clock gating | `if_idle_o` |
 
 Open points:
 
-1. Who owns the pipeline controller and the memory map.
+1. Who owns the memory map. (The pipeline controller is owned by Mohamed since 2026-12-21.)
 2. Which CLIC version to adopt, to confirm how a vector-table fault is reported (section 16).
 3. Synthesis check of the redirect timing path (section 17).
 
@@ -1287,6 +1297,7 @@ Open points:
 | Handshake | The `req`/`gnt`/`rvalid` signals that agree a memory transfer happened |
 | I-cache | B6: small cache holding copies of flash code |
 | In flight | Accepted by a memory, answer not yet returned |
+| Boot ROM | Read-only memory with the first code the core runs; it checks the firmware (secure boot) |
 | ITCM | Instruction Tightly Coupled Memory: 128 KB on-chip SRAM, 1-cycle access |
 | Kill | Tells a memory to give no answers for requests accepted earlier |
 | LRU | Least Recently Used replacement |
@@ -1307,7 +1318,7 @@ Open points:
 
 ## Appendix A. IF stage ports
 
-IF has 36 ports in seven groups. The block sections show which of their signals connect to these.
+IF has 38 ports in seven groups. The block sections show which of their signals connect to these.
 
 ### Clock, reset and configuration
 
@@ -1315,16 +1326,16 @@ IF has 36 ports in seven groups. The block sections show which of their signals 
 | --- | --- | --- | --- | --- |
 | `clk_i` | in | 1 | Clock generator | Core clock, 100 MHz target |
 | `rst_ni` | in | 1 | Reset generator | Reset, active low. Asserted asynchronously, released synchronously |
-| `boot_addr_i` | in | 32 | Tied at integration | First instruction address after reset. Bits \[1:0\] must be 0. Default `0x6000_0000` |
+| `boot_addr_i` | in | 32 | Tied at integration | First instruction address after reset. Bits \[1:0\] must be 0. Default `0x0001_0000` (boot ROM) |
 
 ### From the pipeline controller
 
 | Port | Dir | Width | Raised by | Meaning |
 | --- | --- | --- | --- | --- |
-| `redirect_valid_i` | in | 1 | EX (taken branch, JAL, JALR); WB (trap, interrupt, `mret`); controller (`fence.i`, PMP CSR write) | Fetch must continue at `redirect_pc_i`. Everything IF holds is wrong-path and is flushed in the same cycle |
+| `redirect_valid_i` | in | 1 | Controller, for EX (taken branch, JAL, JALR, same cycle), WB (trap, interrupt, `mret`, one cycle after the CSR update), `fence.i` and PMP CSR writes | Fetch must continue at `redirect_pc_i`. Everything IF holds is wrong-path and is flushed in the same cycle |
 | `redirect_pc_i` | in | 32 | Same as above | New PC. Bit 0 is always 0 |
-| `redirect_vec_i` | in | 1 | WB (CLIC vectored interrupt) | Only with `redirect_valid_i`. `redirect_pc_i` is a vector-table entry address; IF reads it and jumps to the address stored there |
-| `if_stall_i` | in | 1 | ID (load-use hazard), EX (MUL/DIV/FPU busy), MEM (waiting for data memory) | ID cannot take a new instruction. IF/ID and the PC hold |
+| `redirect_vec_i` | in | 1 | Controller, for a CLIC vectored interrupt | Only with `redirect_valid_i`. `redirect_pc_i` is a vector-table entry address; IF reads it and jumps to the address stored there |
+| `if_stall_i` | in | 1 | ID (load-use hazard), EX (MUL/DIV/FPU busy), the load/store unit (waiting for data memory) | ID cannot take a new instruction. IF/ID and the PC hold |
 | `icache_inv_i` | in | 1 | Controller, on `fence.i` | Invalidate every I-cache line. Always arrives with a redirect to the `fence.i` PC + 4 |
 | `fetch_enable_i` | in | 1 | Sleep unit (WFI) | 0 = send no new requests. 1 = normal fetching |
 
@@ -1333,6 +1344,7 @@ IF has 36 ports in seven groups. The block sections show which of their signals 
 | Port | Dir | Width | Sink | Meaning |
 | --- | --- | --- | --- | --- |
 | `if_idle_o` | out | 1 | Sleep unit | No request in flight and no I-cache refill running. The IF clock may be stopped |
+| `if_pc_o` | out | 32 | Pipeline controller | The `pc` register of B8. Used as `mepc` when an interrupt arrives and ID and EX are empty |
 
 ### From the CSR file (WB)
 
@@ -1361,10 +1373,11 @@ IF has 36 ports in seven groups. The block sections show which of their signals 
 
 | Port | Dir | Width | Peer | Meaning |
 | --- | --- | --- | --- | --- |
-| `itcm_req_o` | out | 1 | ITCM | Read request |
+| `itcm_req_o` | out | 1 | ITCM | Read request (ITCM or boot ROM) |
 | `itcm_addr_o` | out | 15 | ITCM | Word index, equal to `fa_addr[16:2]` |
+| `itcm_rom_sel_o` | out | 1 | ITCM | 1 = boot ROM, 0 = ITCM |
 | `itcm_kill_o` | out | 1 | ITCM | Drop every owed answer |
-| `itcm_gnt_i` | in | 1 | ITCM | Request accepted this cycle. 0 when the MEM stage holds the port |
+| `itcm_gnt_i` | in | 1 | ITCM | Request accepted this cycle. 0 when the load/store unit uses the port |
 | `itcm_rvalid_i` | in | 1 | ITCM | `itcm_rdata_i` is the answer to the oldest accepted request |
 | `itcm_rdata_i` | in | 32 | ITCM | Read data, already corrected by ECC |
 | `itcm_err_i` | in | 1 | ITCM | Uncorrectable ECC error |
@@ -1391,6 +1404,7 @@ IF has 36 ports in seven groups. The block sections show which of their signals 
 | `int_redirect` | 1 | B1 | B4, B8 | Jump to the handler address read from the vector table |
 | `int_redirect_pc` | 32 | B1 | B8 | Handler address, bit 0 cleared |
 | `vec_wait` | 1 | B1 | B4 | A vector-table read is in progress |
+| `dec_rom` | 1 | B2 | B4, B5 | `fa_addr` is in the boot ROM range |
 | `dec_itcm` | 1 | B2 | B4 | `fa_addr` is in the ITCM range |
 | `dec_flash` | 1 | B2 | B4 | `fa_addr` is in the flash range |
 | `pmp_allow` | 1 | B3 | B4 | PMP allows execution at `fa_addr` |

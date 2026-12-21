@@ -107,7 +107,7 @@ and are subject to architecture evaluation and approval.
 | Data Cache | None |
 | Cache Locking | TBD |
 | Instruction TCM | 128 KB, single-cycle |
-| Data TCM | 64 KB, single-cycle (ECC TBD) |
+| Data TCM | 64 KB, single-cycle, SECDED ECC |
 | Memory Protection | PMP, 8 regions |
 | Interrupt Architecture | CLIC |
 | Interrupt Priority Levels | TBD |
@@ -186,7 +186,7 @@ system-level timing guarantees.
 | Local Memory Access Latency | cycles | 1 (TCM) | Critical |
 | Maximum Bus Access Latency | cycles | TBD | Critical |
 | Context-Switch Latency | cycles | TBD | High |
-| Branch Penalty | cycles | 2 (if resolved in EX) | High |
+| Branch Penalty | cycles | 2 (3 for a 32-bit target that is not word-aligned) | High |
 | Execution-Time Variability | cycles | TBD | High |
 | Maximum Frequency | MHz | 100 (200 stretch) | High |
 | Silicon Area | mm² | TBD | Medium |
