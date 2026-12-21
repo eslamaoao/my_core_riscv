@@ -3,15 +3,15 @@
 ```
 Title: MEM Stage / Load-Store Unit (LSU) Block Specification
 Document ID: DOC-11-MEM
-Version: 0.4
+Version: 0.5
 Status: Draft (written section by section)
 Owner: Mohamed Emadeldin (MEM stage owner)
 Reviewers: TBD
 Approver: TBD
 Applies to: RV-RT core, baseline v0 (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U modes, 5-stage in-order pipeline)
-Last updated: 2026-12-18
+Last updated: 2026-12-21
 Related documents: ADR-003 (pipeline), ADR-004 (privilege and PMP), ADR-007 (memory), ADR-008 (bus),
-                   ADR-009 (safety island), DOC-11-ID (ID stage spec), DOC-08 (interfaces.md), img/mem_stage_uarch.drawio
+                   ADR-009 (safety island), DOC-11-ID (ID stage spec), DOC-11-CTRL (pipeline controller spec), DOC-08 (interfaces.md), img/mem_stage_uarch.drawio
 ```
 
 ## Words and short forms used in this document
@@ -21,7 +21,7 @@ Every short form is also spelled out the first time it appears in the text.
 | Short form | Stands for | What it means here |
 |---|---|---|
 | MEM | Memory stage | The 4th of our 5 pipeline stages. Loads and stores happen here. |
-| LSU | Load/Store Unit | The logic inside the MEM stage that does loads and stores. |
+| LSU | Load/Store Unit | The logic that does loads and stores. It sends the request while the instruction is in EX and receives the answer while it is in MEM. |
 | IF, ID, EX, WB | Instruction Fetch, Instruction Decode, Execute, Write Back | The other 4 pipeline stages. |
 | EX/MEM, MEM/WB | (pipeline registers) | The flip-flops between two stages, for example between EX and MEM. |
 | RV-RT | RISC-V Real-Time | The name of our core. |
@@ -31,7 +31,7 @@ Every short form is also spelled out the first time it appears in the text.
 | CSR | Control and Status Register | Special registers such as `mtval`, `mcause`, `pmpcfg`. |
 | M / U mode | Machine mode / User mode | The two privilege levels our core supports. M is the most trusted. |
 | DTCM | Data Tightly Coupled Memory | 64 KB of private data memory, wired directly to the LSU, always answers in 1 cycle. |
-| ITCM | Instruction Tightly Coupled Memory | 128 KB of private instruction memory, used by IF. |
+| ITCM | Instruction Tightly Coupled Memory | 128 KB of private instruction memory. IF fetches from it; the LSU can also read and write it. |
 | TCM | Tightly Coupled Memory | Memory wired directly to the core (not on the shared bus), with a fixed 1-cycle access time. |
 | DMA | Direct Memory Access | A block that copies data between memory and peripherals without the core. It is a second master on the bus. |
 | RTOS | Real-Time Operating System | Here: FreeRTOS. |
@@ -77,15 +77,17 @@ SystemVerilog code directly from it.
   data on the right bytes, the bus state machine, lining up load data, passing results on, and reporting errors;
 - the PMP (Physical Memory Protection) check and the atomics unit (both in v1);
 - what the LSU sees from the blocks right behind its data port: the address demux, the DTCM (Data Tightly Coupled
-  Memory) with its ECC (Error Correcting Code) wrapper, and the bridge from OBI (Open Bus Interface) to AHB-Lite.
+  Memory) with its ECC (Error Correcting Code) wrapper, the path to the ITCM (Instruction Tightly Coupled Memory) and
+  boot ROM, and the bridge from OBI (Open Bus Interface) to AHB-Lite.
 
-**What it does not cover:** the forwarding mux inside EX (the EX owner's document), the inside of the CSR (Control and
-Status Register) file and the trap controller, the AHB-Lite bus and the blocks on it (SRAM, peripherals), the inside
+**What it does not cover:** the forwarding muxes inside ID (the ID owner's document), the inside of the CSR (Control and
+Status Register) file and the trap unit (WB document), the pipeline controller (its own document), the AHB-Lite bus and the blocks on it (SRAM, peripherals), the inside
 of the safety island, and the instruction fetch side.
 
 **Conventions used:**
 - A signal is active when it is 1, unless its name ends in `_n` (then active when 0).
-- There is one clock, `clk` (100 MHz target, 200 MHz stretch goal), and one reset, `rst_n` (active low, synchronous).
+- There is one clock, `clk` (100 MHz target, 200 MHz stretch goal), and one reset, `rst_ni` (active low, asserted
+  asynchronously, released synchronously).
 - "Cycle" means one clock cycle.
 - Everything in this document is in v1 (the first RTL release), unless a line says "after v1".
 
@@ -95,98 +97,102 @@ of the safety island, and the instruction fetch side.
 
 ### 1.1 What the MEM stage does
 
-> **In one line:** MEM is stage **4 of 5** (IF → ID → EX → **MEM** → WB). It runs every **load**, **store** and
-> **atomic** instruction, and passes every other instruction straight through.
+> **In one line:** MEM is stage **4 of 5** (IF → ID → EX → **MEM** → WB). The LSU runs every **load**, **store** and
+> **atomic** instruction: the request goes out in EX, the answer comes back in MEM. Every other instruction passes straight through MEM.
 
 #### Input
 
-One instruction per cycle from the **EX/MEM pipeline register**. For memory instructions, EX has already calculated
-the **address** (`alu_result`).
+- **Request side:** the instruction in **EX**. The EX adder gives the **address** (`ex_lsu_addr`) in the same cycle.
+- **Response side:** the instruction in the **EX/MEM pipeline register**, plus the answer from memory.
 
-#### What MEM does, by instruction type
+#### What the LSU does, by instruction type
 
-| Instruction type | What MEM does | Output |
+| Instruction type | What the LSU does | Output |
 |---|---|---|
 | **Load** (LB, LH, LW, LBU, LHU) | 1. Checks the address (region rules + PMP). <br>2. Sends **1 request**, or **2** if the access crosses a word. <br>3. Aligns the returned data and extends it to 32 bits (sign or zero). | Loaded value → **rd** |
 | **Store** (SB, SH, SW) | 1. Checks the address. <br>2. Moves the data to the right byte lanes. <br>3. Sends **1 or 2** write requests. | Nothing to rd |
 | **Atomic** (LR.W, SC.W, AMO*.W) | 1. **Reads** the word. <br>2. Calculates the new value in its own small **ALU** (Arithmetic Logic Unit). <br>3. **Writes** it back. <br>The bus stays **locked** between the read and the write. | Old value → **rd** |
-| **Anything else** (ADD, shifts, JAL, CSR read, …) | **Nothing.** Passes the EX result on. | `alu_result` → **MEM/WB** register, **and** → **EX** (forwarding) in the same cycle |
+| **Anything else** (ADD, shifts, JAL, CSR read, …) | **Nothing.** Passes the EX result on. | `alu_result` → **MEM/WB** register, **and** → **ID** (forwarding) in the same cycle |
 | **Any instruction with a fault** | Sends **no request** if the fault is known before the access. Reports **one** exception. | Cause number + faulting address (`mtval`) |
 
-#### Two halves: request in MEM, response in WB
+#### Two halves: request in EX, response in MEM
 
 The data memories are **synchronous**: address on one clock edge, data after the **next** edge. So one memory
 access always spans **two stages**:
 
 | Half | Works in the cycle of | Contains | Does |
 |---|---|---|---|
-| **Request side** | **MEM** | Misalign & Split, PMP, Store Aligner, Request FSM | Checks the address, sends the request |
-| **Response side** | **WB** | Response tracker, **Load Aligner**, error check | Receives the data or error, gives the final value to WB |
+| **Request side** | **EX** | Misalign & Split, PMP, Store Aligner, Request FSM | Checks the address, sends the request |
+| **Response side** | **MEM** | Response tracker, **Load Aligner**, error check | Receives the data or error, gives the final value to ID (forwarding) and to the MEM/WB register |
 
 #### Stalls
 
 | Signal | Raised when | Effect |
 |---|---|---|
-| `lsu_req_stall` | MEM's request is **not accepted yet** (split, DTCM read-modify-write, busy bus) | Holds **IF, ID, EX, MEM**. A bubble goes to WB. |
-| `lsu_resp_stall` | WB is **still waiting** for the answer (slow bus) | Holds **all** stages. |
+| `lsu_req_stall` | The request of the instruction in EX is **not accepted yet** (split, DTCM read-modify-write, busy bus) | Holds **IF, ID, EX**. A bubble goes to MEM. |
+| `lsu_resp_stall` | The instruction in MEM is **still waiting** for the answer (slow bus) | Holds **IF, ID, EX, MEM**. A bubble goes to WB. |
 
 #### ⚠️ Important notes
 
-> - **Load data bypasses the MEM/WB register.** It arrives in the WB cycle and goes straight to the WB write mux and
->   the EX forwarding mux. (The block diagram still shows the old path; see open item 3.)
-> - **A load result can never be forwarded from MEM.** The instruction right after a load that uses its result
+> - **Load data goes through the MEM/WB register.** It arrives in the MEM cycle, and WB reads it one cycle later like
+>   any other result.
+> - **A load result is forwarded from MEM to ID.** The instruction right after a load that uses its result
 >   waits **1 cycle** (load-use stall, done in ID).
-> - **A flushed instruction never sends a request.** MEM checks for a flush *before* raising `data_req`.
+> - **A killed instruction never sends a request.** The LSU checks `ex_kill` and `ex_flush` *before* raising `data_req`.
 > - **A sent request is never taken back.** The OBI rules require the request to stay until it is accepted
 >   (section 5.1 explains how this stays safe).
-> - **Same structure as CV32E40P and Ibex:** request in one stage, response in the next.
+> - **Same timing as CV32E40P:** request in EX, response in the stage after it.
 
 ### 1.2 Block diagram
 
 ![MEM stage microarchitecture](img/mem_stage_uarch.png)
 
-Source file: [`img/mem_stage_uarch.drawio`](img/mem_stage_uarch.drawio). Dashed boxes (PMP Check, Atomics Unit) were drawn as "planned"; they are now **in v1**, so the drawing needs updating (open item 3).
+Source file: [`img/mem_stage_uarch.drawio`](img/mem_stage_uarch.drawio). The upper part (request side) works in the EX cycle, the lower part (response side) in the MEM cycle.
 
 ### 1.3 The parts inside the LSU
 
 | # | Part | What it does | In v1? |
 |---|---|---|---|
 | 1 | Misalign Detect & Split | Looks at the lowest 2 address bits and the access size. If the access crosses a 4-byte word boundary, it turns it into 2 word accesses. A misaligned access that stays inside one word (for example LH at offset 1) needs only 1 access. A misaligned atomic is not split; it causes a trap. | Yes |
-| 2 | PMP Check | Checks the address (both addresses if split) against the 8 PMP regions in the same cycle. If not allowed, no request is sent and an access fault is raised. | Yes |
+| 2 | PMP Check | Checks the address (both addresses if split) against the 8 PMP regions in the same cycle as the request (EX). If not allowed, no request is sent and an access fault is raised. | Yes |
 | 3 | Store Aligner | Moves the store data onto the correct byte positions of the 32-bit bus and sets the 4 byte-enable bits (`be[3:0]`, one per byte). For a split store it gives the right data for each of the 2 accesses. | Yes |
 | 4 | Request / Response FSM | The state machine that talks to memory: send the request, wait until memory accepts it (`data_gnt`), wait for the answer (`data_rvalid`). It also runs the 2-access split and the 2-step atomic sequence, and waits while the DTCM does its read-modify-write for SB/SH. It drives the stall signals. | Yes |
 | 5 | Atomics Unit | Small ALU for AMO (Atomic Memory Operation) instructions, plus a reservation register for LR/SC (Load-Reserved / Store-Conditional). Locks the bus during the operation. | Yes |
-| 6 | Load Aligner | Works in the WB cycle. Holds the first half of a split load until the second half arrives, picks out the byte, half-word or word, and fills the upper bits with the sign bit or with 0. | Yes |
-| 7 | Result Bypass & Forward | Passes the EX result to MEM/WB and sends it back to EX for forwarding (`fwd_rd`, `fwd_data`, `fwd_valid`). | Yes |
+| 6 | Load Aligner | Works in the MEM cycle. Holds the first half of a split load until the second half arrives, picks out the byte, half-word or word, and fills the upper bits with the sign bit or with 0. | Yes |
+| 7 | Result Bypass & Forward | Passes the EX result to MEM/WB, and sends the final MEM result (EX result or load data) back to ID for forwarding (`mem_rd`, `mem_result`, `mem_fwd_valid`). | Yes |
 | 8 | Exception & mtval | If more than one problem happens at once, picks the most important one, outputs its cause number, and puts the faulting address in `mtval` (Machine Trap Value register). | Yes |
 
 ### 1.4 The blocks behind the data port (outside the LSU)
 
 | Block | What it does | In v1? |
 |---|---|---|
-| Address Demux | Looks at each request address and sends it either to the DTCM or to the AHB-Lite bridge. | Yes |
-| DTCM 64 KB + SECDED wrapper | Private data memory, always answers in 1 cycle. Each 32-bit word is stored with 7 extra check bits (SECDED: Single Error Correct, Double Error Detect). 1 wrong bit: fixed and reported. 2 wrong bits: the access returns an error. Both kinds are also reported to the safety island. | Yes |
-| OBI to AHB-Lite Bridge | Translates our simple OBI requests into AHB-Lite bus transfers to reach the SRAM and peripherals. If the slave is slow (`HREADY` = 0) the LSU waits. If the slave answers with an error (`HRESP` = ERROR), or does not answer within 16 cycles, the bridge returns an error. | Yes |
+| Address Demux | Looks at each request address and sends it to the DTCM, to the ITCM / boot ROM port, or to the AHB-Lite bridge. | Yes |
+| DTCM 64 KB + SECDED wrapper | Private data memory, always answers in 1 cycle. Each 32-bit word is stored with 7 extra check bits (SECDED: Single Error Correct, Double Error Detect). 1 wrong bit: fixed in the same cycle and reported. 2 wrong bits: the access returns an error. Both kinds are also reported to the safety island. | Yes |
+| ITCM / boot ROM port | Lets the LSU read and write the ITCM (load code at boot, constant tables) and read the boot ROM. The memory is shared with IF, and the LSU has priority (IF spec, requirement R2), so the LSU sees the same timing as the DTCM. Same SECDED wrapper as the DTCM. | Yes |
+| OBI to AHB-Lite Bridge | Translates our simple OBI requests into AHB-Lite bus transfers to reach the SRAM, the QSPI flash (read only) and the peripherals. If the slave is slow (`HREADY` = 0) the LSU waits. If the slave answers with an error (`HRESP` = ERROR), or does not answer within 16 cycles, the bridge returns an error. | Yes |
 
 ### 1.5 How many cycles each access takes
 
-| Access | Cycles spent in MEM (no bus waiting) | Why |
+| Access | Request cycles in EX (no bus waiting) | Why |
 |---|---|---|
 | Instruction that is not a load or store | 1 | passes straight through |
-| Aligned load or store to the DTCM | 1 | DTCM answers in 1 cycle |
-| Misaligned load or store that stays inside one word (LH/SH at offset 1) | 1 (SH to DTCM: 2) | one access with the right byte enables |
+| Aligned load or store to the DTCM or ITCM | 1 | the memory answers in 1 cycle |
+| Misaligned load or store that stays inside one word (LH/SH at offset 1) | 1 (SH to DTCM or ITCM: 2) | one access with the right byte enables |
 | Misaligned load that crosses a word boundary | 2 | split into 2 accesses |
-| Misaligned store that crosses a word boundary | 2 (DTCM: 4) | split into 2 partial-word writes; in the DTCM each one is a read-modify-write |
-| SB or SH (store byte / half-word) to the DTCM | 2 | the ECC covers the whole word, so the DTCM wrapper reads the word, changes it and writes it back |
+| Misaligned store that crosses a word boundary | 2 (DTCM or ITCM: 4) | split into 2 partial-word writes; in the DTCM and ITCM each one is a read-modify-write |
+| SB or SH (store byte / half-word) to the DTCM or ITCM | 2 | the ECC covers the whole word, so the memory wrapper reads the word, changes it and writes it back |
 | Atomic operation (AMO) | 2 | read, then calculate and write |
 | Any access that goes over AHB-Lite | the above, plus bus wait cycles | the LSU waits while `HREADY` = 0; the worst-case wait for each slave will be listed so real-time software can calculate its WCET (Worst-Case Execution Time); errors out after 16 cycles |
+
+Every access then spends **1 cycle in MEM**, where its answer arrives (more if the bus is slow). A result used by the next
+instruction costs 1 more cycle (load-use stall in ID).
 
 ### 1.6 What is in v1
 
 **Everything in this document is in v1 (the first RTL release):**
 - all RV32I loads and stores (LB, LH, LW, LBU, LHU, SB, SH, SW);
 - hardware split of misaligned accesses;
-- the DTCM with its SECDED wrapper, and the OBI to AHB-Lite bridge;
+- the DTCM with its SECDED wrapper, the LSU path to the ITCM and boot ROM, and the OBI to AHB-Lite bridge;
 - the **PMP check** (8 regions);
 - the **atomic instructions**: LR.W, SC.W and all 9 AMO*.W instructions from the A extension;
 - all exceptions in section 7 (misaligned atomic, access fault on a region rule, PMP fail, bus error, bus timeout,
@@ -198,7 +204,7 @@ Only the items marked "after v1" in section 10 are left for later.
 
 ## 2. Design decisions and why we made them
 
-This section lists the 5 big choices for the MEM stage. For each one: what we chose, what else we looked at, why we
+This section lists the 6 big choices for the MEM stage. For each one: what we chose, what else we looked at, why we
 chose it, and what it costs us. Later sections only describe *how* the chosen option works.
 
 ### 2.0 Summary
@@ -208,8 +214,9 @@ chose it, and what it costs us. Later sections only describe *how* the chosen op
 | 1 | Misaligned loads and stores | Hardware splits them into 2 aligned accesses | +1 cycle, a merge buffer, a bit more control logic | Yes |
 | 2 | Memory error protection | SECDED (Single Error Correct, Double Error Detect) ECC, 39 bits per 32-bit word, on DTCM and ITCM | 7 extra bits per word (+22 % memory bits); SB/SH take +1 cycle | Yes |
 | 3 | Atomic instructions | Small AMO ALU inside the LSU, one reservation register, bus lock | A few hundred gates; AMO takes 2 cycles | Yes |
-| 4 | Access checking and bus errors | PMP checked in MEM before the request; bus errors and timeouts become access faults | PMP adds logic to the MEM critical path | Yes |
-| 5 | How the LSU talks to memory | One simple OBI port, then an address demux, a private DTCM, and an OBI to AHB-Lite bridge | One extra block (the bridge) | Yes |
+| 4 | Access checking and bus errors | PMP checked in EX, before the request; bus errors and timeouts become access faults | PMP adds logic after the EX address adder | Yes |
+| 5 | How the LSU talks to memory | One simple OBI port, then an address demux, a private DTCM, a path to the ITCM and boot ROM, and an OBI to AHB-Lite bridge | One extra block (the bridge) | Yes |
+| 6 | When the request goes out | In EX, so the answer is back in MEM | Address adder, PMP check and memory address in one cycle | Yes |
 
 ### 2.1 Decision 1: misaligned accesses are split in hardware
 
@@ -239,7 +246,7 @@ words. The RISC-V standard lets a core either handle this in hardware or raise a
   either one would fail, neither is sent. So a store is never left **half written** because of a rule the hardware
   could check in advance. (A bus error or memory error on the second part cannot be known in advance; that case is
   covered in section 8.)
-- A misaligned access to the **peripheral** address range is not split. It causes an access fault, because reading
+- **Any** misaligned access to the **peripheral** address range, even one that stays inside a word, causes an access fault, because reading
   or writing a peripheral register twice can have side effects. The RISC-V standard allows this.
 - **Misaligned atomic instructions are not split.** They raise a trap (cause 4 for LR, cause 6 for SC/AMO), because
   an atomic operation has to touch a single word in one go. The RISC-V standard allows this.
@@ -278,7 +285,7 @@ can flip a bit in memory (a "soft error"). The hardware has to at least *notice*
 **Where it lives.** The ECC logic sits inside the DTCM wrapper, behind the data port. The LSU only sees normal 32-bit
 data and an error signal. This keeps the LSU simple and lets the same wrapper be reused for the ITCM. The LSU FSM
 sees the RMW only as the DTCM holding `data_gnt` low for 1 cycle, and simply waits in its request state (section
-5). So nothing in the LSU changes when ECC is turned on or off.
+5). A 1-bit error is corrected in the same cycle, so the access time never changes; this is the same for the ITCM. So nothing in the LSU changes when ECC is turned on or off.
 
 ### 2.3 Decision 3: atomic instructions handled inside the LSU
 
@@ -322,7 +329,7 @@ And when the bus or a peripheral fails, the core must not hang forever.
 
 | Item | Choice |
 |---|---|
-| PMP (Physical Memory Protection), in v1 | 8 regions. Checked **inside MEM, in the same cycle, before the request** is sent. For a split access, both addresses are checked. If the check fails, nothing is sent to memory and the instruction gets a load access fault (cause 5) or store access fault (cause 7). If this makes MEM too slow to meet the clock target, the fallback is to do the check at the end of EX. |
+| PMP (Physical Memory Protection), in v1 | 8 regions. Checked **in EX, in the same cycle, before the request** is sent. For a split access, both addresses are checked. If the check fails, nothing is sent to memory and the instruction gets a load access fault (cause 5) or store access fault (cause 7). If this path misses the clock target, the fallback is decision 6, option A. |
 | Slave is slow (`HREADY` = 0) | The LSU just waits (stalls). |
 | Slave answers with an error (`HRESP` = ERROR) | Becomes a load or store access fault (cause 5 / 7). |
 | Slave never answers | The bridge stops waiting after **16 cycles** and returns an error, which becomes an access fault. |
@@ -332,8 +339,8 @@ And when the bus or a peripheral fails, the core must not hang forever.
 - **Checking before the request** means a forbidden access never reaches memory or a peripheral. This matters for
   security (ISO/SAE 21434, the automotive cybersecurity standard): a forbidden read should not even touch the
   peripheral, because reading some peripheral registers changes their state.
-- **Checking in MEM, not in EX,** keeps EX short (EX already has the adder that computes the address). The fallback
-  is written down in case timing fails.
+- **Checking in EX** follows from decision 6: the request leaves in EX, so the check must be there too. IF already has a
+  path of the same kind (branch target adder, PMP, ITCM address).
 - **A timeout** is needed for safety. Without it, a broken peripheral could freeze the core forever, and a
   frozen core cannot even report the fault.
 
@@ -378,6 +385,21 @@ That is more logic in the LSU, more states in its FSM, and roughly double the ca
 **What it costs.** One extra block (the bridge) and one extra conversion step on bus accesses. The bridge is small,
 and the 1-cycle DTCM path does not go through it.
 
+### 2.6 Decision 6: the request goes out in EX, the answer arrives in MEM
+
+**The problem.** The memories are synchronous: the data comes one clock edge after the address. If the address is sent in
+MEM, the data only exists in WB. ID forwards into itself, so the next instruction would then wait 2 cycles, not 1.
+
+| Option | How it works | Good | Bad |
+|---|---|---|---|
+| A. Request in MEM, answer in WB (v0.4 of this document) | The address waits one cycle in the EX/MEM register. | Short paths: the PMP check has its own cycle. | Load-use costs 2 cycles. Errors are only known in WB, after a younger CSR instruction may already have written. |
+| **B. Request in EX, answer in MEM (chosen)** | The EX adder output goes straight to the PMP check and the memory address. | Load-use costs 1 cycle (REQ-CORE-004). Errors are known in MEM, before any younger instruction changes state. Load data and errors travel to WB in the MEM/WB register like everything else. | Address adder, PMP check, `data_req` and the memory address setup share one 10 ns cycle. |
+
+**Why B (team rule of 2026-12-21: the majority of the documents wins).** The ID spec, the WB spec and REQ-CORE-004 all
+assume this timing; only this document had option A.
+
+**Fallback.** If synthesis shows that the path misses 100 MHz, go back to option A and change REQ-CORE-004 to 2 cycles.
+
 ---
 
 ## 3. Interfaces
@@ -391,9 +413,12 @@ to the names below (for example `data_req_o`).
 | Parameter | Default | Meaning |
 |---|---|---|
 | `DTCM_BASE` | TBD (memory map is open, see section 10) | Start address of the DTCM. |
+| `ITCM_BASE`, `ITCM_SIZE` | `0x1000_0000` (proposed in the IF spec), 128 KB | ITCM. |
+| `ROM_BASE`, `ROM_SIZE` | `0x0001_0000`, 32 KB (both proposed in the IF spec) | Boot ROM, read only. |
+| `FLASH_BASE`, `FLASH_SIZE` | `0x6000_0000` (proposed in the IF spec), 16 MB | QSPI flash on the AHB-Lite bus, read only for the LSU. |
 | `DTCM_SIZE` | 64 KB | Size of the DTCM. |
 | `SRAM_BASE`, `SRAM_SIZE` | TBD, 256 KB | Shared SRAM on the AHB-Lite bus. |
-| `PERIPH_BASE`, `PERIPH_SIZE` | TBD | Peripheral address range. No splits and no atomics are allowed here. |
+| `PERIPH_BASE`, `PERIPH_SIZE` | TBD | Peripheral address range. No misaligned accesses and no atomics are allowed here. |
 | `PMP_EN` | 1 | 1 = PMP check is built in (0 only for quick debug builds). |
 | `PMP_REGIONS` | 8 | Number of PMP regions. |
 | `ATOMIC_EN` | 1 | 1 = atomics unit is built in. If set to 0 for a debug build, ID must treat atomic instructions as illegal. |
@@ -403,82 +428,87 @@ to the names below (for example `data_req_o`).
 | Signal | Dir | Width | Description |
 |---|---|---|---|
 | `clk` | in | 1 | Core clock. Everything in the LSU changes on the rising edge. |
-| `rst_n` | in | 1 | Reset, active low, synchronous. After reset: FSM in IDLE, nothing pending, reservation cleared. |
+| `rst_ni` | in | 1 | Reset, active low. Asserted asynchronously, released synchronously. After reset: FSM in IDLE, nothing pending, reservation cleared. |
 
-### 3.3 From the EX/MEM pipeline register
+### 3.3 From EX
 
-All of these come from flip-flops, so they are stable for the whole cycle.
+**Request side** (combinational, while the instruction is in EX):
+
+| Signal | Dir | Width | Description |
+|---|---|---|---|
+| `ex_lsu_valid` | in | 1 | 1 = there is a real instruction in EX without an earlier exception (`valid & ~exc_valid`). |
+| `ex_lsu_addr` | in | 32 | The memory address (rs1 + offset), straight from the EX adder. |
+| `ex_lsu_wdata` | in | 32 | rs2 value (already forwarded in ID). Store data, or the operand of an AMO / SC. |
+| `ex_lsu_read` | in | 1 | 1 = instruction reads memory (loads, LR, AMO). |
+| `ex_lsu_write` | in | 1 | 1 = instruction writes memory (stores, SC, AMO). |
+| `ex_lsu_size` | in | 2 | 00 = byte, 01 = half-word, 10 = word, 11 = not used. |
+| `ex_lsu_unsigned` | in | 1 | 1 = LBU / LHU (fill with 0), 0 = fill with the sign bit. |
+| `ex_lsu_atomic` | in | 1 | 1 = an A-extension instruction. |
+| `ex_lsu_amo_op` | in | 5 | The funct5 field of the A instruction: 00010 LR, 00011 SC, 00001 SWAP, 00000 ADD, 00100 XOR, 01100 AND, 01000 OR, 10000 MIN, 10100 MAX, 11000 MINU, 11100 MAXU. |
+
+**Back to EX** (combinational, same cycle). EX puts these into the EX/MEM exception fields:
+
+| Signal | Dir | Width | Description |
+|---|---|---|---|
+| `lsu_ex_exc_valid` | out | 1 | 1 = a rule check failed (misaligned atomic, region rule, PMP). No request was sent. |
+| `lsu_ex_exc_cause` | out | 5 | 4, 5, 6 or 7 (section 7). |
+| `lsu_ex_exc_tval` | out | 32 | Faulting address. |
+
+**EX/MEM pipeline register** (from flip-flops, stable for the whole MEM cycle). Same list as EX spec 3.5:
 
 | Signal | Dir | Width | Description |
 |---|---|---|---|
 | `ex_mem_valid` | in | 1 | 1 = there is a real instruction in MEM this cycle (0 = bubble). |
 | `ex_mem_pc` | in | 32 | Address of the instruction (passed on, used for traps). |
-| `ex_mem_alu_result` | in | 32 | For loads, stores and atomics: the memory address (rs1 + offset). For other instructions: the result to write back. |
-| `ex_mem_store_data` | in | 32 | rs2 value (already forwarded in EX). Store data, or the operand of an AMO / SC. |
-| `ex_mem_mem_read` | in | 1 | 1 = instruction reads memory (loads, LR, AMO). |
-| `ex_mem_mem_write` | in | 1 | 1 = instruction writes memory (stores, SC, AMO). |
-| `ex_mem_mem_size` | in | 2 | 00 = byte, 01 = half-word, 10 = word, 11 = not used. |
-| `ex_mem_mem_unsigned` | in | 1 | 1 = LBU / LHU (fill with 0), 0 = fill with the sign bit. |
-| `ex_mem_atomic` | in | 1 | 1 = an A-extension instruction. |
-| `ex_mem_amo_op` | in | 5 | The funct5 field of the A instruction: 00010 LR, 00011 SC, 00001 SWAP, 00000 ADD, 00100 XOR, 01100 AND, 01000 OR, 10000 MIN, 10100 MAX, 11000 MINU, 11100 MAXU. |
+| `ex_mem_alu_result` | in | 32 | The EX result to write back (ALU, multiply/divide, float, CSR old value or link). |
 | `ex_mem_rd_addr` | in | 5 | Destination register. |
 | `ex_mem_reg_write` | in | 1 | 1 = the instruction writes rd (already 0 when rd = x0). |
-| `ex_mem_wb_sel` | in | 2 | Which value WB writes to rd. Proposed: 00 = `alu_result`, 01 = LSU data, 10/11 = left for the WB owner. To be agreed with WB. |
-| `ex_mem_exc_valid` | in | 1 | 1 = an earlier stage already found an exception for this instruction (for example illegal instruction). The LSU then sends **no** request. |
-| `ex_mem_exc_cause` | in | 5 | Cause number of that earlier exception. |
-| `ex_mem_exc_tval` | in | 32 | `mtval` value of that earlier exception. |
-
-The last 3 signals are an assumption: they depend on the pipeline register agreement (section 10).
+| `ex_mem_wb_sel` | in | 2 | Which value WB writes to rd: 00 = `alu_result`, 01 = LSU data, 10/11 not used. |
+| `ex_mem_exc_valid`, `ex_mem_exc_cause`, `ex_mem_exc_tval`, `ex_mem_exc_vec` | in | 1, 5, 32, 1 | Exception found in IF, ID or EX (LSU rule checks included). `exc_vec` = it happened on a vector-table read. |
+| `ex_mem_ecall`, `ex_mem_ebreak`, `ex_mem_mret`, `ex_mem_wfi`, `ex_mem_fence`, `ex_mem_csr_status` | in | 1 each | System instruction flags. MEM only passes them on. FENCE needs no action: accesses are already in order. |
 
 ### 3.4 To the MEM/WB pipeline register
 
 These are combinational outputs of the MEM stage. The MEM/WB register stores them at the end of the cycle when the
-instruction moves on.
+instruction moves on. WB sees them with the prefix `wb_` (WB spec 1.4).
 
 | Signal | Dir | Width | Description |
 |---|---|---|---|
-| `mem_valid` | out | 1 | 1 = a real instruction moves into WB this cycle. 0 while the LSU is still busy with the request side (a bubble goes to WB). |
+| `mem_valid` | out | 1 | 1 = a real instruction moves into WB this cycle. 0 while MEM is waiting for an answer (a bubble goes to WB). |
 | `mem_pc` | out | 32 | Passed on from `ex_mem_pc`. |
 | `mem_rd_addr` | out | 5 | Passed on. |
-| `mem_reg_write` | out | 1 | Passed on. |
-| `mem_wb_sel` | out | 2 | Passed on. Forced to 00 (ALU) for an SC that fails without a memory access (result is in `mem_alu_result`). |
-| `mem_alu_result` | out | 32 | Passed on from `ex_mem_alu_result`. For a failed SC: the value 1. |
-| `mem_lsu_op` | out | 1 | 1 = this instruction has a memory response coming in the WB cycle. WB must wait for `lsu_wb_rvalid`. |
-| `mem_exc_valid` | out | 1 | 1 = this instruction has an exception found up to and including MEM. |
-| `mem_exc_cause` | out | 5 | Cause number (see section 7). |
-| `mem_exc_tval` | out | 32 | Value for `mtval` (see section 7). |
+| `mem_reg_write` | out | 1 | Passed on. Forced to 0 when the instruction has an exception. |
+| `mem_wb_sel` | out | 2 | Passed on. |
+| `mem_alu_result` | out | 32 | Passed on from `ex_mem_alu_result`. |
+| `mem_load_data` | out | 32 | Final 32-bit LSU value: the aligned and extended load data, the old memory value for an AMO, 0 for a successful SC, 1 for a failed SC. |
+| `mem_exc_valid`, `mem_exc_cause`, `mem_exc_tval`, `mem_exc_vec` | out | 1, 5, 32, 1 | The exception found up to and including MEM, now with bus errors, timeouts and 2-bit ECC errors (section 7). |
+| `mem_ecall`, `mem_ebreak`, `mem_mret`, `mem_wfi`, `mem_csr_status` | out | 1 each | Passed on. |
 
-### 3.5 To the WB stage (response side, combinational in the WB cycle)
+### 3.5 Response rules
 
-The load data does **not** go through the MEM/WB register. It comes from memory during the WB cycle, goes through the
-Load Aligner, and goes straight to the WB write mux and to the EX forwarding mux.
+- The answer arrives while the instruction is in **MEM**. If it is late, `lsu_resp_stall` = 1 and nothing moves into WB.
+- An error in the answer becomes `mem_exc_valid` = 1 in the same cycle, with cause 5 (load access fault) or 7 (store/AMO
+  access fault) and the address of the part that failed. WB never sees a late error.
 
-| Signal | Dir | Width | Description |
-|---|---|---|---|
-| `lsu_wb_rvalid` | out | 1 | 1 = the last response of the instruction in WB arrived this cycle (for a split access: the second one). |
-| `lsu_wb_rdata` | out | 32 | Final 32-bit value for rd: the aligned and extended load data, the old memory value for an AMO, or 0 for a successful SC. Valid when `lsu_wb_rvalid` = 1. |
-| `lsu_wb_err` | out | 1 | 1 = the memory answered with an error (bus error, timeout, 2-bit ECC error). Valid when `lsu_wb_rvalid` = 1. |
-| `lsu_wb_err_cause` | out | 5 | 5 (load access fault) or 7 (store/AMO access fault). |
-| `lsu_wb_err_tval` | out | 32 | Address of the part that failed. |
-
-### 3.6 Forwarding to EX
+### 3.6 Forwarding to ID
 
 | Signal | Dir | Width | Description |
 |---|---|---|---|
-| `fwd_mem_valid` | out | 1 | 1 = `fwd_mem_data` can be used by EX. Equals `ex_mem_valid & ex_mem_reg_write & !ex_mem_mem_read & !ex_mem_atomic`. Loads, LR, SC and AMO are excluded because their value only exists in WB (ID's load-use stall, rule H2 in DOC-11-ID, covers them). |
-| `fwd_mem_rd` | out | 5 | Destination register of the instruction in MEM. |
-| `fwd_mem_data` | out | 32 | `ex_mem_alu_result`. |
+| `mem_fwd_valid` | out | 1 | 1 = the instruction in MEM will write rd. Equals `ex_mem_valid & ex_mem_reg_write & ~mem_exc_valid`. Goes to `mem_reg_write` in ID spec 3.1. |
+| `mem_rd` | out | 5 | Destination register of the instruction in MEM. |
+| `mem_result` | out | 32 | `ex_mem_wb_sel` = 01 ? `mem_load_data` : `ex_mem_alu_result`. Loads, LR, SC and AMO are included. While their answer is late, `lsu_resp_stall` holds ID, so ID never uses a wrong value. |
 
-The forward from WB to EX is driven by the WB stage. For loads it must use `lsu_wb_rdata` (not the MEM/WB register).
+The forward from WB to ID is driven by the WB stage.
 
 ### 3.7 Pipeline controller
 
 | Signal | Dir | Width | Description |
 |---|---|---|---|
-| `lsu_req_stall` | out | 1 | 1 = the instruction in MEM must stay in MEM next cycle (its last request was not granted yet). The controller holds IF, ID, EX and MEM and sends a bubble into WB. |
-| `lsu_resp_stall` | out | 1 | 1 = the instruction in WB is waiting for its response (`mem_lsu_op` = 1 and no `data_rvalid` this cycle). The controller holds **all** stages. |
-| `lsu_busy` | out | 1 | 1 = the LSU is in the middle of a sequence (split, AMO) or a response is pending. The controller must not take an interrupt while this is 1 (see 8.6). |
-| `flush_mem` | in | 1 | 1 = kill the instruction in MEM this cycle (an older instruction in WB is trapping, or an interrupt is being taken). The LSU must not raise `data_req` for it. |
+| `lsu_req_stall` | out | 1 | 1 = the memory instruction in EX must stay in EX next cycle (its last request was not granted yet). The controller holds IF, ID and EX and sends a bubble into MEM. |
+| `lsu_resp_stall` | out | 1 | 1 = the instruction in MEM is waiting for its answer. The controller holds IF, ID, EX and MEM and sends a bubble into WB. |
+| `lsu_seq_busy` | out | 1 | 1 = the request FSM is not in IDLE (held request, split or AMO in progress). The controller must not accept an interrupt while this is 1 (see 8.6). |
+| `ex_kill` | in | 1 | 1 = an older instruction in MEM or WB has an exception, or is an ECALL, EBREAK, MRET or WFI. The LSU must not start a request. |
+| `ex_flush` | in | 1 | 1 = the instruction in EX is thrown away (trap or interrupt). The LSU must not start a request. |
 | `trap_taken` | in | 1 | 1 = the core takes a trap or interrupt this cycle. Clears the LR/SC reservation. |
 | `mret_done` | in | 1 | 1 = an `mret` (Machine Return) completes this cycle. Clears the reservation. |
 
@@ -540,32 +570,33 @@ These are not LSU ports but the LSU depends on their behaviour.
 
 ### 4.1 Overview table
 
-"Cycle" says when the part does its work: **MEM** = while the instruction is in MEM, **WB** = in the WB cycle.
+"Cycle" says when the part does its work: **EX** = while the instruction is in EX, **MEM** = while it is in MEM.
 
 | Part | Inputs from | What it does | Cycle | Outputs to |
 |---|---|---|---|---|
-| Misalign Detect & Split | EX/MEM (`alu_result`, `mem_size`, `atomic`) | Finds the byte offset, decides 1 or 2 accesses, makes both word addresses and both byte-enable masks, raises "misaligned atomic". Decides the region of each part. | MEM | PMP Check, FSM, Exception |
-| PMP Check | Split (both word addresses), CSR file | Checks each part against the 8 regions with the current privilege. | MEM | FSM (allowed / not), Exception |
-| Store Aligner | EX/MEM (`store_data`, `mem_size`), Split (offset) | Rotates the store data left by `8 × offset` bits. The same rotated word is used for both parts of a split. | MEM | OBI `data_wdata` |
-| Request FSM | everything above, `flush_mem`, OBI `data_gnt`, response side | Decides when to raise `data_req`, which part is sent, holds the request until granted, raises `lsu_req_stall`. | MEM | OBI port, controller |
-| Atomics Unit | `data_rdata`, `store_data`, `amo_op`, reservation | Calculates the new value for AMO; keeps the LR/SC reservation; decides SC success. | MEM (2nd cycle) | OBI `data_wdata`, `data_lock` |
-| Response tracker | OBI `data_rvalid`, `data_rdata`, `data_err` | Remembers what the pending request was (which part, offset, size, sign, address). Stores the first part of a split. | MEM and WB | Load Aligner, Exception |
-| Load Aligner | Response tracker, `data_rdata` | Merges the 2 parts, rotates right by `8 × offset`, keeps byte / half / word, extends with sign or 0. | WB | `lsu_wb_rdata` |
-| Result Bypass & Forward | EX/MEM | Passes the ALU result and control bits on; drives the forward signals. | MEM | MEM/WB, EX |
-| Exception & mtval | Split, PMP, region check, response tracker, EX/MEM `exc_*` | Picks the highest-priority exception and its `mtval`. | MEM and WB | MEM/WB, WB |
+| Misalign Detect & Split | EX (`ex_lsu_addr`, `ex_lsu_size`, `ex_lsu_atomic`) | Finds the byte offset, decides 1 or 2 accesses, makes both word addresses and both byte-enable masks, raises "misaligned atomic". Decides the region of each part. | EX | PMP Check, FSM, Exception |
+| PMP Check | Split (both word addresses), CSR file | Checks each part against the 8 regions with the current privilege. | EX | FSM (allowed / not), Exception |
+| Store Aligner | EX (`ex_lsu_wdata`, `ex_lsu_size`), Split (offset) | Rotates the store data left by `8 × offset` bits. The same rotated word is used for both parts of a split. | EX | OBI `data_wdata` |
+| Request FSM | everything above, `ex_kill`, `ex_flush`, OBI `data_gnt`, response side | Decides when to raise `data_req`, which part is sent, holds the request until granted, raises `lsu_req_stall`. | EX | OBI port, controller |
+| Atomics Unit | `data_rdata`, `store_data`, `amo_op`, reservation | Calculates the new value for AMO; keeps the LR/SC reservation; decides SC success. | EX (2nd cycle) | OBI `data_wdata`, `data_lock` |
+| Response tracker | OBI `data_rvalid`, `data_rdata`, `data_err` | Remembers what the pending request was (which part, offset, size, sign, address). Stores the first part of a split. | EX and MEM | Load Aligner, Exception |
+| Load Aligner | Response tracker, `data_rdata` | Merges the 2 parts, rotates right by `8 × offset`, keeps byte / half / word, extends with sign or 0. | MEM | `mem_load_data`, `mem_result` |
+| Result Bypass & Forward | EX/MEM, Load Aligner | Passes the ALU result and control bits on; drives the forward signals. | MEM | MEM/WB, ID |
+| Exception & mtval | Split, PMP, region check, response tracker, EX/MEM `exc_*` | Picks the highest-priority exception and its `mtval`. | EX and MEM | EX/MEM, MEM/WB |
 
 ### 4.2 Misalign Detect & Split (exact rules)
 
 ```
-offset  = alu_result[1:0]
+addr    = ex_lsu_addr,  mem_size = ex_lsu_size,  atomic = ex_lsu_atomic
+offset  = addr[1:0]
 nbytes  = (mem_size == 2'b00) ? 1 : (mem_size == 2'b01) ? 2 : 4
 crosses = (offset + nbytes) > 4                       // needs 2 accesses
 
 be_full = (mem_size == 2'b00) ? 4'b0001 : (mem_size == 2'b01) ? 4'b0011 : 4'b1111
 be_wide = {4'b0000, be_full} << offset                // 8 bits: low 4 = part 1, high 4 = part 2
 
-part1_addr = {alu_result[31:2], 2'b00}                part1_be = be_wide[3:0]
-part2_addr = {alu_result[31:2] + 30'd1, 2'b00}        part2_be = be_wide[7:4]     // only if crosses
+part1_addr = {addr[31:2], 2'b00}                part1_be = be_wide[3:0]
+part2_addr = {addr[31:2] + 30'd1, 2'b00}        part2_be = be_wide[7:4]     // only if crosses
 
 misaligned_atomic = atomic && (offset != 2'b00)       // atomics are always word size
 ```
@@ -579,8 +610,10 @@ Every case:
 | word | 1111 | 1110 + 0001 (split) | 1100 + 0011 (split) | 1000 + 0111 (split) |
 
 Region rules (checked here, before any request):
-- Both parts must be in the **same region** (DTCM, SRAM, peripherals or "other"). If not: access fault.
-- A split access to the **peripheral** range: access fault (no split on peripherals).
+- The regions are: DTCM, ITCM, boot ROM, SRAM, flash and peripherals. Any other address: access fault.
+- Both parts must be in the **same region**. If not: access fault.
+- **Any misaligned** access to the **peripheral** range, split or not: access fault.
+- A store to the **boot ROM** or the **flash** range: access fault (read only).
 - An atomic to anything except DTCM or SRAM: access fault.
 
 ### 4.3 Store Aligner
@@ -616,23 +649,24 @@ result   = mem_size == byte : {unsigned ? 24'b0 : {24{shifted[7]}},  shifted[7:0
 ```
 
 `mask(be)` turns each enable bit into 8 bits (for example `1100` → `0xFFFF0000`).
-For AMO the result is the saved old value; for SC it is 0 (success).
+For AMO the result is the saved old value; for SC it is 0 (success) or 1 (fail, `sc_fail_q`).
 
 ### 4.5 Response tracker (the LSU's own small register)
 
-This register belongs to the LSU, not to the MEM/WB pipeline register. It holds what the response side needs:
+This register belongs to the LSU, not to the EX/MEM pipeline register. It holds what the response side needs:
 
 | Field | Width | Meaning |
 |---|---|---|
 | `pend_q` | 1 | 1 = a request was granted and its answer has not come yet. |
-| `last_q` | 1 | 1 = the pending answer is the last one of the instruction (goes to WB). 0 = first part of a split, or AMO read. |
+| `last_q` | 1 | 1 = the pending answer is the last one of the instruction (the instruction is in MEM). 0 = first part of a split, or AMO read. |
 | `we_q` | 1 | The pending request was a write. |
 | `offset_q`, `size_q`, `unsigned_q` | 2, 2, 1 | For the Load Aligner. |
 | `be1_q`, `be2_q` | 4, 4 | Byte masks for merging. |
 | `addr_q` | 32 | Address of the pending part (for `mtval` if it fails). |
 | `is_store_q` | 1 | Picks cause 5 or 7 on an error. |
 | `merge_buf_q` | 32 | First part of a split load, or the old value of an AMO. |
-| `err1_q` | 1 | First part of a split came back with an error. |
+| `err1_q` | 1 | The first part of a split, or the read of an AMO, came back with an error. |
+| `sc_fail_q` | 1 | The SC failed without a request: the result for rd is 1. |
 
 ### 4.6 Atomics Unit
 
@@ -646,19 +680,19 @@ Reservation cleared by: any SC, `trap_taken`, `mret_done`, reset.
 
 ### 4.7 Exception & mtval
 
-See section 7 for the full list and priority. The block has two outputs: one at the end of MEM (`mem_exc_*`, for
-rule violations found before any request) and one in WB (`lsu_wb_err*`, for errors in the answer).
+See section 7 for the full list and priority. The block has two outputs: one in EX (`lsu_ex_exc_*`, for
+rule violations found before any request) and one in MEM (merged into `mem_exc_*`, for errors in the answer).
 
 ---
 
 ## 5. State machines
 
-### 5.1 Request FSM (MEM side)
+### 5.1 Request FSM (EX side)
 
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE
-    IDLE --> IDLE : no memory op / exception / flush_mem
+    IDLE --> IDLE : no memory op / exception / killed
     IDLE --> IDLE : single access granted
     IDLE --> REQ1 : request raised, data_gnt = 0
     IDLE --> REQ2 : split, part 1 granted
@@ -677,25 +711,25 @@ stateDiagram-v2
 
 | State | `data_req` | What is sent | `lsu_req_stall` | Leaves when |
 |---|---|---|---|---|
-| IDLE | 1 if `start` (below) | part 1 (or AMO read) | 1 if `start`, unless it is a single access and granted now. 0 when there is no memory op, or the instruction is flushed or has a rule fault (it goes to WB with its exception). | as in the diagram |
+| IDLE | 1 if `start` (below) | part 1 (or AMO read) | 1 if `start`, unless it is a single access and granted now. 0 when there is no memory op, or the instruction is killed or has a rule fault (it goes to MEM with its exception). | as in the diagram |
 | REQ1 | 1 (must stay 1) | part 1 (or AMO read), unchanged | 1 unless granted now and single | `data_gnt` = 1 |
 | REQ2 | 1 once `!pend_q` or part-1 answer arrives now without error | part 2 | 1 unless part 2 granted now | part 2 granted, or part-1 error |
 | AMO_WR | 1 once the read answer arrives now without error | write of `op(old, rs2)` | 1 unless granted now | write granted, or read error |
 
 ```
-start = ex_mem_valid && (mem_read || mem_write) && !ex_mem_exc_valid
+start = ex_lsu_valid && (ex_lsu_read || ex_lsu_write)
         && !rule_fault            // misaligned atomic, region rules, PMP fail, SC without reservation
-        && !flush_mem
+        && !ex_kill && !ex_flush
         && (!pend_q || data_rvalid)              // at most 1 pending answer
         && !(data_rvalid && data_err)            // an older access is failing right now
 ```
 
 **Why a raised request is never dropped:** the OBI rules say that once `data_req` is 1, it must stay 1 with the same
 address and data until `data_gnt`. To make this safe, `start` only becomes 1 when nothing older can still trap:
-older memory answers are back (or arriving now without error), and the controller is not flushing MEM. After that
-the only thing that could interrupt is an interrupt, and the controller waits for `lsu_busy` = 0 (section 8.6).
+older memory answers are back (or arriving now without error), and the controller is not killing EX. After that
+the only thing that could stop it is an interrupt, and the controller waits for `lsu_seq_busy` = 0 (section 8.6).
 
-### 5.2 Response tracker (WB side)
+### 5.2 Response tracker (MEM side)
 
 ```mermaid
 stateDiagram-v2
@@ -715,8 +749,8 @@ stateDiagram-v2
 ```
 
 `HOLD` means the first answer is saved but the second request has not been granted yet (for example the DTCM is
-doing an RMW). In `WAIT_LAST`, a `data_rvalid` makes `lsu_wb_rvalid` = 1 and the Load Aligner output is written by WB in that same
-cycle.
+doing an RMW). In `WAIT_LAST`, a `data_rvalid` ends `lsu_resp_stall`: the Load Aligner output is forwarded to ID and stored in the MEM/WB
+register in that same cycle. WB writes it to rd one cycle later.
 
 ---
 
@@ -730,22 +764,22 @@ peripheral range.
 
 ![aligned load](wave/01_load_aligned_dtcm.svg)
 
-Cycle 1: LW is in MEM, sends the request, the DTCM grants it at once. Cycle 2: LW is in WB, the data comes back, the
-Load Aligner gives the final value, WB writes x5. No stall. If the next instruction needs x5, ID inserts one bubble
-(load-use stall) and the value is forwarded from WB.
+Cycle 1: LW is in EX, sends the request, the DTCM grants it at once. Cycle 2: LW is in MEM, the data comes back and the
+Load Aligner gives the final value. WB writes x5 in cycle 3. No stall. If the next instruction needs x5, ID inserts one
+bubble (load-use stall) and takes the value from MEM in cycle 2.
 
 ### 6.2 Aligned store (SW) to the DTCM
 
 ![aligned store](wave/02_store_aligned_dtcm.svg)
 
-Same as the load. The DTCM answers the write with `data_rvalid` in WB, so a write error is reported precisely.
+Same as the load. The DTCM answers the write with `data_rvalid` in MEM, so a write error is reported precisely.
 
 ### 6.3 Misaligned load that crosses a word
 
 ![split load](wave/03_load_split_dtcm.svg)
 
-Cycle 1: part 1 (bytes 2-3 of word A). `lsu_req_stall` = 1, so the LW stays in MEM. Cycle 2: part 2 (bytes 0-1 of
-word A+4) is sent, and part 1's data comes back into `merge_buf_q`. Cycle 3: LW is in WB, part 2's data comes
+Cycle 1: part 1 (bytes 2-3 of word A). `lsu_req_stall` = 1, so the LW stays in EX. Cycle 2: part 2 (bytes 0-1 of
+word A+4) is sent, and part 1's data comes back into `merge_buf_q`. Cycle 3: LW is in MEM, part 2's data comes
 back and is merged. Cost: +1 cycle.
 
 ### 6.4 SB / SH to the DTCM (ECC read-modify-write)
@@ -761,14 +795,14 @@ holds the request (REQ1). Cost: +1 cycle.
 ![AMO](wave/05_amo_dtcm.svg)
 
 Cycle 1: read with `data_lock` = 1. Cycle 2: the old value comes back, the AMO ALU adds x7, the write is sent in the
-same cycle, still locked. The old value is saved in `merge_buf_q` and goes to rd in WB (cycle 3).
+same cycle, still locked. The old value is saved in `merge_buf_q` and is the result in MEM (cycle 3).
 
 ### 6.6 Load over AHB-Lite with wait states
 
 ![AHB wait states](wave/06_load_ahb_wait.svg)
 
 Cycle 1: the bridge puts the address on AHB (address phase) and grants. Cycles 2-3: the SRAM holds `HREADY` = 0.
-The LW is in WB waiting, so `lsu_resp_stall` = 1 and the whole pipeline is frozen. Cycle 4: `HREADY` = 1, the data
+The LW is in MEM waiting, so `lsu_resp_stall` = 1: IF, ID, EX and MEM are held and WB gets bubbles. Cycle 4: `HREADY` = 1, the data
 arrives. The bridge counts wait cycles; at 16 it gives up and returns `data_err` = 1.
 
 ### 6.7 Bus error on a store
@@ -776,9 +810,9 @@ arrives. The bridge counts wait cycles; at 16 it gives up and returns `data_err`
 ![bus error](wave/07_bus_error.svg)
 
 AHB-Lite signals an error with 2 cycles of `HRESP` = 1 (first with `HREADY` = 0, then with `HREADY` = 1). In cycle 3
-the bridge returns `data_rvalid` and `data_err`. The SW is in WB, so WB takes a store access fault (cause 7, `mtval`
-= P). In the same cycle the younger LW in MEM does **not** raise `data_req` (`start` is blocked by `data_err` and by
-`flush_mem`), so it has no side effect.
+the bridge returns `data_rvalid` and `data_err`. The SW is in MEM, so its exception (cause 7, `mtval`
+= P) goes into the MEM/WB register and WB takes the trap in cycle 4. In cycle 3 the younger LW in EX does **not** raise
+`data_req` (`start` is blocked by `data_err` and by `ex_kill`), so it has no side effect.
 
 ---
 
@@ -788,23 +822,23 @@ the bridge returns `data_rvalid` and `data_err`. The SW is in WB, so WB takes a 
 
 | Cause | Name | When | `mtval` | Found in |
 |---|---|---|---|---|
-| 4 | Load address misaligned | LR.W with address not a multiple of 4 | the address | MEM |
-| 6 | Store/AMO address misaligned | SC.W or AMO*.W with address not a multiple of 4 | the address | MEM |
-| 5 | Load access fault | Load or LR: split crosses regions, split to peripherals, LR to peripherals, PMP fail | address of the part that fails (section 7.3) | MEM |
-| 7 | Store/AMO access fault | Store, SC or AMO: same rules as above | address of the part that fails | MEM |
-| 5 | Load access fault | Load or LR: bus error, bus timeout, 2-bit ECC error | address of the part that failed | WB |
-| 7 | Store/AMO access fault | Store, SC or AMO: bus error, timeout, 2-bit ECC error (also during the DTCM RMW read) | address of the part that failed | WB |
-| none | SC fails | Reservation missing or address different | none: rd = 1, no trap | MEM |
+| 4 | Load address misaligned | LR.W with address not a multiple of 4 | the address | EX |
+| 6 | Store/AMO address misaligned | SC.W or AMO*.W with address not a multiple of 4 | the address | EX |
+| 5 | Load access fault | Load or LR: split crosses regions, address in no region, misaligned to peripherals, LR to anything except DTCM or SRAM, PMP fail | address of the part that fails (section 7.3) | EX |
+| 7 | Store/AMO access fault | Store, SC or AMO: same rules as above, plus any store to boot ROM or flash | address of the part that fails | EX |
+| 5 | Load access fault | Load or LR: bus error, bus timeout, 2-bit ECC error | address of the part that failed | MEM |
+| 7 | Store/AMO access fault | Store, SC or AMO: bus error, timeout, 2-bit ECC error (also during the read of an RMW) | address of the part that failed | MEM |
+| none | SC fails | Reservation missing or address different | none: rd = 1, no trap | EX |
 | none | 1-bit ECC error | Corrected by the DTCM wrapper | none: reported to the safety island only | (DTCM) |
 
 An AMO that fails on its read is a **store/AMO** fault (cause 7), as the RISC-V standard requires.
 
 ### 7.2 Priority (one instruction, highest first)
 
-1. Exception from an earlier stage (`ex_mem_exc_valid`): passed on unchanged, no request.
+1. Exception from an earlier stage (`exc_valid` from ID): passed on unchanged by EX, no request.
 2. Misaligned atomic (cause 4 / 6).
-3. Access fault from a rule check in MEM (cause 5 / 7): region rules, then PMP part 1, then PMP part 2.
-4. Access fault from the answer in WB (cause 5 / 7): part 1 first, then part 2.
+3. Access fault from a rule check in EX (cause 5 / 7): region rules, then PMP part 1, then PMP part 2.
+4. Access fault from the answer in MEM (cause 5 / 7): part 1 first, then part 2.
 
 The RISC-V standard lets misaligned come before or after access faults. We put it first because it needs no
 address decoding.
@@ -813,7 +847,7 @@ address decoding.
 
 The RISC-V privileged standard says that if a split access faults, `mtval` holds the address of the **part** that
 caused the fault. So:
-- part 1 fails: `mtval` = the original address (`alu_result`);
+- part 1 fails: `mtval` = the original address (`ex_lsu_addr`);
 - part 2 fails: `mtval` = `part2_addr` (start of the next word).
 
 ---
@@ -824,12 +858,12 @@ caused the fault. So:
 |---|---|---|
 | 8.1 | A load to x0 | The access still happens (a load from a peripheral can have a side effect). `reg_write` is 0, so nothing is written. |
 | 8.2 | Back-to-back loads to the DTCM | Full speed: the second request goes out in the same cycle as the first answer arrives (`!pend_q \|\| data_rvalid`). |
-| 8.3 | Load followed by an instruction that uses its result | ID adds 1 bubble (load-use stall, DOC-11-ID rule H2); the value is forwarded from WB using `lsu_wb_rdata`. |
+| 8.3 | Load followed by an instruction that uses its result | ID adds 1 bubble (load-use stall, DOC-11-ID section 8.1); the value is forwarded from MEM to ID on `mem_result`. |
 | 8.4 | Store followed by a load to the same address | Correct without extra logic: there is only 1 pending access and they are done in order. |
-| 8.5 | Split store: part 2 gets a bus or ECC error | Part 1 is already written. The trap is still precise (taken in WB, `mtval` = part 2 address), but memory is partly updated. The RISC-V standard allows this. Software should not rely on misaligned stores to SRAM being all-or-nothing. |
-| 8.6 | Interrupt arrives in the middle of a split or AMO | Not taken until `lsu_busy` = 0. Worst extra delay: 2 accesses × (1 + 16-cycle bus limit), well inside the 1 µs (100 cycles) interrupt target. |
-| 8.7 | Trap in WB in the same cycle MEM wants to start a request | `flush_mem` = 1 blocks `start`. No request is sent. |
-| 8.8 | Older access returns an error in the same cycle MEM wants to start | `start` is also blocked by `data_rvalid && data_err` directly, so this does not depend on the controller's timing. |
+| 8.5 | Split store: part 2 gets a bus or ECC error | Part 1 is already written. The trap is still precise (tagged in MEM, taken in WB, `mtval` = part 2 address), but memory is partly updated. The RISC-V standard allows this. Software should not rely on misaligned stores to SRAM being all-or-nothing. |
+| 8.6 | Interrupt arrives in the middle of a request sequence (held request, split or AMO) | Not accepted while `lsu_seq_busy` = 1; the access finishes and the interrupt stops the next instruction. An answer that is only pending in MEM does not block it: the controller lets MEM and WB finish (DOC-11-CTRL). Worst extra delay: 2 accesses × (1 + 16-cycle bus limit), well inside the 1 µs (100 cycles) interrupt target. |
+| 8.7 | An older instruction in MEM or WB is trapping (or is an MRET or WFI) while EX wants to start a request | `ex_kill` = 1 blocks `start`. No request is sent. |
+| 8.8 | Older access returns an error in the same cycle EX wants to start | `start` is also blocked by `data_rvalid && data_err` directly, so this does not depend on the controller's timing. |
 | 8.9 | Split that wraps around address 0xFFFF_FFFC | Part 2 address becomes 0x0000_0000, a different region: access fault before any request. |
 | 8.10 | Split that crosses from the end of the DTCM into the next region | Access fault (both parts must be in the same region). |
 | 8.11 | Misaligned access inside one word (LH/SH at offset 1) | One access with `be` = 0110. On AHB the bridge reads the whole word (load) or makes 2 byte writes (store). |
@@ -840,10 +874,12 @@ caused the fault. So:
 | 8.16 | SC without a previous LR, or after an interrupt | Reservation is invalid: no request, rd = 1. |
 | 8.17 | LR / SC on a buffer the DMA also writes | Not detected (the reservation only watches the core). Software must not use LR/SC on DMA buffers. |
 | 8.18 | Atomic to a peripheral | Access fault (cause 5 for LR, 7 for SC/AMO), no request. |
-| 8.19 | A bubble (`ex_mem_valid` = 0) | No request, no stall, no forward. |
-| 8.20 | Reset while a request is pending | Synchronous reset clears the FSM and the tracker. The DTCM and the bridge must also be reset in the same cycle. |
-| 8.21 | Instruction with an earlier exception (for example illegal) | No request. The exception passes on to WB. |
+| 8.19 | A bubble (`ex_lsu_valid` = 0) | No request, no stall, no forward. |
+| 8.20 | Reset while a request is pending | Reset clears the FSM and the tracker. The DTCM and the bridge must also be reset in the same cycle. |
+| 8.21 | Instruction with an earlier exception (for example illegal) | `ex_lsu_valid` = 0: no request. The exception passes on to WB. |
 | 8.22 | M-mode code with MPRV = 1 | PMP checks use the privilege in MPP, not the current mode. |
+| 8.23 | IF and the LSU use the ITCM or boot ROM in the same cycle | The LSU wins. IF sees `itcm_gnt_i` = 0 and asks again next cycle: fetch loses 1 cycle per conflict (IF spec, R2). |
+| 8.24 | Code is written to the ITCM and then run | Software executes `fence.i` after the last store. The store was granted before `fence.i` enters EX, so the refetch sees the new code. |
 
 ---
 
@@ -859,7 +895,8 @@ caused the fault. So:
 - [ ] Back-to-back loads, back-to-back stores, store then load to the same address, load-use.
 - [ ] AHB wait states 0 to 15 and exactly 16 (timeout).
 - [ ] `HRESP` error on load, store, split part 1, split part 2.
-- [ ] Split crossing regions, split to peripherals, wrap-around at 0xFFFF_FFFC.
+- [ ] Split crossing regions, every misaligned access to peripherals (split or not), wrap-around at 0xFFFF_FFFC.
+- [ ] ITCM reads and writes from the LSU while IF fetches from the ITCM; reads from boot ROM and flash; stores to both fault.
 - [ ] Trap or interrupt in every FSM state (check that no request is dropped and no extra request is sent).
 - [ ] Every AMO op, LR/SC success, SC fail (no LR, wrong address, after an interrupt, after `mret`),
       atomic to peripherals, misaligned atomic.
@@ -872,9 +909,9 @@ caused the fault. So:
 - [ ] At most 1 pending answer: never `pend_q && data_req && data_gnt && !data_rvalid`.
 - [ ] `data_be` is never 0000 and is always a run of neighbouring 1s.
 - [ ] `data_addr[1:0]` is always 00.
-- [ ] No request when `ex_mem_exc_valid`, `flush_mem` (in IDLE) or `!ex_mem_valid`.
-- [ ] `lsu_busy` is 0 whenever the controller takes an interrupt.
-- [ ] Reset: after `rst_n` goes low, FSM = IDLE and `pend_q` = 0 on the next cycle.
+- [ ] No request when `ex_kill` or `ex_flush` (in IDLE) or `!ex_lsu_valid`.
+- [ ] `lsu_seq_busy` is 0 whenever the controller accepts an interrupt.
+- [ ] Reset: while `rst_ni` is low, FSM = IDLE and `pend_q` = 0.
 - [ ] `data_lock` is 1 on both the read and the write of an AMO and 0 after.
 
 ### 9.3 Coverage
@@ -900,14 +937,14 @@ caused the fault. So:
 | # | Item | Why it matters | Who / when |
 |---|---|---|---|
 | 1 | **Memory map** (base addresses of ITCM, DTCM, SRAM, peripherals) | Needed for the region decode and the parameters in 3.1. | Team, before RTL |
-| 2 | **Pipeline register agreement** with EX and WB owners: the field list in 3.3 / 3.4, `wb_sel` encoding, how earlier exceptions travel (`ex_mem_exc_*`). This document proposes that the LSU owns its response tracker (4.5) and the pipeline registers carry only the fields in 3.3 / 3.4. | EX, MEM and WB must use the same names and widths. | Stage owners |
-| 3 | **Block diagram update**: PMP Check and Atomics Unit are now in v1 (draw them solid, not dashed); load data goes from the Load Aligner to the WB write mux in the WB cycle, not into the MEM/WB register; the response tracker and the two stall outputs should be drawn. | Keep the drawing and the text the same. | Mohamed |
-| 4 | **Can the LSU read the ITCM?** (constant tables placed with the code, or writing code at boot) | If yes, the demux needs an ITCM branch and the ITCM needs a second port or arbitration. | Team |
+| 2 | **Pipeline registers**: closed 2026-12-21. The field lists in 3.3 and 3.4 match EX spec 3.5 and WB spec 1.4. The LSU owns its response tracker (4.5). | EX, MEM and WB must use the same names and widths. | Closed |
+| 3 | **Block diagram update**: closed 2026-12-21. | Keep the drawing and the text the same. | Closed |
+| 4 | **Can the LSU reach the ITCM?** Closed 2026-12-21: yes, read and write, through a shared port with LSU priority (1.4). It can also read the boot ROM and the flash. | Boot code must be able to copy code into the ITCM. | Closed |
 | 5 | **ECC scrubbing**: should a corrected 1-bit error be written back automatically? | Without it, a second flip in the same word becomes an uncorrectable 2-bit error. | Safety owner |
 | 6 | **Ending a hung AHB transfer**: the bridge reports an error after 16 cycles, but the AHB-Lite slave still holds the bus. The bus fabric needs its own timeout or a default slave. | Otherwise the next bus access hangs. | Bus owner |
-| 7 | **PMP timing**: is the check in MEM fast enough for 100 / 200 MHz? Fallback: move it to the end of EX. | Clock target. | After first synthesis |
+| 7 | **Request path timing**: do the EX address adder, the PMP check and the memory address fit in one cycle at 100 / 200 MHz? Fallback: decision 6, option A (request in MEM, load-use 2 cycles). | Clock target. | After first synthesis |
 | 8 | **Peripheral access sizes**: do APB peripherals accept byte and half-word accesses, or words only? | If words only, SB/SH to peripherals should fault. | Peripheral owners |
-| 9 | **Load to store-data forwarding** (DOC-11-ID rule H8) | Saves 1 cycle in copy loops; adds a mux in MEM. | After v1 |
+| 9 | **Load to store-data forwarding** | Saves 1 cycle in copy loops; needs the store data one stage later. | After v1 |
 | 10 | **ECC on the SRAM**? | If yes, the SRAM controller needs the same RMW for byte writes. | Team |
 | 11 | **DMA and LR/SC**: should a DMA write to the reserved word clear the reservation? | Today it does not (8.17). | After v1 |
 | 12 | **WCET table**: worst-case wait states for every AHB slave. | Needed by real-time software. | Bus and peripheral owners |
@@ -925,7 +962,8 @@ caused the fault. So:
 | OpenHW CV32E40P and CV32E40S user manuals and RTL (`cv32e40p_load_store_unit.sv`) | Request/response split across stages, misaligned split |
 | lowRISC Ibex RTL (`ibex_load_store_unit.sv`) | Misaligned handling, word address + byte enables |
 | lowRISC OpenTitan `prim_secded_39_32` | SECDED encoder and decoder |
-| DOC-11-ID ([ID (Decode) Stage Specification](<../id-stage/ID (Decode) Stage Specification.md>)) | Load-use stall (H2), forwarding paths |
+| DOC-11-ID ([ID (Decode) Stage Specification](<../id-stage/ID (Decode) Stage Specification.md>)) | Load-use stall (8.1), forwarding paths (7.4) |
+| DOC-11-CTRL ([Pipeline Controller Specification](../pipeline-controller/pipeline_controller.md)) | Stalls, flushes, `ex_kill`, interrupts |
 
 ## Revision history
 
@@ -935,6 +973,7 @@ caused the fault. So:
 | 0.2 | 2026-12-16 | Mohamed Emadeldin | Plain-language rewrite, glossary, section 2 |
 | 0.3 | 2026-12-16 | Mohamed Emadeldin | Sections 3 to 10 (first draft for review) |
 | 0.4 | 2026-12-18 | Mohamed Emadeldin | 1.1 restyled; PMP and atomics moved into v1 in all sections |
+| 0.5 | 2026-12-21 | Mohamed Emadeldin | Conflicts between the stage docs resolved: request in EX and answer in MEM (decision 6), forwarding to ID, LSU path to ITCM, boot ROM and flash, misaligned peripheral accesses always fault, reset style, pipeline register fields |
 
 ## Review and approval
 

@@ -3,15 +3,16 @@
 ```
 Title: IP/System Requirements Specification
 Document ID: DOC-02
-Version: 0.2
+Version: 0.3
 Status: Draft
 Owner: TBD
 Reviewers: TBD
 Approver: TBD
 Applicable IP version/configuration: baseline v0 (RV-RT core, v1 RTL release)
-Last updated: 2026-12-18
+Last updated: 2026-12-21
 Related documents: DOC-01, DOC-03, DOC-13, README.md (RV-RT overview),
-                   DOC-11-ID (ID stage spec), DOC-11-MEM (MEM stage spec),
+                   DOC-11-IF, DOC-11-ID, DOC-11-EX, DOC-11-MEM, DOC-11-WB (stage specs),
+                   DOC-11-CTRL (pipeline controller spec),
                    baseline_spec_working_sheet.xlsx, assumptions-risks.csv
 ```
 
@@ -161,7 +162,7 @@ in before the requirement is verified.
 |---|---|---|---|---|---|---|
 | REQ-CORE-001 | The core **shall** be a **single-issue, in-order, 5-stage** pipeline (IF, ID, EX, MEM, WB). | In-order execution is predictable and small, so WCET can be computed. | Must | Insp, Sim | RTL has 5 stages; retired-instruction order always equals program order in the simulation trace. | D, RM |
 | REQ-CORE-002 | The core **shall not** use branch prediction or speculative execution. Fetch is sequential; a taken branch or jump flushes the younger instructions. | Timing predictability; no speculative side channels. | Must | Insp, SVA | No predictor tables in RTL; an assertion shows no instruction after a taken branch reaches EX before the branch resolves. | D (2026-12-15) |
-| REQ-CORE-003 | Branches and jumps **shall** be resolved in **EX**, with a fixed taken-branch penalty of **2 cycles** and **0 cycles** when not taken. | A fixed penalty is needed for the timing model. | Must | Sim | Measured penalty is exactly 2 / 0 cycles for every branch and jump type. | RM, ID |
+| REQ-CORE-003 | Branches and jumps **shall** be resolved in **EX**, with a fixed taken-branch penalty of **2 cycles**, or **3 cycles** when the target is a 32-bit instruction that is not word-aligned, and **0 cycles** when not taken. | A fixed penalty is needed for the timing model. | Must | Sim | Measured penalty is exactly 2 / 3 / 0 cycles, as stated, for every branch and jump type. | RM, ID, IF (decision D1) |
 | REQ-CORE-004 | The core **shall** forward results to dependent instructions so that only a **load followed by a use** of its result stalls, and that stall **shall** be **1 cycle**. | Keeps the pipeline fast and the stall rules simple. | Must | Sim, Cov | All dependency pairs in a directed test match the expected cycle counts. | ID |
 | REQ-CORE-005 | Every multi-cycle instruction (divide, multiply if multi-cycle, Zfinx operations, AMO, misaligned access) **shall** have a **documented worst-case cycle count**. Exact latencies: TBD. | Real-time software needs a bound for every instruction. | Must | Insp, Sim | The instruction timing table exists, and simulation never exceeds it. | RM |
 | REQ-CORE-006 | A long instruction **shall not** delay interrupt entry beyond the limit in REQ-IRQ-002 (for example, the divider is interruptible or short enough). | Interrupt latency must stay bounded. | Must | Sim | Worst-case IRQ latency with a divide in flight is within REQ-IRQ-002. | RP |
@@ -171,14 +172,14 @@ in before the requirement is verified.
 
 | ID | Requirement | Why | Pri. | Check | Pass when | Src |
 |---|---|---|---|---|---|---|
-| REQ-MEM-001 | **Misaligned** loads and stores **shall** be handled in **hardware** (split into two aligned accesses when they cross a word), not trapped. | Software never needs a trap handler for misaligned data. | Must | Sim, Cov | Every size × offset combination gives the right data; no misaligned trap is raised. | MEM (D1) |
+| REQ-MEM-001 | **Misaligned** loads and stores **shall** be handled in **hardware** (split into two aligned accesses when they cross a word), not trapped. **Exception:** any misaligned access to the **peripheral** range **shall** give an **access fault**. | Software never needs a trap handler for misaligned data. | Must | Sim, Cov | Every size × offset combination in memory gives the right data; no misaligned trap is raised; misaligned peripheral accesses give cause 5 / 7. | MEM (D1) |
 | REQ-MEM-002 | **Misaligned atomic** instructions **shall** raise an address-misaligned exception. | The atomic must be one indivisible access. | Must | Sim | Misaligned LR/SC/AMO trap with the correct cause and `mtval`. | MEM (D3) |
-| REQ-MEM-003 | A load or store to the **DTCM** **shall** take **1 cycle** in MEM when aligned and word-sized; the cycle counts for other cases **shall** match the MEM spec table (section 1.5). | Fixed local-memory latency. | Must | Sim | Measured cycles match the table for every case. | MEM, RM |
+| REQ-MEM-003 | A load or store to the **DTCM** **shall** cause **no stall** when aligned and word-sized (request in EX, answer in MEM); the cycle counts for other cases **shall** match the MEM spec table (section 1.5). | Fixed local-memory latency. | Must | Sim | Measured cycles match the table for every case. | MEM, RM |
 | REQ-MEM-004 | A load or store over **AHB-Lite** **shall** stall while the slave is not ready and **shall** report an **access fault** if the slave returns an error or does not answer within **16 cycles**. | The core must never hang on a broken peripheral. | Must | Sim | Error and timeout cases give load/store access fault (cause 5 / 7). | MEM (D4) |
 | REQ-MEM-005 | A **2-bit (uncorrectable) memory error** on a load **shall** raise a load access fault and be reported to the safety island. | Corrupted data must never be used silently. | Must | Sim, FI | Injected 2-bit error gives the fault and the island sees the error event. | MEM, D |
 
 ### ⚠️ Important notes
-- The **memory map** (base addresses of ITCM, DTCM, SRAM, boot ROM, peripherals) is **not decided yet**. Requirements that need addresses use names, not numbers, until it is.
+- The **memory map** is **not decided yet**. The IF spec **proposes** addresses for the ITCM, boot ROM and flash; DTCM, SRAM and peripherals are still open. Requirements use names, not numbers, until the map is approved.
 - **Load-to-store-data forwarding** is left for after v1 (MEM open item 9); it is not a requirement.
 
 ## ISA, privilege and debug
@@ -207,7 +208,7 @@ in before the requirement is verified.
 
 | ID | Requirement | Why | Pri. | Check | Pass when | Src |
 |---|---|---|---|---|---|---|
-| REQ-BUS-001 | The core's data port **shall** use an **OBI**-style request/grant/response interface, followed by an address demux, a private DTCM port and an **OBI to AHB-Lite bridge**. | Keeps the DTCM private (fixed timing) and the LSU simple. | Must | Insp, Sim | RTL matches the MEM spec structure; protocol assertions pass. | MEM (D5) |
+| REQ-BUS-001 | The core's data port **shall** use an **OBI**-style request/grant/response interface, followed by an address demux, a private DTCM port, a port to the **ITCM and boot ROM**, and an **OBI to AHB-Lite bridge**. | Keeps the DTCM private (fixed timing) and the LSU simple. | Must | Insp, Sim | RTL matches the MEM spec structure; protocol assertions pass. | MEM (D5) |
 | REQ-BUS-002 | The system bus **shall** be **AHB-Lite**; slow peripherals **shall** sit on **APB** behind an AHB to APB bridge. | Simple, small, well known. | Must | Insp, Sim | Bus protocol checkers report no violations in system tests. | D |
 | REQ-BUS-003 | Bus arbitration **shall** be **bounded**: the core has the highest priority, and the camera DMA's bandwidth **should** be limited. | Heavy camera traffic must not delay safety code without limit. | Must | Sim | Worst-case core wait under full DMA load is within the WCET table. | RP |
 | REQ-BUS-004 | The bus fabric **shall** end a hung transfer (default slave or fabric timeout) so the next access does not hang. | The bridge timeout alone does not free the bus. | Must | Sim | After a slave that never answers, the next access completes. | MEM (open 6) |
@@ -220,7 +221,7 @@ in before the requirement is verified.
 | REQ-TST-001 | The core **shall** define interfaces for: instruction memory, data memory, interrupts, timer, clock and reset, debug, and PMP/CSR configuration, listed in the Interface Control Document. | Integration needs one place to look. | Must | Insp | Interface document lists every core port. | RM |
 
 ### ⚠️ Important notes
-- **Open:** can the LSU read the ITCM (constant tables next to code)? If yes, the ITCM needs a second port (MEM open item 4).
+- **Decided 2026-12-21:** the LSU can read and write the **ITCM** and read the **boot ROM** and the **flash**. Boot code needs this to copy the program into the ITCM.
 - **Open:** do APB peripherals accept byte and half-word accesses, or words only? (MEM open item 8.)
 
 ## Performance, power and area
@@ -341,3 +342,4 @@ in before the requirement is verified.
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Mohamed Emadeldin | Skeleton created |
 | 0.2 | 2026-12-18 | Mohamed Emadeldin | Filled all sections from the 2026-12-11 spec decisions, the README, and the ID and MEM stage specs. PMP (8 regions) and A extension in v1; no branch prediction. Glossary added. Owner and Approver set to TBD. |
+| 0.3 | 2026-12-21 | Mohamed Emadeldin | Matched to the resolved conflicts between the stage specs: branch penalty 2 or 3 cycles (REQ-CORE-003), misaligned peripheral access faults (REQ-MEM-001), request in EX and answer in MEM (REQ-MEM-003), ITCM and boot ROM port for data accesses (REQ-BUS-001). |

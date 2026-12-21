@@ -5,7 +5,7 @@
    "wave": "p......"
   },
   {
-   "name": "MEM stage",
+   "name": "EX stage",
    "wave": "x22..2x",
    "data": [
     "LW x5 (SRAM)",
@@ -14,11 +14,18 @@
    ]
   },
   {
-   "name": "WB stage",
+   "name": "MEM stage",
    "wave": "x.2..2x",
    "data": [
     "LW x5 (waiting)",
     "ADD"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x....2x",
+   "data": [
+    "LW x5"
    ]
   },
   {},

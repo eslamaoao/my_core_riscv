@@ -5,7 +5,7 @@
    "wave": "p...."
   },
   {
-   "name": "MEM stage",
+   "name": "EX stage",
    "wave": "x22x.",
    "data": [
     "LW x5,0(x6)",
@@ -13,8 +13,16 @@
    ]
   },
   {
-   "name": "WB stage",
+   "name": "MEM stage",
    "wave": "x.22x",
+   "data": [
+    "LW x5",
+    "ADD"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x..22",
    "data": [
     "LW x5",
     "ADD"
@@ -64,7 +72,7 @@
   },
   {},
   {
-   "name": "lsu_wb_rdata",
+   "name": "mem_load_data",
    "wave": "x.4x.",
    "data": [
     "x5 value"

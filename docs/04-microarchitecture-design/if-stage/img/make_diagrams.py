@@ -2,14 +2,14 @@
 
 One description per diagram produces:
   * a page in AutoRV_IF_stage.drawio (open and edit in draw.io / diagrams.net)
-  * an SVG and a PNG (PNG rendered with headless Microsoft Edge) for the spec doc
+  * an SVG (svg/) and a PNG (this folder, drawn with Pillow) for the spec doc
 """
 import html
 import pathlib
-import subprocess
 
 OUT = pathlib.Path(__file__).resolve().parent
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+FONTS = {False: ('C:/Windows/Fonts/arial.ttf', 'LiberationSans-Regular.ttf'),
+         True: ('C:/Windows/Fonts/arialbd.ttf', 'LiberationSans-Bold.ttf')}
 
 KIND = {
     'outer': ('#f7fbff', '#6c8ebf', False),
@@ -143,7 +143,15 @@ class Dia:
         def font(fs, bold=False):
             k = (round(fs * S), bold)
             if k not in fonts:
-                fonts[k] = ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf' if bold else 'C:/Windows/Fonts/arial.ttf', k[0])
+                # Arial on Windows, Liberation Sans (same letter widths) on Linux
+                for name in FONTS[bold]:
+                    try:
+                        fonts[k] = ImageFont.truetype(name, k[0])
+                        break
+                    except OSError:
+                        continue
+                else:
+                    raise OSError('No usable font found, see FONTS')
             return fonts[k]
 
         def P(x, y):
@@ -448,7 +456,7 @@ def rows_page(name, ttl, sub, header, rows, arrows, bw=700, legend_extra=''):
 # =====================================================================
 def top_level():
     d = Dia('1 Top level', 1960, 1060)
-    title(d, 'Figure 1. AutoRV IF stage: top-level block diagram',
+    title(d, 'Figure 1. RV-RT IF stage: top-level block diagram',
           'Top lane: pick the next address, check it, send it to memory.   Bottom lane: turn the returned words into instructions for ID.')
 
     def tag(x, y, w, text, ax, down=True):
@@ -464,9 +472,9 @@ def top_level():
 
     # outside blocks
     d.box(470, 72, 210, 56, ['CSR file (outside IF)', 'priv_mode, pmpcfg, pmpaddr'], kind='ext', fs=11.5)
-    d.box(1790, 245, 150, 70, ['ITCM 128 KB', 'ECC + port arbiter'], kind='ext', fs=11.5)
+    d.box(1790, 245, 150, 70, ['ITCM 128 KB', '+ boot ROM', 'ECC + port arbiter'], kind='ext', fs=11.5)
     d.box(1790, 355, 150, 90, ['QSPI flash', 'controller'], kind='ext', fs=11.5)
-    d.box(1790, 640, 150, 110, ['ID stage', '(Islam)'], kind='ext', fs=12)
+    d.box(1790, 640, 150, 110, ['ID stage'], kind='ext', fs=12)
 
     # request-side blocks
     d.box(230, 245, 180, 160, ['B1', 'Next-address logic', '', 'chooses fa_addr,', 'holds fetch_addr'], kind='block')
@@ -508,7 +516,7 @@ def top_level():
 
     # B2/B3 -> B4
     d.wire([(640, 280), (730, 280)]); d.label(646, 274, 'pmp_allow', fs=10.5)
-    d.wire([(640, 380), (730, 380)]); d.label(646, 372, 'dec_itcm,', fs=10.5); d.label(646, 396, 'dec_flash', fs=10.5)
+    d.wire([(640, 380), (730, 380)]); d.label(646, 358, 'dec_rom,', fs=10.5); d.label(646, 372, 'dec_itcm,', fs=10.5); d.label(646, 396, 'dec_flash', fs=10.5)
 
     # B4 <-> B5 / B6
     d.wire([(900, 260), (1060, 260)]); d.label(906, 254, 'req, kill', fs=10.5)
@@ -517,7 +525,7 @@ def top_level():
     d.wire([(1060, 430), (900, 430)]); d.label(906, 424, 'gnt, rvalid, rdata, err, busy', fs=10.5)
 
     # B5 -> ITCM, B6 -> QSPI
-    d.wire([(1220, 260), (1790, 260)]); d.label(1240, 254, 'itcm_req_o, itcm_addr_o[14:0], itcm_kill_o', fs=10.5)
+    d.wire([(1220, 260), (1790, 260)]); d.label(1240, 254, 'itcm_req_o, itcm_addr_o[14:0], itcm_rom_sel_o, itcm_kill_o', fs=10.5)
     d.wire([(1790, 298), (1220, 298)]); d.label(1240, 292, 'itcm_gnt_i, itcm_rvalid_i, itcm_rdata_i[31:0], itcm_err_i', fs=10.5)
     d.wire([(1220, 375), (1790, 375)]); d.label(1240, 369, 'qspi_req_o, qspi_addr_o[31:0]', fs=10.5)
     d.wire([(1790, 425), (1220, 425)]); d.label(1240, 419, 'qspi_gnt_i, qspi_rvalid_i, qspi_rdata_i[31:0], qspi_err_i', fs=10.5)
@@ -609,22 +617,22 @@ def b1():
 # Page 3: B2
 # =====================================================================
 def b2():
-    bx, by, bw, bh = 440, 90, 520, 200
+    bx, by, bw, bh = 440, 90, 520, 282
     d = Dia('B2 Decoder', bx + bw + 430, by + bh + 90)
-    title(d, 'Figure 3. B2 address decoder', 'Two comparators on the upper address bits; no state.')
+    title(d, 'Figure 3. B2 address decoder', 'Three comparators on the upper address bits; no state.')
     d.box(bx, by, bw, bh, ['B2 Address decoder'], kind='outer', align='left', fs=13)
     X = lambda v: bx + v
     Y = lambda v: by + v
-    d.box(X(200), Y(40), 250, 56, ['fa_addr[31:17] == 15\'h0800', 'ITCM 0x1000_0000 to 0x1001_FFFF'], kind='logic', fs=11.5)
-    d.box(X(200), Y(122), 250, 56, ['fa_addr[31:24] == 8\'h60', 'Flash 0x6000_0000 to 0x60FF_FFFF'], kind='logic', fs=11.5)
-    d.wire([(bx - 60, Y(110)), (X(120), Y(110))], arrow=False); in_port(d, bx, Y(110), 'fa_addr [31:0]  (B1)')
-    d.dot(X(120), Y(110))
-    d.wire([(X(120), Y(68)), (X(120), Y(150))], arrow=False)
-    d.wire([(X(120), Y(68)), (X(200), Y(68))])
-    d.wire([(X(120), Y(150)), (X(200), Y(150))])
-    d.wire([(X(450), Y(68)), (bx + bw + 60, Y(68))], 'ctrl'); out_port(d, bx + bw, Y(68), 'dec_itcm  (B4)')
-    d.wire([(X(450), Y(150)), (bx + bw + 60, Y(150))], 'ctrl'); out_port(d, bx + bw, Y(150), 'dec_flash  (B4)')
-    legend(d, by + bh + 50, 'Both outputs 0: no instruction memory at fa_addr, B4 creates a fault entry with cause 01.')
+    d.wire([(bx - 60, Y(150)), (X(120), Y(150))], arrow=False); in_port(d, bx, Y(150), 'fa_addr [31:0]  (B1)')
+    d.dot(X(120), Y(150))
+    d.wire([(X(120), Y(68)), (X(120), Y(232))], arrow=False)
+    for dy, cmp_, rng, out in [(40, 'fa_addr[31:15] == 17\'h00002', 'Boot ROM 0x0001_0000 to 0x0001_7FFF', 'dec_rom  (B4, B5)'),
+                               (122, 'fa_addr[31:17] == 15\'h0800', 'ITCM 0x1000_0000 to 0x1001_FFFF', 'dec_itcm  (B4)'),
+                               (204, 'fa_addr[31:24] == 8\'h60', 'Flash 0x6000_0000 to 0x60FF_FFFF', 'dec_flash  (B4)')]:
+        d.box(X(200), Y(dy), 250, 56, [cmp_, rng], kind='logic', fs=11.5)
+        d.wire([(X(120), Y(dy + 28)), (X(200), Y(dy + 28))])
+        d.wire([(X(450), Y(dy + 28)), (bx + bw + 60, Y(dy + 28))], 'ctrl'); out_port(d, bx + bw, Y(dy + 28), out)
+    legend(d, by + bh + 50, 'All outputs 0: no instruction memory at fa_addr, B4 creates a fault entry with cause 01.')
     return d
 
 
@@ -675,9 +683,9 @@ def b4():
              ins=[('redirect_valid_i  (controller)', 'ctrl'), ('int_redirect  (B1)', 'ctrl')],
              outs=[('itcm_kill_o  (ITCM)', 'ctrl'), ('ic_kill  (B6)', 'ctrl')], h=86),
         dict(boxes=[(['Issue logic', 'room = cnt_eff + out_eff < 3', 'want = fetch_enable_i & ~fs_eff & room & ~(vec_wait & vis_eff)',
-                      'legal = (dec_itcm | dec_flash) & pmp_allow', 'same_mem = (out_eff == 0) | (tgt_flash == dec_flash)',
+                      'legal = (dec_rom | dec_itcm | dec_flash) & pmp_allow', 'same_mem = (out_eff == 0) | (tgt_flash == dec_flash)',
                       'issue = want & legal & same_mem'], 'logic', 1)],
-             ins=[('fetch_enable_i  (controller)', 'ctrl'), ('vec_wait  (B1)', 'ctrl'), ('dec_itcm  (B2)', 'ctrl'),
+             ins=[('fetch_enable_i  (controller)', 'ctrl'), ('vec_wait  (B1)', 'ctrl'), ('dec_rom, dec_itcm  (B2)', 'ctrl'),
                   ('dec_flash  (B2)', 'ctrl'), ('pmp_allow  (B3)', 'ctrl'), ('fifo_count [1:0]  (B7)', 'data'),
                   ('itcm_gnt_i  (ITCM)', 'ctrl'), ('ic_gnt  (B6)', 'ctrl')],
              outs=[('itcm_req_o  (ITCM)', 'ctrl'), ('ic_req  (B6)', 'ctrl'), ('req_accept  (B1)', 'ctrl')]),
@@ -710,16 +718,16 @@ def b4():
 def b5():
     d = Dia('B5 ITCM', 1500, 600)
     title(d, 'Figure 6. B5 ITCM port and the ITCM wrapper it requires',
-          'B5 is wiring only. The ITCM wrapper (outside IF) provides arbitration, ECC and the answer timing of section 8.2.')
+          'B5 is wiring only. The ITCM wrapper (outside IF) provides arbitration, ECC, the boot ROM and the answer timing of section 8.2.')
     bx, by = 440, 100
-    d.box(bx, by, 170, 300, ['B5 ITCM port', '(wiring)'] + [''] * 12 + ['itcm_addr_o =', 'fa_addr[16:2]'], kind='outer', fs=12)
+    d.box(bx, by, 170, 300, ['B5 ITCM port', '(wiring)'] + [''] * 12 + ['itcm_addr_o =', 'fa_addr[16:2]', 'itcm_rom_sel_o =', 'dec_rom'], kind='outer', fs=12)
     d.box(760, 80, 680, 440, ['ITCM wrapper (outside IF)'], kind='group', align='left', fs=13)
-    d.box(790, 120, 160, 100, ['Port arbiter', 'MEM stage has', 'priority; IF gets', 'gnt = 0 then'], kind='logic', fs=11.5)
-    d.box(1000, 120, 170, 100, ['SRAM', '32,768 x 39 bits', '32 data + 7 ECC'], kind='mem', fs=11.5)
+    d.box(790, 120, 160, 100, ['Port arbiter', 'load/store unit has', 'priority; IF gets', 'gnt = 0 then'], kind='logic', fs=11.5)
+    d.box(1000, 120, 170, 100, ['SRAM or boot ROM', '32,768 x 39 bits', '32 data + 7 ECC', 'ROM: 32 KB,', 'itcm_rom_sel_o = 1'], kind='mem', fs=11.5)
     d.box(1230, 120, 170, 70, ['ECC check', 'syndrome'], kind='logic', fs=11.5)
-    d.box(1230, 240, 170, 80, ['ECC correct', '+1 cycle; 2-bit', 'error -> err = 1'], kind='logic', fs=11.5)
+    d.box(1230, 240, 170, 80, ['ECC correct', 'same cycle; 2-bit', 'error -> err = 1'], kind='logic', fs=11.5)
     d.box(1000, 300, 170, 110, ['Answer control', 'rvalid timing', 'kill: drop owed', 'answers'], kind='logic', fs=11.5)
-    d.box(790, 320, 160, 70, ['MEM stage port', '(Omda)'], kind='ext', fs=11.5)
+    d.box(790, 320, 160, 70, ['Load/store unit', 'port'], kind='ext', fs=11.5)
     d.text(790, 500, 'Reports corrected and uncorrectable ECC events to the fault-collection unit.', fs=11, color='#444444')
     # IF -> wrapper
     d.wire([(bx - 60, 140), (790, 140)]); in_port(d, bx, 140, 'fa_addr[16:2]  (B1)')
@@ -918,13 +926,12 @@ def main():
              ('fig05_b4', b4()), ('fig06_b5', b5()), ('fig07_b6', b6()), ('fig07b_b6_fsm', b6_fsm()),
              ('fig08_b7', b7()), ('fig09_b8', b8()), ('fig10_b9', b9()), ('fig11_b10', b10())]
     (OUT / 'svg').mkdir(exist_ok=True)
-    (OUT / 'png').mkdir(exist_ok=True)
     diagrams = []
     for i, (fn, d) in enumerate(pages):
         diagrams.append(d.drawio(f'p{i + 1}'))
         svg = d.svg()
         (OUT / 'svg' / f'{fn}.svg').write_text(svg, encoding='utf-8')
-        d.png(OUT / 'png' / f'{fn}.png')
+        d.png(OUT / f'{fn}.png')
         print('ok', fn, d.w, d.h)
     xml = ('<mxfile host="app.diagrams.net" type="device">' + ''.join(diagrams) + '</mxfile>')
     (OUT / 'AutoRV_IF_stage.drawio').write_text(xml, encoding='utf-8')

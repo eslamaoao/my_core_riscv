@@ -5,7 +5,7 @@
    "wave": "p....."
   },
   {
-   "name": "MEM stage",
+   "name": "EX stage",
    "wave": "x22.x.",
    "data": [
     "SW (peripheral)",
@@ -13,10 +13,18 @@
    ]
   },
   {
-   "name": "WB stage",
-   "wave": "x.2.x.",
+   "name": "MEM stage",
+   "wave": "x.2.5x",
    "data": [
-    "SW (waiting)"
+    "SW (waiting)",
+    "LW (killed)"
+   ]
+  },
+  {
+   "name": "WB stage",
+   "wave": "x...2x",
+   "data": [
+    "SW: trap"
    ]
   },
   {},
@@ -51,27 +59,27 @@
    "wave": "0.10.."
   },
   {
-   "name": "lsu_wb_err",
+   "name": "mem_exc_valid",
    "wave": "0..10.",
    "data": []
   },
   {
-   "name": "exc_cause",
+   "name": "mem_exc_cause",
    "wave": "x..5x.",
    "data": [
     "7 store fault"
    ]
   },
   {
-   "name": "mtval",
+   "name": "mem_exc_tval",
    "wave": "x..5x.",
    "data": [
     "P (address)"
    ]
   },
   {
-   "name": "flush_mem",
-   "wave": "0..10."
+   "name": "ex_kill",
+   "wave": "0..1.0"
   }
  ],
  "head": {

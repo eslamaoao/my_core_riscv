@@ -1,10 +1,10 @@
 # EX (Execute) Stage Specification
 
-Dec 21, 2026 · EX stage owner · RISC-V RT core (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U, 5-stage)
+Dec 21, 2026 · EX stage owner · RV-RT core (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U, 5-stage)
 
-This Markdown file is the master copy. The PDF next to it is generated from it. Figures are in this folder (`ex-stage-context.svg`, `ex-stage-blocks.svg`) and in `wave/`.
+This Markdown file is the master copy. The PDF next to it is generated from it. Figures are in `img/`.
 
-How to read the source tags in the tables: **(CV32E40P)** = taken from the CV32E40P User Manual v1.8.3 or its RTL; **(IF spec)**, **(ID spec)**, **(MEM spec)** = taken from the teammates' stage specs; **(REQ-...)** = `requirements.md`; **(proposed)** = a choice made here that still needs team agreement (collected in section 13).
+How to read the source tags in the tables: **(CV32E40P)** = taken from the CV32E40P User Manual v1.8.3 or its RTL; **(IF spec)**, **(ID spec)**, **(MEM spec)** = taken from the teammates' stage specs; **(REQ-...)** = `requirements.md`; **(CTRL spec)** = the [pipeline controller spec](../pipeline-controller/pipeline_controller.md); **(proposed)** = a choice made here that still needs team agreement (collected in section 13).
 
 ## Table of contents
 
@@ -27,7 +27,7 @@ How to read the source tags in the tables: **(CV32E40P)** = taken from the CV32E
 
 ## 1. Scope and baseline
 
-The RISC-V RT core is a deterministic real-time MCU (REQ-CORE-005, 006, 007): fixed instruction timing, a documented worst case for every instruction, and no cycle count that depends on anything except the code and its data. EX is where most of that timing is decided, so every unit below has a fixed or bounded latency.
+The RV-RT core is a deterministic real-time MCU (REQ-CORE-005, 006, 007): fixed instruction timing, a documented worst case for every instruction, and no cycle count that depends on anything except the code and its data. EX is where most of that timing is decided, so every unit below has a fixed or bounded latency.
 
 **EX does:**
 
@@ -36,7 +36,7 @@ The RISC-V RT core is a deterministic real-time MCU (REQ-CORE-005, 006, 007): fi
 3. Multiply and divide (M extension).
 4. Run the Zfinx FPU (22 instructions) and report its flags.
 5. Run CSR instructions (read the old value, send the operation to the CSR file).
-6. Build the EX/MEM register: address or result, store data, memory controls, exception info.
+6. Send the address, store data and memory controls to the load/store unit (LSU) in the same cycle, and build the EX/MEM register: result, register write controls, exception info.
 7. Tell ID the result of the instruction in EX (`ex_result`) and whether EX is busy (`ex_busy`).
 8. Raise the one-shot signals the controller needs for FENCE.I and for writes to PMP CSRs.
 
@@ -44,10 +44,10 @@ The RISC-V RT core is a deterministic real-time MCU (REQ-CORE-005, 006, 007): fi
 
 - Forward operands. ID forwards into ID (ID spec 7.4), so EX receives final operand values.
 - Decode, or check illegal instructions or CSR legality (ID spec section 9).
-- Access memory, check PMP for data, or run atomics (MEM spec).
+- Check PMP for data, drive the memory port, or run atomics. The LSU does it, using the address EX computes in the same cycle (MEM spec).
 - Redirect for traps, interrupts or MRET (trap unit and controller).
 - Redirect for FENCE.I or a PMP CSR write: the controller does it (IF spec, `redirect_valid_i` row). EX only raises the strobes.
-- Raise arithmetic exceptions. RISC-V integer division never traps, and with the C extension branch targets are 16-bit aligned, so there is no instruction-address-misaligned trap.
+- Raise arithmetic exceptions. (The LSU can report a PMP, region or misaligned-atomic fault while the instruction is in EX; section 9.) RISC-V integer division never traps, and with the C extension branch targets are 16-bit aligned, so there is no instruction-address-misaligned trap.
 
 ### Baseline decisions that shape EX
 
@@ -55,7 +55,7 @@ The RISC-V RT core is a deterministic real-time MCU (REQ-CORE-005, 006, 007): fi
 | --- | --- | --- |
 | Pipeline | 5 stages, in order, single issue | REQ-CORE-001, ID spec |
 | Branch decision | EX, for all branches and jumps | REQ-CORE-003, ID spec |
-| Taken branch or jump | 2 bubbles (3 cycles in total), not-taken costs 0 extra | REQ-CORE-003, IF spec D2, D9 |
+| Taken branch or jump | 2 bubbles (3 cycles in total), 3 bubbles when the target is a 32-bit instruction that is not word-aligned; not-taken costs 0 extra | REQ-CORE-003, IF spec D2, D9 |
 | Branch prediction | None | REQ-CORE-002, IF spec D9 |
 | Forwarding | Into ID, sources EX, MEM, WB | ID spec 7.4 |
 | CSR access stage | EX | ID spec 8.5 |
@@ -84,19 +84,20 @@ The RISC-V RT core is a deterministic real-time MCU (REQ-CORE-005, 006, 007): fi
 
 ### 2.1 Where EX sits in the pipeline
 
-![EX in the 5-stage pipeline](ex-stage-context.svg)
+![EX in the 5-stage pipeline](img/ex-stage-context.svg)
 
 - **From ID** (through the ID/EX register): final operand values, controls, immediate, `pc` and `pc_link`.
 - **To ID:** `ex_result` and `ex_busy`. ID uses them for forwarding and for stalling.
 - **To IF:** `redirect_valid` and `redirect_pc` when a branch or jump is taken. IF fetches the target in the same cycle (IF spec D2).
-- **To the controller:** `ex_fence_i`, `ex_pmp_csr_wr`, `ex_next_pc`, `ex_idle`.
-- **To MEM:** the EX/MEM register (address or result, store data, memory controls).
-- **From the controller:** `ex_stall`, `ex_flush`, `csr_kill`.
+- **To the controller:** `ex_fence_i`, `ex_pmp_csr_wr`, `ex_next_pc`, `ex_pc`, `ex_idle`.
+- **To the LSU:** address, store data, memory controls (combinational, same cycle).
+- **To MEM:** the EX/MEM register (result, register write controls, exception info).
+- **From the controller:** `ex_stall`, `ex_flush`, `ex_kill`.
 - **To and from the CSR file:** CSR operation, address, write data, `csr_rdata`, FPU flags.
 
 ### 2.2 Inside EX
 
-![Blocks inside EX](ex-stage-blocks.svg)
+![Blocks inside EX](img/ex-stage-blocks.svg)
 
 | Block | What it does | Cycles in EX |
 | --- | --- | --- |
@@ -116,7 +117,7 @@ Only one unit works at a time, because EX holds the instruction until it is done
 
 ## 3. Interface: inputs and outputs
 
-Names for the ID/EX inputs are exactly the ID spec 3.2 names. Names for the EX/MEM outputs are exactly the MEM spec 3.3 names (with `ex_mem_` prefix). Suffixes `_i` and `_o` are left off, as in the ID spec.
+Names for the ID/EX inputs are exactly the ID spec 3.2 names. Names for the LSU and EX/MEM outputs are exactly the MEM spec 3.3 names. Suffixes `_i` and `_o` are left off, as in the ID spec.
 
 ### 3.1 Parameters
 
@@ -134,8 +135,8 @@ CV32E40P defaults both FPU latencies to 0 (purely combinational). That is too sl
 
 | Signal | Dir | Width | Description |
 | --- | --- | --- | --- |
-| `clk` | in | 1 | Core clock |
-| `rst_n` | in | 1 | Active-low reset. Clears the divider and FPU state machines and `ex_busy` |
+| `clk_i` | in | 1 | Core clock |
+| `rst_ni` | in | 1 | Active-low reset, asserted asynchronously, released synchronously. Clears the divider and FPU state machines and `ex_busy` |
 
 ### 3.3 Inputs from the ID/EX register
 
@@ -164,15 +165,15 @@ All come from flip-flops, so they are stable for the whole cycle. Meaning and en
 | `reg_write` | 1 | Write rd at WB (already 0 for x0) |
 | `wb_sel` | 2 | ID's choice: ALU, memory, PC link or CSR. EX converts it (section 6.3) |
 | `fence`, `fence_i`, `ecall`, `ebreak`, `mret`, `wfi` | 1 each | System instructions. `fence_i` is used by EX, the rest are passed on |
-| `exc_valid`, `exc_cause`, `exc_tval` | 1, 4, 32 | Exception already found in IF or ID. Passed on |
+| `exc_valid`, `exc_cause`, `exc_tval`, `exc_vec` | 1, 5, 32, 1 | Exception already found in IF or ID. Passed on |
 
 ### 3.4 Inputs from the controller and the CSR file
 
 | Signal | Width | From | Meaning |
 | --- | --- | --- | --- |
-| `ex_stall` | 1 | Controller | A later stage cannot accept the instruction (for example the LSU is waiting). EX holds everything this cycle |
+| `ex_stall` | 1 | Controller | The instruction cannot leave EX: its memory request is not accepted yet, or MEM is waiting for an answer. EX holds everything this cycle |
 | `ex_flush` | 1 | Controller | Kill the instruction in EX: a trap or interrupt is being taken. No side effect, units abort |
-| `csr_kill` | 1 | Controller | An older instruction in MEM or WB has an exception: suppress the CSR write and the FP flag update (ID spec 8.5, last paragraph) |
+| `ex_kill` | 1 | Controller | An older instruction in MEM or WB has an exception, or is an ECALL, EBREAK, MRET or WFI: suppress every side effect of the instruction in EX (CSR write, FP flags, redirect, strobes, memory request) (ID spec 8.5, last paragraph) |
 | `csr_rdata` | 32 | CSR file | Old value of the CSR addressed by `csr_addr` |
 
 ### 3.5 Outputs to the EX/MEM register
@@ -181,23 +182,16 @@ All come from flip-flops, so they are stable for the whole cycle. Meaning and en
 | --- | --- | --- |
 | `ex_mem_valid` | 1 | A real instruction moves to MEM. 0 = bubble |
 | `ex_mem_pc` | 32 | Instruction address, passed on for traps |
-| `ex_mem_alu_result` | 32 | For loads, stores and atomics: the memory address. For everything else: the result for rd (ALU, M, FP, CSR old value or link) |
-| `ex_mem_store_data` | 32 | `rs2_data`, passed through (store data, AMO or SC operand) |
-| `ex_mem_mem_read` | 1 | Load, LR or AMO (section 6.4) |
-| `ex_mem_mem_write` | 1 | Store, SC or AMO (section 6.4) |
-| `ex_mem_mem_size` | 2 | `funct3[1:0]`: 00 byte, 01 half, 10 word. AMO, LR, SC: 10 |
-| `ex_mem_mem_unsigned` | 1 | `funct3[2]` for loads |
-| `ex_mem_atomic` | 1 | = `amo_en` |
-| `ex_mem_amo_op` | 5 | = `amo_op` |
+| `ex_mem_alu_result` | 32 | The result for rd (ALU, M, FP, CSR old value or link). For loads, stores and atomics it holds the address, for debug only |
 | `ex_mem_rd_addr` | 5 | = `rd` |
 | `ex_mem_reg_write` | 1 | = `reg_write`, forced to 0 if the instruction is dropped or has an exception |
-| `ex_mem_wb_sel` | 2 | 00 = `alu_result`, 01 = LSU data (MEM spec 3.3, proposed encoding) |
-| `ex_mem_exc_valid`, `ex_mem_exc_cause`, `ex_mem_exc_tval` | 1, 5, 32 | Exception from IF or ID, passed on. `cause` is the 4-bit ID value zero-extended |
-| `ex_mem_fence` | 1 | FENCE for MEM (proposed extra field) |
-| `ex_mem_ecall`, `ex_mem_ebreak`, `ex_mem_mret`, `ex_mem_wfi` | 1 each | For the trap unit (proposed extra fields) |
-| `ex_mem_csr_status` | 1 | For the controller halt (ID spec 8.5, proposed extra field) |
+| `ex_mem_wb_sel` | 2 | 00 = `alu_result`, 01 = LSU data (MEM spec 3.3) |
+| `ex_mem_exc_valid`, `ex_mem_exc_cause`, `ex_mem_exc_tval`, `ex_mem_exc_vec` | 1, 5, 32, 1 | Exception from IF or ID, passed on. If there is none, the LSU rule-check fault of this cycle (`lsu_ex_exc_*`, section 3.10) |
+| `ex_mem_fence` | 1 | FENCE. No action needed in MEM: accesses are already in order |
+| `ex_mem_ecall`, `ex_mem_ebreak`, `ex_mem_mret`, `ex_mem_wfi` | 1 each | For the trap unit |
+| `ex_mem_csr_status` | 1 | For the controller halt (ID spec 8.5) |
 
-The last three rows are not in the MEM spec 3.3 list, because MEM does not use them. They must travel through EX/MEM and MEM/WB to reach the trap unit and the controller. See open issue 6.
+MEM does not use the last three rows. They travel through EX/MEM and MEM/WB to reach the trap unit and the controller (MEM spec 3.3 and 3.4).
 
 ### 3.6 Outputs to ID
 
@@ -212,11 +206,12 @@ The last three rows are not in the MEM spec 3.3 list, because MEM does not use t
 
 | Signal | Width | To | Meaning |
 | --- | --- | --- | --- |
-| `redirect_valid` | 1 | IF (`redirect_valid_i`) | Taken branch, JAL or JALR. Combinational, one cycle |
-| `redirect_pc` | 32 | IF (`redirect_pc_i`) | Target. Bit 0 is 0 |
+| `redirect_valid` | 1 | IF, through the controller (`redirect_valid_i`) | Taken branch, JAL or JALR. Combinational, one cycle |
+| `redirect_pc` | 32 | IF, through the controller (`redirect_pc_i`) | Target. Bit 0 is 0 |
 | `ex_fence_i` | 1 | Controller | FENCE.I is leaving EX: raise `redirect_valid_i` to `ex_next_pc` and `icache_inv_i` (IF spec, fence.i) |
-| `ex_pmp_csr_wr` | 1 | Controller | A PMP CSR write (`pmpcfg0`, `pmpcfg1`, `pmpaddr0` to `pmpaddr7`) is leaving EX: redirect to `ex_next_pc` (IF spec) |
+| `ex_pmp_csr_wr` | 1 | Controller | A PMP CSR write (`pmpcfg0`, `pmpcfg1`, `pmpaddr0` to `pmpaddr7`) is leaving EX: redirect to `ex_next_pc` in the **next** cycle, when the new PMP rules are active (IF spec, section 7) |
 | `ex_next_pc` | 32 | Controller | = `pc_link` of the instruction in EX |
+| `ex_pc` | 32 | Controller | = `pc` of the instruction in EX. Becomes `mepc` when an interrupt stops this instruction |
 | `ex_idle` | 1 | Sleep unit, controller | No multi-cycle unit is running (WFI waits for it) |
 | `ex_busy` | 1 | Controller | Same as section 3.6 |
 
@@ -229,7 +224,7 @@ The last three rows are not in the MEM spec 3.3 list, because MEM does not use t
 | `csr_addr_o` | 12 | = `csr_addr` |
 | `csr_op_o` | 2 | = `csr_op`: write, set, clear |
 | `csr_wdata_o` | 32 | `csr_imm ? imm : rs1_data` |
-| `csr_we_o` | 1 | `csr_en & csr_we & valid & ~csr_kill & ~ex_flush & ~ex_stall & ~exc_valid` |
+| `csr_we_o` | 1 | `csr_en & csr_we & valid & ~ex_kill & ~ex_flush & ~ex_stall & ~exc_valid` |
 | `csr_re_o` | 1 | `csr_en & csr_re & valid` |
 | `fflags_o` | 5 | NV, DZ, OF, UF, NX of the FP operation |
 | `fflags_we_o` | 1 | FP operation finishes now, not killed (same gating as `csr_we_o`). The CSR file ORs `fflags` into `fcsr` |
@@ -241,6 +236,23 @@ The last three rows are not in the MEM spec 3.3 list, because MEM does not use t
 | `evt_branch` | 1 | Conditional branch left EX |
 | `evt_branch_taken` | 1 | It was taken |
 | `evt_ex_stall` | 1 | `ex_busy` or `ex_stall` this cycle |
+
+### 3.10 To and from the load/store unit (LSU)
+
+Combinational, in the cycle the instruction is in EX (MEM spec 3.3).
+
+| Signal | Dir | Width | Meaning |
+| --- | --- | --- | --- |
+| `ex_lsu_valid` | out | 1 | `valid & ~exc_valid` |
+| `ex_lsu_addr` | out | 32 | `rs1 + imm`, straight from the ALU adder |
+| `ex_lsu_wdata` | out | 32 | `rs2_data`, passed through (store data, AMO or SC operand) |
+| `ex_lsu_read` | out | 1 | Load, LR or AMO (section 6.4) |
+| `ex_lsu_write` | out | 1 | Store, SC or AMO (section 6.4) |
+| `ex_lsu_size` | out | 2 | `funct3[1:0]`: 00 byte, 01 half, 10 word. AMO, LR, SC: 10 |
+| `ex_lsu_unsigned` | out | 1 | `funct3[2]` for loads |
+| `ex_lsu_atomic` | out | 1 | = `amo_en` |
+| `ex_lsu_amo_op` | out | 5 | = `amo_op` |
+| `lsu_ex_exc_valid`, `lsu_ex_exc_cause`, `lsu_ex_exc_tval` | in | 1, 5, 32 | PMP, region or misaligned-atomic fault. EX puts it into the EX/MEM exception fields |
 
 ---
 
@@ -277,7 +289,7 @@ The last three rows are not in the MEM spec 3.3 list, because MEM does not use t
 | 1011 | PASS_B | B | LUI (A = 0 also works) |
 
 - One cycle, no stall. The result is forwardable to the next instruction (0 bubbles) because ID takes `ex_result` in the same cycle.
-- Address calculation for loads, stores and atomics uses the same adder: `rs1 + imm`. For LR, SC and AMO the ID must send `imm` = 0 (open issue 11). There is no separate address unit.
+- Address calculation for loads, stores and atomics uses the same adder: `rs1 + imm`. For LR, SC and AMO the ID sends `imm` = 0 (ID spec 10). There is no separate address unit.
 - The comparator for branches is **not** the ALU subtractor (section 5.1).
 
 ### 4.2 Multiplier
@@ -348,8 +360,8 @@ See section 5.
 - `csr_we` and `csr_re` come from ID and already follow the Zicsr rules (for example CSRRS with rs1 = x0 does not write, CSRRW with rd = x0 does not read).
 - Legality (CSR exists, read-only, privilege) is checked in ID, so EX never sees an illegal CSR instruction.
 - A CSR instruction is not a branch, but a **status CSR** (`csr_status` = 1: mstatus, mepc, mtvec, mcause, frm, fcsr writes, counters) makes the controller halt IF and ID for 3 cycles, so the CSR instruction costs 4 cycles (ID spec 8.5, same as CV32E40P). EX only passes `csr_status` on.
-- A write to a **PMP CSR** (`pmpcfg0`, `pmpcfg1`, `pmpaddr0` to `pmpaddr7`) is not in ID's status list but must be followed by a redirect to the next instruction (IF spec, PMP section). EX raises `ex_pmp_csr_wr` for the controller. Cost: the CSR write, then a 3-cycle redirect.
-- `csr_we_o` and `fflags_we_o` are suppressed when `csr_kill` is 1 (section 9).
+- A write to a **PMP CSR** (`pmpcfg0`, `pmpcfg1`, `pmpaddr0` to `pmpaddr7`) is not in ID's status list but must be followed by a redirect to the next instruction (IF spec, PMP section). EX raises `ex_pmp_csr_wr` for the controller. The redirect comes one cycle after the write, so the new rules are already active when the next instruction is fetched. Cost: 4 cycles in total.
+- `csr_we_o` and `fflags_we_o` are suppressed when `ex_kill` is 1 (section 9).
 
 ---
 
@@ -365,11 +377,11 @@ See section 5.
 | Taken | `branch & condition`, or `jal`, or `jalr` |
 | Link | `pc_link` goes to rd through the result mux for JAL and JALR |
 
-> **Why a dedicated target adder.** The ID spec says the ALU computes the JAL and JALR target. EX does not need to: the redirect path is the IF critical path (IF spec D2: EX target, address mux, PMP, ITCM address pins in one cycle), and an ALU path with its operand mux would be slower than a plain adder. This changes no interface signal. Open issue 12.
+> **Why a dedicated target adder.** The redirect path is the IF critical path (IF spec D2: EX target, address mux, PMP, ITCM address pins in one cycle), and an ALU path with its operand mux would be slower than a plain adder.
 
 ### 5.2 Penalty
 
-![Taken branch](wave/01_taken_branch.svg)
+![Taken branch](img/01_taken_branch.svg)
 
 | Case | Cycles seen by the program | Source |
 | --- | --- | --- |
@@ -378,7 +390,7 @@ See section 5.
 | JAL, JALR | 3 (2 bubbles) | REQ-CORE-003. CV32E40P takes jumps in ID (2 cycles) |
 | Taken, target is a 32-bit instruction at an address ending in `10` | 4 | IF spec, aligner case F |
 
-The last row is an extra cycle that IF documents (case F: the aligner waits for the second word) and REQ-CORE-003 ("fixed 2") does not mention. Software avoids it by aligning branch targets to 4 bytes (open issue 8).
+The last row is an extra cycle that IF documents (case F: the aligner waits for the second word) and REQ-CORE-003 now lists. The case is known at compile time, so timing stays predictable. Software avoids it by aligning branch targets to 4 bytes.
 
 No branch prediction: IF fetches sequentially, and the two wrong-path instructions are dropped by the controller flush.
 
@@ -387,7 +399,7 @@ No branch prediction: IF fetches sequentially, and the two wrong-path instructio
 An instruction can stay in EX for several cycles (`ex_busy`, `ex_stall`). A redirect must happen once, in the cycle the instruction leaves EX, or IF would be flushed again and again:
 
 ```
-leaves_ex      = valid & ~ex_flush & ~ex_stall & ~exc_valid   (single-cycle instructions)
+leaves_ex      = valid & ~ex_flush & ~ex_kill & ~ex_stall & ~exc_valid   (single-cycle instructions)
 redirect_valid = leaves_ex & ( jal | jalr | (branch & condition) )
 ex_fence_i     = leaves_ex & fence_i
 ex_pmp_csr_wr  = leaves_ex & csr_en & csr_we & csr_addr is a PMP CSR
@@ -417,7 +429,7 @@ The decoder sets at most one of these (ID spec 10), so the priority only matters
 
 ### 6.2 What ID forwards and when
 
-![Forwarding and load-use](wave/02_forwarding_and_load_use.svg)
+![Forwarding and load-use](img/02_forwarding_and_load_use.svg)
 
 ID (not EX) forwards, in the order EX, MEM, WB, register file (ID spec 7.4):
 
@@ -425,11 +437,11 @@ ID (not EX) forwards, in the order EX, MEM, WB, register file (ID spec 7.4):
 | --- | --- | --- |
 | ALU, M (1 cycle), CSR read, link, FP (when finished) | `ex_result`, same cycle | 0 |
 | Instruction in EX is busy (divide, FP, `MUL_LAT` = 2) | `ex_busy` = 1 | ID waits until `ex_busy` = 0, then takes `ex_result` in that same cycle |
-| Load or atomic in EX | `ex_is_load` | ID waits (load-use), section 8.2 |
+| Load or atomic in EX | `ex_is_load` | ID waits 1 cycle (load-use), then takes the data from MEM, section 8.2 |
 
 **EX guarantee:** whenever `valid` = 1, `ex_busy` = 0 and the instruction is not a load, `ex_result` equals the value that goes to rd. ID depends on this.
 
-The ID spec lists the sources of `ex_result` as "ALU, multiply/divide, CSR read, link address". FP results are included here, because the FPU is blocking. Open issue 13.
+FP results are included, because the FPU is blocking.
 
 ### 6.3 `wb_sel` conversion
 
@@ -440,18 +452,16 @@ ID has four result sources (ALU, memory, PC link, CSR). MEM has two (00 `alu_res
 | ALU, PC link, CSR | 00 |
 | memory | 01 |
 
-### 6.4 Memory fields
+### 6.4 Memory fields (to the LSU)
 
-| MEM field | Value |
+| LSU input | Value |
 | --- | --- |
-| `ex_mem_mem_read` | `mem_read`, or `amo_en` and `amo_op` is not SC (00011) |
-| `ex_mem_mem_write` | `mem_write`, or `amo_en` and `amo_op` is not LR (00010) |
-| `ex_mem_mem_size` | `funct3[1:0]` for loads and stores, 10 for LR, SC, AMO |
-| `ex_mem_mem_unsigned` | `funct3[2]` |
-| `ex_mem_alu_result` | the address (`rs1 + imm`) |
-| `ex_mem_store_data` | `rs2_data` (not modified; ID already forwarded it) |
-
-The MEM spec says `ex_mem_store_data` is "already forwarded in EX". With forwarding in ID, it arrives already forwarded and EX passes it through. Open issue 7.
+| `ex_lsu_read` | `mem_read`, or `amo_en` and `amo_op` is not SC (00011) |
+| `ex_lsu_write` | `mem_write`, or `amo_en` and `amo_op` is not LR (00010) |
+| `ex_lsu_size` | `funct3[1:0]` for loads and stores, 10 for LR, SC, AMO |
+| `ex_lsu_unsigned` | `funct3[2]` |
+| `ex_lsu_addr` | the address (`rs1 + imm`) |
+| `ex_lsu_wdata` | `rs2_data` (not modified; ID already forwarded it) |
 
 ---
 
@@ -468,7 +478,7 @@ The MEM spec says `ex_mem_store_data` is "already forwarded in EX". With forward
 
 In the last cycle, `ex_result` is valid and `ex_busy` is 0, so the instruction leaves EX at the end of that cycle. ID forwards `ex_result` in that same cycle.
 
-![Divide](wave/03_divide_stall.svg)
+![Divide](img/03_divide_stall.svg)
 
 ### 7.2 Behaviour table
 
@@ -476,11 +486,13 @@ In the last cycle, `ex_result` is valid and `ex_busy` is 0, so the instruction l
 | --- | --- | --- | --- |
 | Normal | Executes | The instruction (`ex_mem_valid` = 1) | Loads the next instruction |
 | `ex_busy` = 1 | Keeps working on the same instruction | A bubble (`ex_mem_valid` = 0) | **Holds** |
-| `ex_stall` = 1 (MEM or later cannot accept) | Holds. A running multi-cycle unit finishes and keeps its result | Holds | **Holds** |
+| `ex_stall` = 1, MEM is waiting (`lsu_resp_stall`) | Holds. A running multi-cycle unit finishes and keeps its result | Holds | **Holds** |
+| `ex_stall` = 1, request not accepted yet (`lsu_req_stall`) | Holds the memory instruction | A bubble | **Holds** |
+| `ex_kill` = 1 | The instruction has no side effect; the older one is about to flush it | Does not matter: it is flushed in the next cycle | Loads |
 | `ex_flush` = 1 | Kills the instruction. Divider and FPU abort. No CSR write, no redirect, no flag update | A bubble | Loaded with a bubble or the next instruction, as the controller decides |
 | `valid` = 0 | Idle | A bubble | Loads |
 
-> **ID/EX must hold, not take a bubble, while EX is busy or stalled.** The ID spec 3.3 says `id_stall` makes "ID send a bubble to EX". That is right for a load-use stall (EX is free, a bubble goes in). It is wrong while a divide sits in EX: a bubble written into ID/EX would erase the divide. So the register enable must be `~ex_busy & ~ex_stall`. Open issue 2.
+> **ID/EX must hold, not take a bubble, while EX is busy or stalled.** A bubble is right for a load-use stall (EX is free). While a divide sits in EX, a bubble written into ID/EX would erase the divide. So the register enable is `~ex_busy & ~ex_stall`, driven by the controller (ID spec 3.3, CTRL spec).
 
 ### 7.3 Priority
 
@@ -495,13 +507,13 @@ The worst time EX can add before an interrupt is taken:
 | Divide in EX | up to 33 cycles | 1 cycle (divide dropped, re-run after MRET) |
 | FDIV or FSQRT in EX | up to 19 cycles | 1 cycle |
 
-REQ-CORE-006 and REQ-IRQ-002 ask for an interrupt entry latency of at most 100 cycles, also with a divide in flight. Both columns are within that, but the right-hand column is what makes the divider "interruptible". The controller must raise `ex_flush` for a taken interrupt (open issue 16).
+REQ-CORE-006 and REQ-IRQ-002 ask for an interrupt entry latency of at most 100 cycles, also with a divide in flight. Both columns are within that, but the right-hand column is what makes the divider "interruptible". The controller raises `ex_flush` for an accepted interrupt (CTRL spec).
 
 ---
 
 ## 8. Cycle counts
 
-"Cycles in EX" is how long the instruction occupies EX. "Seen by the program" is the full cost, counting stalls and bubbles. All numbers assume no stall in IF and MEM.
+"Cycles in EX" is how long the instruction occupies EX. "Seen by the program" is the full cost, counting stalls and bubbles. All numbers assume no stall in IF and no bus waiting.
 
 ### 8.1 Per instruction
 
@@ -511,13 +523,13 @@ REQ-CORE-006 and REQ-IRQ-002 ask for an interrupt entry latency of at most 100 c
 | MUL, MULH, MULHSU, MULHU | `MUL_LAT` = 1 | 1 | 1 (mul), 5 (the others) |
 | DIV, DIVU, REM, REMU | 33 (fixed) | 33 | 3 to 35 |
 | Branch not taken | 1 | 1 | 1 |
-| Branch taken | 1 | 3 | 3 |
-| JAL, JALR | 1 | 3 | 2 (taken in ID) |
+| Branch taken | 1 | 3 (4 for a 32-bit target that is not word-aligned) | 3 |
+| JAL, JALR | 1 | 3 (4 in the same case) | 2 (taken in ID) |
 | FENCE.I | 1 | 3 (controller redirect) | 2 |
 | CSR, ordinary | 1 | 1 | 1 |
 | CSR, status CSR | 1 | 4 (controller halt) | 4 |
-| CSR, PMP write | 1 | 1 + redirect = 3 | not present |
-| Load, store, LR, SC, AMO | 1 (address only) | 1 + MEM cycles (MEM spec 1.5) | 1 |
+| CSR, PMP write | 1 | 4 (redirect one cycle after the write) | not present |
+| Load, store, LR, SC, AMO | 1, 2 or 4 (request cycles, MEM spec 1.5) | Same, plus bus wait cycles | 1 |
 | FADD, FSUB, FMUL, FMA family | `1 + FPU_ADDMUL_LAT` = 2 | 2 | 1 to `FPU_ADDMUL_LAT` + 1 |
 | FSGNJ*, FMIN, FMAX, FEQ, FLT, FLE, FCLASS, FCVT | `1 + FPU_OTHERS_LAT` = 2 | 2 | 1 to `FPU_OTHERS_LAT` + 1 |
 | FDIV, FSQRT | at most 19 | at most 19 | 1 to 19 |
@@ -532,14 +544,15 @@ REQ-CORE-006 and REQ-IRQ-002 ask for an interrupt entry latency of at most 100 c
 | MUL (`MUL_LAT` = 1) result used next | 0 | Same as ALU |
 | CSR read result used next | 0 | `ex_result` |
 | Result of a multi-cycle unit used next | 0 beyond the unit's own time | `ex_busy`: ID waits, then forwards |
-| Load result used by the next instruction | **1 (ID spec, REQ-CORE-004) or 2 (MEM spec timing)** | ID. **Unresolved, open issue 1** |
+| Load result used by the next instruction | **1** | ID stall; the data is forwarded from MEM (ID spec 8.1, MEM spec decision 6, REQ-CORE-004) |
 | JALR using a register written by the previous instruction | 0 | ID already forwards the register value into `rs1_data` |
 
 ### 8.3 Worst-case EX time per instruction (for REQ-CORE-005)
 
 | Class | Worst case in EX | Variable? |
 | --- | --- | --- |
-| Integer, MUL class, CSR, branch, jump, address | 1 | no |
+| Integer, MUL class, CSR, branch, jump | 1 | no |
+| Load, store, atomic | 4 request cycles in a tightly coupled memory; more on the bus (MEM spec 1.5) | with bus waiting only |
 | Divide, remainder | 33 | no |
 | FP add, mul, fma, other | 2 | no |
 | FP divide, square root | 19 | possibly (FPnew), to be confirmed |
@@ -548,19 +561,19 @@ REQ-CORE-006 and REQ-IRQ-002 ask for an interrupt entry latency of at most 100 c
 
 ## 9. Exceptions and precise state
 
-EX creates no exceptions. An instruction that already carries an exception from IF or ID (`exc_valid` = 1) is passed on unchanged and is made harmless:
+EX itself creates no exceptions; the LSU can report a rule-check fault for the memory instruction in EX, and EX stores it in the EX/MEM exception fields. An instruction that already carries an exception from IF or ID (`exc_valid` = 1) is passed on unchanged and is made harmless:
 
 | What | Rule |
 | --- | --- |
 | Result | `ex_mem_reg_write` = 0 |
-| Memory | `ex_mem_mem_read` = 0, `ex_mem_mem_write` = 0 (MEM also looks at `ex_mem_exc_valid`) |
+| Memory | `ex_lsu_valid` = 0, so the LSU sends no request |
 | Units | Divider and FPU are not started |
 | Redirect, strobes | None |
 | CSR file | No write, no flag update |
 
-**Precise CSR and flag writes.** Our core has faults found after ID (PMP access faults in MEM). A younger CSR write in EX must therefore not take effect if an older instruction in MEM or WB faults. The controller raises `csr_kill` for that case, and EX gates `csr_we_o` and `fflags_we_o` with it (ID spec 8.5). Everything else EX does changes no architectural state until it moves on, so it needs no extra protection.
+**Precise CSR and flag writes.** Our core has faults found after ID (PMP faults in EX, bus and ECC errors in MEM). A younger CSR write in EX must therefore not take effect if an older instruction in MEM or WB faults. While an older load is still waiting for its answer, `ex_stall` holds the CSR instruction, so the answer is always known first. The controller raises `ex_kill`, and EX gates `csr_we_o` and `fflags_we_o` with it (ID spec 8.5). Everything else EX does changes no architectural state until it moves on, so it needs no extra protection.
 
-**Trap PC.** The trap unit needs the PC of the oldest instruction that did not finish. For an instruction in EX that is `pc` in the ID/EX register. Open issue 16.
+**Trap PC.** The trap unit needs the PC of the oldest instruction that did not finish. When an interrupt is accepted, that is the instruction in EX: MEM and WB finish, EX and younger are thrown away, and `mepc` = `ex_pc` (CTRL spec). EX is never stopped in the middle of a memory request.
 
 ---
 
@@ -575,8 +588,9 @@ EX creates no exceptions. An instruction that already carries an exception from 
 | P3 | ID/EX register, ALU, result mux, `ex_result`, ID forwarding mux, ID/EX register | A loop through two stages in one cycle. Likely the longest ordinary path |
 | P4 | ID/EX register, 33 x 33 multiplier, result mux, `ex_result`, ID forwarding | The reason `MUL_LAT` exists |
 | P5 | ID/EX register, FPU stage | The reason the FPU latencies exist |
+| P6 | ID/EX register, ALU adder, LSU region and PMP check, `data_req`, memory address | Needed for the 1-cycle load-use (MEM spec decision 6). Same kind of path as P2 |
 
-The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2), `MUL_LAT` = 2 (P4), more FPU pipeline registers (P5). They are decided after the first synthesis at the slowest corner.
+The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2), `MUL_LAT` = 2 (P4), more FPU pipeline registers (P5), the request moved back to MEM with a 2-cycle load-use (P6). They are decided after the first synthesis at the slowest corner.
 
 ### 10.2 Power
 
@@ -618,14 +632,14 @@ The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2)
 - [ ] All six branch conditions, taken and not taken, with equal, less and greater operands, signed and unsigned corners.
 - [ ] JAL and JALR: target, bit 0 cleared on JALR, `pc_link` is PC+2 for a 16-bit instruction and PC+4 for a 32-bit one.
 - [ ] `redirect_valid` is a single-cycle pulse, even when `ex_stall` holds the branch for several cycles.
-- [ ] Taken branch costs exactly 3 cycles; not taken costs 1; wrong-path instructions leave no side effect.
+- [ ] Taken branch costs exactly 3 cycles (4 for a 32-bit target that is not word-aligned); not taken costs 1; wrong-path instructions leave no side effect.
 - [ ] MUL, MULH, MULHSU, MULHU: signed and unsigned corner values (`0x80000000`, `0xFFFFFFFF`, 0, 1); same cycle count for all four.
 - [ ] DIV, DIVU, REM, REMU: divide by zero, `-2^31 / -1`, small and large operands; always 33 cycles; `ex_busy` pattern as in 7.1.
 - [ ] `ex_flush` during every cycle of a divide and an FP operation: no result, no flag, no CSR change; the instruction re-runs correctly after MRET.
 - [ ] FP: the 22 operations, all five flags, all rounding modes, FMA with three operands; latency matches the parameters.
-- [ ] CSRRW, CSRRS, CSRRC with register and immediate sources; rs1 = x0 and rd = x0 cases; `csr_kill` suppresses the write.
+- [ ] CSRRW, CSRRS, CSRRC with register and immediate sources; rs1 = x0 and rd = x0 cases; `ex_kill` suppresses the write.
 - [ ] A PMP CSR write raises `ex_pmp_csr_wr` once; FENCE.I raises `ex_fence_i` once; neither raises `redirect_valid`.
-- [ ] `ex_mem_mem_read` and `ex_mem_mem_write` for loads, stores, LR, SC and every AMO; size and unsigned from `funct3`.
+- [ ] `ex_lsu_read` and `ex_lsu_write` for loads, stores, LR, SC and every AMO; size and unsigned from `funct3`.
 - [ ] `ex_result` equals the value written to rd for every non-load instruction when `ex_busy` = 0.
 - [ ] ID/EX holds, and does not take a bubble, while `ex_busy` or `ex_stall` is 1 (system-level test with ID).
 - [ ] An exception carried from IF or ID produces no side effect in EX.
@@ -639,22 +653,22 @@ The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2)
 
 | # | Question | Proposed answer | Who must agree |
 | --- | --- | --- | --- |
-| 1 | **Load-use stall.** ID spec 8.1 and REQ-CORE-004 say 1 cycle. MEM spec 1.1 sends the DTCM request in MEM and gets the data in WB, so a dependent instruction in ID only sees the data 2 cycles after the load leaves EX | Decide between: (A) change the requirement to 2 cycles, or (B) issue the DTCM request from EX (the address is on the ALU output during EX) so data arrives in MEM. EX supports both with no change | ID, MEM, EX owners |
-| 2 | **ID/EX hold.** ID spec 3.3 says `id_stall` sends a bubble to EX; while EX is busy the register must hold instead (section 7.2) | ID/EX enable = `~ex_busy & ~ex_stall`; bubbles only for load-use and flush | ID, controller |
-| 3 | **Divider time.** Fixed 33 cycles or early exit 3 to 35 | Fixed 33 (`DIV_EARLY_EXIT` = 0), because README and REQ-CORE-005 want minimal variability | whole team |
+| 1 | **Load-use stall** | Decided 2026-12-21: 1 cycle. The LSU sends the request from EX and the data arrives in MEM | Closed |
+| 2 | **ID/EX hold** while EX is busy or stalled | Decided 2026-12-21: enable = `~ex_busy & ~ex_stall`; bubbles only for load-use, halt and flush | Closed |
+| 3 | **Divider time.** Fixed 33 cycles or early exit 3 to 35 | Decided 2026-12-21: fixed 33 (`DIV_EARLY_EXIT` = 0) | Closed |
 | 4 | **Multiplier.** One 33 x 33 array with all four instructions in 1 cycle, or CV32E40P-style (MUL 1, MULH* 5) | One array, `MUL_LAT` = 1. Fallbacks: `MUL_LAT` = 2, then CV32E40P style | EX, PPA |
 | 5 | **FPU latency and FDIV/FSQRT time.** The values 1, 1 and 19 are not synthesis results | Start with 1, 1; blocking; confirm after synthesis; write the values into REQ-CORE-005 | EX, PPA |
-| 6 | **EX/MEM extra fields.** `fence`, `ecall`, `ebreak`, `mret`, `wfi`, `csr_status`; `wb_sel` encoding; `exc_cause` width (ID 4 bits, MEM 5 bits) | Add the fields; `wb_sel` 00 = ALU, 01 = LSU; `exc_cause` 5 bits (zero-extend ID's) | MEM, WB, ID |
-| 7 | MEM spec 3.3 and 3.6 say "forwarding to EX" and "rs2 already forwarded in EX". ID spec 7.4 forwards into ID | Update the MEM spec text. No EX change | MEM owner |
-| 8 | IF spec (aligner case F) adds 1 cycle for a 32-bit target at an address ending in `10`. REQ-CORE-003 says a fixed 2-cycle penalty | Update the requirement, or align such targets in software | IF owner, requirements |
-| 9 | FENCE.I and PMP CSR writes are redirected by the controller (IF spec). ID's status CSR list has no PMP CSRs | EX raises `ex_fence_i`, `ex_pmp_csr_wr`, `ex_next_pc`; controller owner confirms and adds the redirect | controller owner |
+| 6 | **EX/MEM fields**, `wb_sel` encoding, `exc_cause` width | Decided 2026-12-21: section 3.5; `wb_sel` 00 = ALU, 01 = LSU; `exc_cause` 5 bits everywhere | Closed |
+| 7 | Where operands are forwarded | Decided 2026-12-21: into ID. MEM and WB specs updated | Closed |
+| 8 | Extra cycle for a 32-bit branch target at an address ending in `10` | Decided 2026-12-21: REQ-CORE-003 now allows it | Closed |
+| 9 | FENCE.I and PMP CSR writes | Decided 2026-12-21: the controller redirects; FENCE.I in the same cycle, PMP writes one cycle later | Closed |
 | 10 | ID spec does not fix `alu_op`, `alu_src_a`, `alu_src_b` encodings | Section 4.1 encodings, in ID spec order | ID owner |
-| 11 | LR, SC and AMO have no immediate. The address is `rs1 + imm` | ID sends `imm` = 0 for these | ID owner |
-| 12 | ID spec says the ALU computes the JAL and JALR target. EX uses its own adder | Documentation difference only, no interface change | ID owner |
-| 13 | ID spec's list of `ex_result` sources leaves out FP | Add FP: EX holds `ex_busy` until the result is valid | ID owner |
-| 14 | `csr_kill`: the controller must generate it from an exception in MEM or WB | Name and meaning as in section 3.4 | controller owner |
+| 11 | LR, SC and AMO have no immediate | Decided 2026-12-21: ID sends `imm` = 0 | Closed |
+| 12 | JAL and JALR target | Decided 2026-12-21: EX uses its own adder. ID spec updated | Closed |
+| 13 | FP results on `ex_result` | Decided 2026-12-21: included. ID spec updated | Closed |
+| 14 | Kill signal for older exceptions | Decided 2026-12-21: `ex_kill`, driven by the controller (was `csr_kill`) | Closed |
 | 15 | MUL, FPU and divider timing depend on the PDK corner | Decide after first synthesis; keep parameters | PPA |
-| 16 | Interrupt taken while EX holds an instruction: who raises `ex_flush`, and where does `mepc` come from | Controller raises `ex_flush`; `mepc` = `pc` of the ID/EX register when `valid` = 1 | controller, trap unit owners |
+| 16 | Interrupt taken while EX holds an instruction | Decided 2026-12-21: the controller raises `ex_flush`, MEM and WB finish, `mepc` = `ex_pc` | Closed |
 
 ---
 

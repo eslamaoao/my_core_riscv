@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+  <rect width="1180" height="640" fill="#fff"/>
+  <rect x="20" y="30" width="180" height="70" rx="7" fill="#f4f4f4" stroke="#888" stroke-width="1.2"/>
+  <text x="110.0" y="61.5" text-anchor="middle" font-size="15" font-weight="bold">IF</text>
+  <text x="110.0" y="78.5" text-anchor="middle" font-size="12.5">fetch, PC</text>
+  <rect x="250" y="30" width="180" height="70" rx="7" fill="#f4f4f4" stroke="#888" stroke-width="1.2"/>
+  <text x="340.0" y="61.5" text-anchor="middle" font-size="15" font-weight="bold">ID</text>
+  <text x="340.0" y="78.5" text-anchor="middle" font-size="12.5">decode, forwarding</text>
+  <rect x="480" y="30" width="180" height="70" rx="7" fill="#f4f4f4" stroke="#888" stroke-width="1.2"/>
+  <text x="570.0" y="61.5" text-anchor="middle" font-size="15" font-weight="bold">EX</text>
+  <text x="570.0" y="78.5" text-anchor="middle" font-size="12.5">+ LSU request side</text>
+  <rect x="710" y="30" width="180" height="70" rx="7" fill="#f4f4f4" stroke="#888" stroke-width="1.2"/>
+  <text x="800.0" y="61.5" text-anchor="middle" font-size="15" font-weight="bold">MEM</text>
+  <text x="800.0" y="78.5" text-anchor="middle" font-size="12.5">LSU response side</text>
+  <rect x="940" y="30" width="180" height="70" rx="7" fill="#f4f4f4" stroke="#888" stroke-width="1.2"/>
+  <text x="1030.0" y="61.5" text-anchor="middle" font-size="15" font-weight="bold">WB</text>
+  <text x="1030.0" y="78.5" text-anchor="middle" font-size="12.5">trap unit, CSR file</text>
+  <path d="M200,65 L250,65" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M430,65 L480,65" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M660,65 L710,65" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M890,65 L940,65" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="225" y="55" text-anchor="middle" font-size="11" fill="#222">IF/ID</text>
+  <text x="455" y="55" text-anchor="middle" font-size="11" fill="#222">ID/EX</text>
+  <text x="685" y="55" text-anchor="middle" font-size="11" fill="#222">EX/MEM</text>
+  <text x="915" y="55" text-anchor="middle" font-size="11" fill="#222">MEM/WB</text>
+  <path d="M112,100 L112,270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M132,270 L132,100" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="106" y="150" text-anchor="end" font-size="11.5" fill="#222">if_pc</text>
+  <text x="106" y="165" text-anchor="end" font-size="11.5" fill="#222">if_idle</text>
+  <text x="139" y="150" text-anchor="start" font-size="11.5" fill="#a93226">if_stall</text>
+  <text x="139" y="165" text-anchor="start" font-size="11.5" fill="#a93226">redirect_*</text>
+  <text x="139" y="180" text-anchor="start" font-size="11.5" fill="#a93226">icache_inv</text>
+  <text x="139" y="195" text-anchor="start" font-size="11.5" fill="#a93226">fetch_enable</text>
+  <path d="M342,100 L342,270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M362,270 L362,100" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="336" y="150" text-anchor="end" font-size="11.5" fill="#222">id_stall</text>
+  <text x="336" y="165" text-anchor="end" font-size="11.5" fill="#222">id_valid, id_pc</text>
+  <text x="369" y="150" text-anchor="start" font-size="11.5" fill="#a93226">id_flush</text>
+  <text x="369" y="165" text-anchor="start" font-size="11.5" fill="#a93226">halt</text>
+  <text x="369" y="180" text-anchor="start" font-size="11.5" fill="#a93226">id_ex_hold</text>
+  <text x="369" y="195" text-anchor="start" font-size="11.5" fill="#a93226">id_ex_bubble</text>
+  <path d="M572,100 L572,270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M592,270 L592,100" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="566" y="150" text-anchor="end" font-size="11.5" fill="#222">ex_busy, ex_idle</text>
+  <text x="566" y="165" text-anchor="end" font-size="11.5" fill="#222">ex_redirect_*</text>
+  <text x="566" y="180" text-anchor="end" font-size="11.5" fill="#222">ex_fence_i</text>
+  <text x="566" y="195" text-anchor="end" font-size="11.5" fill="#222">ex_pmp_csr_wr</text>
+  <text x="566" y="210" text-anchor="end" font-size="11.5" fill="#222">lsu_req_stall</text>
+  <text x="566" y="225" text-anchor="end" font-size="11.5" fill="#222">lsu_seq_busy</text>
+  <text x="599" y="150" text-anchor="start" font-size="11.5" fill="#a93226">ex_stall</text>
+  <text x="599" y="165" text-anchor="start" font-size="11.5" fill="#a93226">ex_flush</text>
+  <text x="599" y="180" text-anchor="start" font-size="11.5" fill="#a93226">ex_kill</text>
+  <text x="599" y="195" text-anchor="start" font-size="11.5" fill="#a93226">ex_mem_hold</text>
+  <text x="599" y="210" text-anchor="start" font-size="11.5" fill="#a93226">ex_mem_bubble</text>
+  <path d="M802,100 L802,270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M822,270 L822,100" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="796" y="150" text-anchor="end" font-size="11.5" fill="#222">lsu_resp_stall</text>
+  <text x="796" y="165" text-anchor="end" font-size="11.5" fill="#222">mem_exc_valid</text>
+  <text x="796" y="180" text-anchor="end" font-size="11.5" fill="#222">ex_mem_* flags</text>
+  <text x="829" y="150" text-anchor="start" font-size="11.5" fill="#a93226">mem_wb_bubble</text>
+  <path d="M1032,100 L1032,270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M1052,270 L1052,100" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="1026" y="150" text-anchor="end" font-size="11.5" fill="#222">wb_trap_valid</text>
+  <text x="1026" y="165" text-anchor="end" font-size="11.5" fill="#222">wb_mret_valid</text>
+  <text x="1026" y="180" text-anchor="end" font-size="11.5" fill="#222">wb_wfi_valid</text>
+  <text x="1026" y="195" text-anchor="end" font-size="11.5" fill="#222">trap_target_*</text>
+  <text x="1026" y="210" text-anchor="end" font-size="11.5" fill="#222">irq_pending</text>
+  <text x="1026" y="225" text-anchor="end" font-size="11.5" fill="#222">irq_wake</text>
+  <text x="1059" y="150" text-anchor="start" font-size="11.5" fill="#a93226">irq_commit</text>
+  <text x="1059" y="165" text-anchor="start" font-size="11.5" fill="#a93226">irq_mepc</text>
+  <rect x="20" y="270" width="1100" height="270" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="40" y="298" text-anchor="start" font-weight="bold" font-size="16" fill="#222">Pipeline controller (rvrt_ctrl)</text>
+  <rect x="50" y="325" width="300" height="80" rx="7" fill="#fff" stroke="#2f62c8" stroke-width="1.8"/>
+  <text x="200.0" y="353.0" text-anchor="middle" font-size="15" font-weight="bold">Stall and halt logic</text>
+  <text x="200.0" y="370.0" text-anchor="middle" font-size="12.5">hold and bubble for every register</text>
+  <text x="200.0" y="387.0" text-anchor="middle" font-size="12.5">section 4.2</text>
+  <rect x="420" y="325" width="300" height="80" rx="7" fill="#fff" stroke="#2f62c8" stroke-width="1.8"/>
+  <text x="570.0" y="353.0" text-anchor="middle" font-size="15" font-weight="bold">Kill logic</text>
+  <text x="570.0" y="370.0" text-anchor="middle" font-size="12.5">blocks EX when an older instruction stops</text>
+  <text x="570.0" y="387.0" text-anchor="middle" font-size="12.5">section 4.3</text>
+  <rect x="790" y="325" width="300" height="80" rx="7" fill="#fff" stroke="#2f62c8" stroke-width="1.8"/>
+  <text x="940.0" y="353.0" text-anchor="middle" font-size="15" font-weight="bold">Redirect mux</text>
+  <text x="940.0" y="370.0" text-anchor="middle" font-size="12.5">one address to IF, by priority</text>
+  <text x="940.0" y="387.0" text-anchor="middle" font-size="12.5">section 5</text>
+  <rect x="235" y="435" width="300" height="80" rx="7" fill="#fff" stroke="#2f62c8" stroke-width="1.8"/>
+  <text x="385.0" y="463.0" text-anchor="middle" font-size="15" font-weight="bold">State machine</text>
+  <text x="385.0" y="480.0" text-anchor="middle" font-size="12.5">RUN, REDIRECT, IRQ_DRAIN, SLEEP</text>
+  <text x="385.0" y="497.0" text-anchor="middle" font-size="12.5">section 6</text>
+  <rect x="605" y="435" width="300" height="80" rx="7" fill="#fff" stroke="#2f62c8" stroke-width="1.8"/>
+  <text x="755.0" y="463.0" text-anchor="middle" font-size="15" font-weight="bold">Saved address</text>
+  <text x="755.0" y="480.0" text-anchor="middle" font-size="12.5">32 bits + use_saved bit</text>
+  <text x="755.0" y="497.0" text-anchor="middle" font-size="12.5">return or refetch address</text>
+  <path d="M535,475 L605,475" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M905,475 L940,475 L940,405" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M300,435 L300,405" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M385,540 L385,590" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="395" y="570" text-anchor="start" font-size="12" fill="#a93226">core_sleep</text>
+  <text x="385" y="612" text-anchor="middle" font-size="12" fill="#222">to the clock gate</text>
+  <text x="600" y="585" text-anchor="start" font-size="12" fill="#222">Black = information from the stages. Red = commands from the controller.</text>
+</svg>

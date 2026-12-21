@@ -1,6 +1,6 @@
 # ID (Decode) Stage Specification
 
-Dec 16, 2026 · @Islam Ashraf
+Dec 21, 2026 (first version Dec 16) · @Islam Ashraf
 
 > **Master copy:** this Markdown file. The PDF next to it is generated from it; edit this file, never the PDF.
 
@@ -19,7 +19,7 @@ The ID stage decodes one 32-bit instruction per cycle for an RV32IMAC + Zfinx + 
 
 **In scope:** instruction decoder, immediate generator, register file, forwarding muxes, hazard detection and illegal-instruction detection.
 
-**Out of scope:** the compressed expander (it sits in IF, section 6), the CSR file, the controller and the trap unit. They appear only where ID connects to them.
+**Out of scope:** the compressed expander (it sits in IF, section 6), the CSR file and trap unit (WB spec) and the [pipeline controller](../pipeline-controller/pipeline_controller.md). They appear only where ID connects to them.
 
 **Reference core used throughout:**
 
@@ -45,7 +45,7 @@ Read it left to right: one instruction moves IF → ID → EX → MEM → WB thr
 
 | Wire | Colour | From | Meaning |
 | --- | --- | --- | --- |
-| `id_stall` | red | ID to IF | ID cannot finish this cycle: IF keeps the same PC and IF/ID keeps the same instruction |
+| `id_stall` | red | ID to IF | ID cannot finish this cycle. The controller holds the PC and IF/ID (`if_stall_i` in the IF spec) |
 | `flush`, `halt` | red | Controller to ID | `flush`: a taken branch, jump or trap, so throw away the instruction in ID. `halt`: hold the instruction in ID while a status CSR instruction finishes (section 8.5) |
 | EX result | green | EX to ID | Forwarded to ID if the instruction in ID needs it (section 7.4). If EX holds a load, its data does not exist yet: stall 1 cycle (section 8.1) |
 | MEM result | green | MEM to ID | Forwarded to ID, including load data (section 7.4) |
@@ -75,6 +75,8 @@ CV32E40P also keeps its controller FSM inside ID; in our core the controller is 
 
 ## 3. Interface: inputs and outputs
 
+The IF spec (Appendix A) lists the same IF/ID signals with its own output names, for example `id_instr_raw_o` for `if_instr_orig` and `id_pc_o` for `if_pc`.
+
 ID takes one instruction from the IF/ID register and produces one ID/EX record: final operand values (after forwarding), the immediate and the control signals for EX, MEM and WB. It also sends a stall back to IF.
 
 ### 3.1 Inputs
@@ -86,7 +88,10 @@ ID takes one instruction from the IF/ID register and produces one ID/EX record: 
 | `if_instr_orig` | 32 | IF/ID | Original bits (low 16 used if compressed), kept for mtval | none (only the expanded word) |
 | `if_is_compressed` | 1 | IF/ID | 1 = came from a 16-bit instruction, so the link value is PC+2 | `is_compressed_i` |
 | `if_illegal_c` | 1 | IF/ID | Expander found a reserved 16-bit encoding | `illegal_c_insn_i` |
-| `if_fetch_fault` | 1 | IF/ID | Fetch bus error or PMP execute fault | `instr_err` / PMP signals |
+| `if_fetch_fault` | 1 | IF/ID | The fetch failed (PMP, no memory at the address, ITCM or flash error) | `instr_err` / PMP signals |
+| `if_fault_addr` | 32 | IF/ID | Address that failed; becomes `exc_tval` | none |
+| `if_fault_cause` | 2 | IF/ID | Why the fetch failed (IF spec, section 16). For debug and simulation only, not sent to EX | none |
+| `if_fault_vec` | 1 | IF/ID | The fault happened on a CLIC vector-table read | none |
 | `if_pc` | 32 | IF/ID | Address of this instruction | `pc_id_i` |
 | `wb_we` | 1 | WB | Register write enable | `regfile_we_wb_i` |
 | `wb_rd` | 5 | WB | Register being written | `regfile_waddr_wb_i` |
@@ -95,7 +100,7 @@ ID takes one instruction from the IF/ID register and produces one ID/EX record: 
 | `ex_is_load` | 1 | ID/EX | Instruction in EX is a load, LR, SC or AMO | `data_req_ex_i` |
 | `ex_rd` | 5 | ID/EX | Destination of the instruction in EX | `regfile_alu_waddr_fw_i` |
 | `ex_reg_write` | 1 | ID/EX | Instruction in EX will write rd (already 0 when rd = x0) | `regfile_alu_we_fw_i` |
-| `ex_result` | 32 | EX | Result the instruction in EX produces this cycle (ALU, multiply/divide, CSR read, link address); not valid for loads | `regfile_alu_wdata_fw_i` |
+| `ex_result` | 32 | EX | Result the instruction in EX produces this cycle (ALU, multiply/divide, FPU, CSR read, link address); not valid for loads or while `ex_busy` = 1 | `regfile_alu_wdata_fw_i` |
 | `mem_reg_write` | 1 | EX/MEM | Instruction in MEM will write rd (0 for a bubble) | none (CV32E40P has no MEM stage) |
 | `mem_rd` | 5 | EX/MEM | Destination of the instruction in MEM | none |
 | `mem_result` | 32 | MEM | Its result: the EX result carried along, or the load data for a load | none |
@@ -144,7 +149,7 @@ ID takes one instruction from the IF/ID register and produces one ID/EX record: 
 | `csr_we` | 1 | 1 = the CSR is really written (section 4.3) | CSR file |
 | `csr_re` | 1 | 1 = the CSR is really read (section 4.3) | CSR file |
 | `reg_write` | 1 | Write rd at WB; already 0 when rd = x0 | WB |
-| `wb_sel` | 2 | Result from ALU, memory, PC link or CSR | WB |
+| `wb_sel` | 2 | Result from ALU, memory, PC link or CSR. EX reduces it to two sources (EX spec 6.3) | EX |
 | `fence` | 1 | 1 = FENCE (memory ordering) | MEM |
 | `fence_i` | 1 | 1 = FENCE.I (instruction-fetch flush) | Controller |
 | `ecall` | 1 | 1 = ECALL | trap unit |
@@ -152,14 +157,22 @@ ID takes one instruction from the IF/ID register and produces one ID/EX record: 
 | `mret` | 1 | 1 = MRET | trap unit |
 | `wfi` | 1 | 1 = WFI | trap unit |
 | `exc_valid` | 1 | This instruction must trap | trap unit |
-| `exc_cause` | 4 | 1 = instruction access fault, 2 = illegal instruction | trap unit |
-| `exc_tval` | 32 | Faulting instruction bits (mtval) | trap unit |
+| `exc_cause` | 5 | 1 = instruction access fault, 2 = illegal instruction | trap unit |
+| `exc_tval` | 32 | Value for mtval: `if_fault_addr` for a fetch fault, the instruction bits for an illegal instruction | trap unit |
+| `exc_vec` | 1 | The fetch fault happened on a CLIC vector-table read (`if_fault_vec`) | trap unit |
 
 ### 3.3 Output to IF
 
 | Signal | Width (bits) | Meaning |
 | --- | --- | --- |
-| `id_stall` | 1 | Hold the PC and the IF/ID register; ID sends a bubble to EX |
+| `id_stall` | 1 | 1 = load-use hazard, or EX is busy. The controller holds the PC and the IF/ID register |
+
+**What goes into ID/EX during a stall** (the controller drives the register):
+
+| Reason | ID/EX register |
+| --- | --- |
+| Load-use (8.1) or `halt` (8.5) | Gets a **bubble** (`valid` = 0) |
+| EX is busy (divide, FPU) or the load/store unit is waiting | **Holds** its instruction. A bubble here would erase the instruction in EX |
 
 Like CV32E40P, ID sends final register values, with forwarding already applied. CV32E40P also applies the immediate and PC selection in ID (`alu_operand_a_ex_o`, `alu_operand_b_ex_o`); our ID sends `imm`, `pc` and the `alu_src_a` / `alu_src_b` selects, and EX picks the ALU inputs. All ID/EX outputs are grouped into one SystemVerilog struct, `id_ex_t`, so adding a field touches one place.
 
@@ -500,7 +513,7 @@ rs1_data = (uses_rs1 && rs1 != 0 && ex_fw_ok  && ex_rd  == rs1) ? ex_result  :
 - The order matters: if two older instructions both write x5, the younger of them (closest to ID) has the right value, so EX beats MEM beats WB.
 - `rs1 != 0` and `reg_write` (which is 0 when rd = x0, 7.2) keep x0 reading as 0.
 - `uses_rs1/2/3` stop immediate bits that happen to sit in the register fields from selecting a forwarded value. They save power and keep the waveform readable; correctness does not depend on them, because EX ignores an unused operand.
-- A load in EX has no data yet, so it cannot forward; the hazard unit stalls instead (8.1). One cycle later the load is in MEM and its data is forwarded from `mem_result`.
+- A load in EX has no data yet, so it cannot forward; the hazard unit stalls instead (8.1). One cycle later the load is in MEM and its data is forwarded from `mem_result`. If the data is late (slow bus), the load/store unit stalls ID until it arrives.
 
 **Example.** The three cases in one sequence:
 
@@ -538,7 +551,7 @@ When `load_use` = 1:
 2. Send a bubble to EX (`valid` = 0 in ID/EX).
 3. On the next cycle the load is in MEM; its data arrives from the DTCM in that cycle and is forwarded to ID through `mem_result` (7.4).
 
-Penalty: 1 cycle, the same as CV32E40P. This assumes the load address is sent to the DTCM from EX so the data is back during MEM, as in CV32E40P (request in EX, data in its WB); see open issue 7.
+Penalty: 1 cycle, the same as CV32E40P. The load address is sent to the memory from EX, so the data is back during MEM (MEM spec, decision 6), as in CV32E40P (request in EX, data in its WB).
 
 ### 8.2 All stall and flush conditions
 
@@ -546,12 +559,12 @@ Penalty: 1 cycle, the same as CV32E40P. This assumes the load address is sent to
 | --- | --- | --- | --- |
 | Load-use (8.1) | Stall, bubble to EX | 1 | 1 cycle, same rule |
 | JALR uses a result from the previous instruction | No stall: the value is forwarded into ID and JALR resolves in EX | 0 | 1 cycle stall: CV32E40P takes jumps in ID |
-| Divider busy (`ex_busy`) | Stall until EX is free | about 32 (divider design open) | 3 to 35 cycles for DIV/REM |
-| Zfinx result not ready yet | Stall until the FPU writes back | depends on FPU latency | 1 to 19 cycles, set by `FPU_*_LAT` |
+| Divider busy (`ex_busy`) | Stall until EX is free; ID/EX holds, no bubble | 33 cycles in EX, fixed (EX spec 4.3) | 3 to 35 cycles for DIV/REM |
+| FPU busy (`ex_busy`) | Stall until EX is free; ID/EX holds, no bubble | 2 cycles in EX, at most 19 for FDIV and FSQRT (EX spec 4.4) | 1 to 19 cycles, set by `FPU_*_LAT` |
 | Zfinx FMA third operand | No stall: read on port c and forwarded (7.1) | 0 | 0 (third read port) |
 | CSR read result | No stall: CSRs are read in EX and forwarded like an ALU result (8.5) | 0 | 1 cycle for most CSRs |
 | CSR instruction on a status CSR (`csr_status`) | Controller raises `halt` while it is in EX, MEM and WB: ID holds the next instruction and sends bubbles (8.5) | 3 extra (4 in total) | 4 cycles for mstatus, mepc, mtvec, mcause, counters and others |
-| `flush` (taken branch, jump, trap, MRET, FENCE.I) | Discard the instruction in ID, bubble to EX | 2-cycle branch penalty | Branch taken costs 3 cycles, jump 2 |
+| `flush` (taken branch, jump, trap, MRET, FENCE.I) | Discard the instruction in ID, bubble to EX | 2-cycle branch penalty (3 when the target is a 32-bit instruction that is not word-aligned) | Branch taken costs 3 cycles, jump 2 |
 
 ### 8.3 Priority
 
@@ -561,7 +574,7 @@ Penalty: 1 cycle, the same as CV32E40P. This assumes the load address is sent to
 
 ### 8.4 Interrupt latency
 
-Stalls add a few cycles, well inside the 100-cycle (1 µs) budget. The divider is the long case; it must be interruptible to keep the worst case low.
+Stalls add a few cycles, well inside the 100-cycle (1 µs) budget. The divider is the long case; an interrupt aborts it and it runs again after MRET (EX spec 4.3).
 
 ### 8.5 CSR access stage and status CSRs
 
@@ -588,7 +601,7 @@ Stalls add a few cycles, well inside the 100-cycle (1 µs) budget. The divider i
 
 Status CSRs, following CV32E40P's decoder: mstatus, mepc, mtvec, mcause, frm and fcsr (writes only), mcounteren, and the counters and their controls (mcycle, minstret, mhpmcounter3 to 31 with their high halves, mcountinhibit, mhpmevent3 to 31, and the read-only cycle/instret/hpmcounter copies). The exact list is to be checked against `cv32e40p_decoder.sv` (open issue 3). Cost: 4 cycles for these CSR instructions, the same as CV32E40P (User Manual Table 12.1); every other CSR instruction takes 1.
 
-**Requirement on the CSR file and trap unit (outside ID):** a CSR write in EX must be suppressed when an older instruction in MEM or WB has an exception, so the exception stays precise. CV32E40P does not need this rule, because all its exceptions are found in ID (User Manual Table 10.2: illegal instruction, breakpoint, ECALL). Our core also has PMP access faults on loads and stores, found after ID, so the rule is ours alone.
+**Requirement on the CSR file and trap unit (outside ID):** a CSR write in EX must be suppressed when an older instruction in MEM or WB has an exception, or is an ECALL, EBREAK, MRET or WFI, so the exception stays precise. The controller does this with `ex_kill`. It is enough because load and store errors are already known when the load or store is in MEM. CV32E40P does not need this rule, because all its exceptions are found in ID (User Manual Table 10.2: illegal instruction, breakpoint, ECALL). Our core also has PMP access faults on loads and stores, found after ID, so the rule is ours alone.
 
 ## 9. Illegal-instruction detection
 
@@ -602,7 +615,7 @@ Any encoding not listed in section 4 is illegal. ID combines seven checks into o
 | 2 | Reserved compressed encoding | IF expander, carried as `illegal_c` | Any case marked illegal in section 4.8, including 0x0000 |
 | 3 | Long instruction | Decoder | inst\[1:0\] = 11 and inst\[4:2\] = 111 (48-bit or longer); also 0xFFFFFFFF |
 | 4 | Zfinx rounding mode | Decoder + `frm` | rm = 101 or 110; or rm = 111 while frm = 101, 110 or 111 |
-| 5 | CSR access | Decoder + CSR address check | CSR does not exist; or `csr_we` = 1 on a read-only CSR (address bits \[11:10\] = 11) |
+| 5 | CSR access | Decoder + CSR address check | CSR does not exist (the list is in WB spec 2.1); or `csr_we` = 1 on a read-only CSR (address bits \[11:10\] = 11) |
 | 6 | CSR privilege | Decoder + `priv_m` | U mode accesses a CSR whose address bits \[9:8\] are not 00 |
 | 7 | Privileged instruction | Decoder + `priv_m` + `mstatus_tw` | MRET in U mode; WFI in U mode with `mstatus_tw` = 1; SRET, URET, SFENCE.VMA, DRET always |
 
@@ -613,7 +626,7 @@ Any encoding not listed in section 4 is illegal. ID combines seven checks into o
 3. Sets `exc_valid` = 1, `exc_cause` = 2 and `exc_tval` = the original instruction bits (16 bits zero-extended for compressed code).
 4. The trap unit takes the exception when the instruction reaches WB, after all older instructions have finished; younger ones are flushed.
 
-If IF also reported `fetch_fault`, the fetch fault wins (`exc_cause` = 1) and the bits are not decoded, because they are not valid data.
+If IF also reported `fetch_fault`, the fetch fault wins (`exc_cause` = 1, `exc_tval` = `if_fault_addr`) and the bits are not decoded, because they are not valid data. This is also the order in the RISC-V privileged specification.
 
 ### 9.3 Decoder coding rule
 
@@ -627,15 +640,15 @@ The decoder sets these control values for each group of instructions; everything
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | LUI | PASS\_B | zero | imm | U | 0 / 0 | 1 | ALU |  |
 | AUIPC | ADD | PC | imm | U | 0 / 0 | 1 | ALU |  |
-| JAL | ADD (target) | PC | imm | J | 0 / 0 | 1 | PC link | jal |
-| JALR | ADD (target) | rs1 | imm | I | 1 / 0 | 1 | PC link | jalr |
+| JAL | none (EX has its own target adder) | PC | imm | J | 0 / 0 | 1 | PC link | jal |
+| JALR | none (EX has its own target adder) | rs1 | imm | I | 1 / 0 | 1 | PC link | jalr |
 | Branches | from funct3 (compare) | rs1 | rs2 | B | 1 / 1 | 0 | none | branch, funct3 |
 | Loads | ADD (address) | rs1 | imm | I | 1 / 0 | 1 | memory | mem\_read, funct3 |
 | Stores | ADD (address) | rs1 | imm | S | 1 / 1 | 0 | none | mem\_write, funct3 |
 | OP-IMM | from funct3 (+ funct7 for SRAI) | rs1 | imm | I | 1 / 0 | 1 | ALU |  |
 | OP (R-type) | from funct3 + funct7 | rs1 | rs2 | none | 1 / 1 | 1 | ALU |  |
 | M extension | none | rs1 | rs2 | none | 1 / 1 | 1 | ALU (MD result) | md\_en, md\_op = funct3 |
-| A extension | ADD (address = rs1) | rs1 | zero | none | 1 / 1 (LR: 1 / 0) | 1 | memory | amo\_en, amo\_op, aq, rl |
+| A extension | ADD (address = rs1 + 0) | rs1 | imm (ID sends `imm` = 0) | none | 1 / 1 (LR: 1 / 0) | 1 | memory | amo\_en, amo\_op, aq, rl |
 | Zfinx | none | rs1 | rs2 | none | 1 / 1 (one-operand ops: 1 / 0); FMA also uses rs3 | 1 (FEQ, FLT, FLE, FCLASS, FCVT.W also write rd) | ALU (FPU result) | fp\_en, fp\_op, fp\_rm |
 | CSR (register) | PASS\_A | rs1 | none | none | 1 / 0 | 1 | CSR | csr\_en, csr\_op, csr\_we, csr\_re |
 | CSR (immediate) | PASS\_B | zero | imm | Z | 0 / 0 | 1 | CSR | csr\_en, csr\_op, csr\_imm, csr\_we, csr\_re |
@@ -647,8 +660,8 @@ The decoder sets these control values for each group of instructions; everything
 **Notes:**
 
 - `PASS_A` is needed for CSR register forms, so `alu_op` has 12 values and is 4 bits wide.
-- For JAL and JALR the ALU computes the jump target; WB writes `pc_link` (PC+2 or PC+4). CV32E40P does the opposite: its ALU computes PC+4 (`IMMB_PCINCR`) and a separate adder in ID computes the target.
-- For branches, EX compares rs1 and rs2 and computes the target as PC + imm with its own adder.
+- For JAL and JALR a separate adder in EX computes the jump target (EX spec 5.1); `pc_link` (PC+2 or PC+4) goes to rd. In CV32E40P the ALU computes PC+4 (`IMMB_PCINCR`) and a separate adder in ID computes the target.
+- For branches, EX compares rs1 and rs2 with its own comparator and computes the target as PC + imm with the same adder.
 
 ### 10.1 Example decodes
 
@@ -702,11 +715,11 @@ The decoder sets these control values for each group of instructions; everything
 | --- | --- | --- | --- |
 | 1 | Zfinx | Decided: included, as the README specifies | Closed |
 | 2 | Register file ports and forwarding | Decided: 3 read ports and forwarding into ID, following CV32E40P (7.1, 7.4). Agreed with the EX owner | Closed |
-| 3 | CSR access stage and status CSRs | Specified, following CV32E40P: read and write in EX; `csr_status` plus controller `halt` (8.5). Check the exact status-CSR list against `cv32e40p_decoder.sv`. Needs agreement from the CSR, controller and trap owners | Review 02 |
+| 3 | CSR access stage and status CSRs | Decided 2026-12-21: read and write in EX; `csr_status` plus controller `halt` (8.5). Still to do: check the exact status-CSR list against `cv32e40p_decoder.sv` and add the CLIC CSRs (WB spec 2.1) | Review 02 |
 | 4 | Debug mode (DRET) | Illegal until debug is specified | When debug is specified |
 | 5 | WFI in U mode | Specified: follow `mstatus_tw`, time limit 0 (4.4) | Review 02 |
 | 6 | Timing of EX result → ID forwarding mux → ID/EX | Same path as CV32E40P; expected to fit 10 ns. Check first in synthesis | First synthesis run |
-| 7 | Load data timing | Load-use stays 1 cycle only if DTCM data arrives during MEM (address sent from EX). Needs agreement from the MEM owner | Review 02 |
+| 7 | Load data timing | Decided 2026-12-21: the address is sent from EX and the data arrives in MEM, so load-use is 1 cycle (MEM spec, decision 6) | Closed |
 
 ## 14. References
 

@@ -5,7 +5,7 @@
    "wave": "p....."
   },
   {
-   "name": "MEM stage",
+   "name": "EX stage",
    "wave": "x2.2x.",
    "data": [
     "LW x5,2(x6) (crosses word)",
@@ -13,7 +13,7 @@
    ]
   },
   {
-   "name": "WB stage",
+   "name": "MEM stage",
    "wave": "x..22x",
    "data": [
     "LW x5",
@@ -70,7 +70,7 @@
    ]
   },
   {
-   "name": "lsu_wb_rdata",
+   "name": "mem_load_data",
    "wave": "x..4x.",
    "data": [
     "merged x5"
