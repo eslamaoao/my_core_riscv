@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 800" width="1010" height="800" font-family="Segoe UI, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8449"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9770e"/></marker>
+  </defs>
+  <rect width="1010" height="800" fill="#fff"/>
+  <rect x="20" y="70" width="16" height="520" fill="#444"/>
+  <text transform="translate(32.0,330.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#fff">ID/EX register</text>
+  <text x="28" y="60" text-anchor="middle" font-size="12" fill="#444">from ID</text>
+  <rect x="62" y="270" width="180" height="150" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="152.0" y="317.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#000">Operand select</text>
+  <text x="152.0" y="335.0" text-anchor="middle" font-size="12.5" fill="#000">alu_src_a: rs1 / PC / 0</text>
+  <text x="152.0" y="352.5" text-anchor="middle" font-size="12.5" fill="#000">alu_src_b: rs2 / imm</text>
+  <text x="152.0" y="370.0" text-anchor="middle" font-size="12.5" fill="#000">rs1, rs2, rs3 go on to</text>
+  <text x="152.0" y="387.5" text-anchor="middle" font-size="12.5" fill="#000">MUL, DIV, FPU, CSR</text>
+  <path d="M36,345 L62,345" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="300" y="70" width="200" height="72" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="400.0" y="97.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Branch / jump unit</text>
+  <text x="400.0" y="112.5" text-anchor="middle" font-size="10.5" fill="#000">comparator (eq, lt, ltu)</text>
+  <text x="400.0" y="128.0" text-anchor="middle" font-size="10.5" fill="#000">target adder: (PC or rs1) + imm</text>
+  <rect x="300" y="155" width="200" height="72" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="400.0" y="182.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">ALU</text>
+  <text x="400.0" y="197.5" text-anchor="middle" font-size="10.5" fill="#000">ADD SUB SLL SLT SLTU XOR</text>
+  <text x="400.0" y="213.0" text-anchor="middle" font-size="10.5" fill="#000">SRL SRA OR AND PASS_A PASS_B</text>
+  <rect x="300" y="240" width="200" height="72" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="400.0" y="267.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Multiplier</text>
+  <text x="400.0" y="282.5" text-anchor="middle" font-size="10.5" fill="#000">33 x 33 signed, MUL_LAT = 1</text>
+  <text x="400.0" y="298.0" text-anchor="middle" font-size="10.5" fill="#000">MUL, MULH, MULHSU, MULHU</text>
+  <rect x="300" y="325" width="200" height="72" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="400.0" y="352.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Divider</text>
+  <text x="400.0" y="367.5" text-anchor="middle" font-size="10.5" fill="#000">radix-2, 32 iterations</text>
+  <text x="400.0" y="383.0" text-anchor="middle" font-size="10.5" fill="#000">33 cycles, fixed (DIV_EARLY_EXIT = 0)</text>
+  <rect x="300" y="410" width="200" height="72" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="400.0" y="437.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">FPU wrapper (Zfinx)</text>
+  <text x="400.0" y="452.5" text-anchor="middle" font-size="10.5" fill="#000">FP32 add/sub/mul/fma/div/sqrt</text>
+  <text x="400.0" y="468.0" text-anchor="middle" font-size="10.5" fill="#000">compare, convert, classify</text>
+  <rect x="300" y="495" width="200" height="72" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="400.0" y="522.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">CSR unit</text>
+  <text x="400.0" y="537.5" text-anchor="middle" font-size="10.5" fill="#000">read old value, send op + data</text>
+  <text x="400.0" y="553.0" text-anchor="middle" font-size="10.5" fill="#000">fflags update from FPU</text>
+  <path d="M242,345 L272,345" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,106 L272,531" stroke="#333" stroke-width="2" fill="none"/>
+  <path d="M272,106 L300,106" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,191 L300,191" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,276 L300,276" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,361 L300,361" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,446 L300,446" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,531 L300,531" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="560" y="155" width="64" height="412" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text transform="translate(598,361) rotate(-90)" text-anchor="middle" font-size="14" font-weight="bold">Result mux</text>
+  <text transform="translate(578,361) rotate(-90)" text-anchor="middle" font-size="10.5">ALU / MD / FPU / CSR / pc_link</text>
+  <path d="M500,191 L560,191" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M500,276 L560,276" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M500,361 L560,361" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M500,446 L560,446" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M500,531 L560,531" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M272,531 L272,590 L535,590 L535,552 L560,552" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="400" y="584" text-anchor="middle" font-size="11" fill="#444">pc_link (JAL, JALR link address)</text>
+  <path d="M500,106 L660,106" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="660" y="70" width="280" height="72" rx="7" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+  <text x="800.0" y="96.5" text-anchor="middle" font-size="13" font-weight="bold" fill="#8e2a1f">To IF and controller</text>
+  <text x="800.0" y="112.5" text-anchor="middle" font-size="11" fill="#8e2a1f">redirect_valid, redirect_pc</text>
+  <text x="800.0" y="128.5" text-anchor="middle" font-size="11" fill="#8e2a1f">ex_fence_i, ex_pmp_csr_wr, ex_next_pc</text>
+  <path d="M624,361 L970,361" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="790" y="350" text-anchor="middle" font-size="11.5" fill="#222">ex_mem_alu_result, store_data, mem_*, rd, wb_sel, exc_*</text>
+  <rect x="970" y="70" width="16" height="520" fill="#444"/>
+  <text transform="translate(982.0,330.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#fff">EX/MEM register</text>
+  <text x="978" y="60" text-anchor="middle" font-size="12" fill="#444">to MEM</text>
+  <path d="M670,361 L670,445 L690,445" fill="none" stroke="#1e8449" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="690" y="410" width="250" height="72" rx="7" fill="#e9f7ef" stroke="#1e8449" stroke-width="1.8"/>
+  <text x="815.0" y="436.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#145a32">To ID</text>
+  <text x="815.0" y="452.5" text-anchor="middle" font-size="11.5" fill="#145a32">ex_result, ex_busy</text>
+  <text x="815.0" y="469.0" text-anchor="middle" font-size="11.5" fill="#145a32">(forwarding, hazard unit)</text>
+  <rect x="300" y="610" width="200" height="66" rx="7" fill="#fff4e0" stroke="#b9770e" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="400.0" y="634.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#6b4300">CSR file</text>
+  <text x="400.0" y="649.5" text-anchor="middle" font-size="10.5" fill="#6b4300">csr_rdata in; csr_addr,</text>
+  <text x="400.0" y="665.0" text-anchor="middle" font-size="10.5" fill="#6b4300">csr_wdata, csr_op, we, re out</text>
+  <path d="M400,567 L400,610" fill="none" stroke="#b9770e" stroke-width="2" marker-end="url(#o)" marker-start="url(#o)"/>
+  <rect x="690" y="545" width="250" height="90" rx="7" fill="#e3edfd" stroke="#2f62c8" stroke-width="2.5"/>
+  <text x="815.0" y="572.5" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">EX control</text>
+  <text x="815.0" y="588.5" text-anchor="middle" font-size="11" fill="#000">ex_busy = a multi-cycle unit is working</text>
+  <text x="815.0" y="604.5" text-anchor="middle" font-size="11" fill="#000">hold on ex_stall, kill on ex_flush</text>
+  <text x="815.0" y="620.5" text-anchor="middle" font-size="11" fill="#000">ex_idle for WFI</text>
+  <path d="M815,545 L815,482" fill="none" stroke="#1e8449" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="690" y="675" width="250" height="70" rx="7" fill="#fff4e0" stroke="#b9770e" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="815.0" y="708.2" text-anchor="middle" font-size="13" font-weight="bold" fill="#6b4300">From controller</text>
+  <text x="815.0" y="724.8" text-anchor="middle" font-size="11.5" fill="#6b4300">ex_stall, ex_flush, csr_kill</text>
+  <path d="M815,675 L815,635" fill="none" stroke="#b9770e" stroke-width="2" marker-end="url(#o)"/>
+  <text x="500" y="770" text-anchor="middle" font-size="12" fill="#555">Blue = EX blocks. Orange dashed = inputs and outputs outside EX. Red = control to IF/controller. Green = to ID.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5NjQwOTVmOC1iMjRjLTQ2YmQtOGJiMi0wYmEzNDg0MmE0YmEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaPdsKMKqd8Ftt+I9bL/GBEIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiZDM1ZjQ3Zi0xNDY4LTQ2ZWItYTI0ZC0yZWM3ZmE5YTU2NGFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoyS3A1o9ELvifUMMoatUrZAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg+0nIgtKxdL5CbFl1vrLig8wp1tQ4GK9m3bmKpEF1SaukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaPHLE1I2t9gnYCAYtqMCcVcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJtwVanTnqQH4Xp86MxvzG4IJjvpjZaGDU4iK2HxyGLrZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GScaZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjk2NDA5NWY4LWIyNGMtNDZiZC04YmIyLTBiYTM0ODQyYTRiYS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjZiMzk1YjYxLTYzZjktNGVmZS04MWFjLTYxN2I1MTM4ZTU5Y3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD7SciC0rF0vkJsWXW+suKDzCnW1DgYr2bduYqkQXVJq6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggeoije2MymopRJknvBbjh5b3bWhDWQ3SEZMjIZ8QVq/KiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggdwFssl4sOJ3rQ6vBdCeXoWoZFMEExWXI4mUbhzaQBx90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIAnuer7Uw7xuTShq0MnIVJwLhsxQ1KdHpP8TwsQkxTiqy6XJYeDKKmjaOo62TrnYN4Nbc4WgA92ymv8HuTfTYs=</c2pa:manifest></metadata></svg>
