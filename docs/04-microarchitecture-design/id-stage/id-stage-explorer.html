@@ -253,11 +253,13 @@ table.fields td:nth-child(-n+3){white-space:nowrap}
     <div class="grp"><div class="t">From IF (IF/ID register)</div>
       <div class="row"><label class="chk"><input type="checkbox" id="i_if_valid">if_valid</label><label class="chk"><input type="checkbox" id="i_comp">is_compressed</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="i_illegal_c">illegal_c</label><label class="chk"><input type="checkbox" id="i_fetch_fault">fetch_fault</label></div>
+      <div class="row"><label>fault_addr</label><input id="i_fault_addr" class="mono hex" type="text"><label class="chk"><input type="checkbox" id="i_fault_vec">fault_vec</label></div>
       <div class="row"><label>pc</label><input id="i_pc" class="mono hex" type="text"></div>
       <div class="row"><label>instr_orig (16b)</label><input id="i_orig" class="mono hex" type="text"></div>
     </div>
     <div class="grp ext"><div class="t">From CSR file</div>
-      <div class="row"><label>privilege</label><select id="i_priv"><option value="1">M mode</option><option value="0">U mode</option></select></div>
+      <div class="row"><label>priv_mode</label><select id="i_priv"><option value="1">11 (M mode)</option><option value="0">00 (U mode)</option></select></div>
+      <div class="row"><span>mcounteren</span><label class="chk"><input type="checkbox" id="i_cy">CY</label><label class="chk"><input type="checkbox" id="i_ir">IR</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="i_tw">mstatus_tw</label><span>frm</span><select id="i_frm"></select></div>
     </div>
     <div class="grp ext"><div class="t">From controller</div>
@@ -363,16 +365,16 @@ const FP_OPS=['FADD.S','FSUB.S','FMUL.S','FDIV.S','FSQRT.S','FSGNJ.S','FSGNJN.S'
 const MD_OPS=['MUL','MULH','MULHSU','MULHU','DIV','DIVU','REM','REMU'];
 const AMO_OPS={2:'LR.W',3:'SC.W',1:'AMOSWAP.W',0:'AMOADD.W',4:'AMOXOR.W',12:'AMOAND.W',8:'AMOOR.W',16:'AMOMIN.W',20:'AMOMAX.W',24:'AMOMINU.W',28:'AMOMAXU.W'};
 const RM_NAMES=['RNE','RTZ','RDN','RUP','RMM','101 (reserved)','110 (reserved)','DYN'];
-/* Implemented CSRs: MODEL ASSUMPTION (final list belongs to the CSR owner) */
+/* Implemented CSRs: WB spec 2.1 */
 const CSRS={0x001:'fflags',0x002:'frm',0x003:'fcsr',0xC00:'cycle',0xC02:'instret',0xC80:'cycleh',0xC82:'instreth',
- 0xF11:'mvendorid',0xF12:'marchid',0xF13:'mimpid',0xF14:'mhartid',0xF15:'mconfigptr',0xFB1:'mintstatus',
- 0x300:'mstatus',0x301:'misa',0x304:'mie',0x305:'mtvec',0x306:'mcounteren',0x307:'mtvt',0x310:'mstatush',0x320:'mcountinhibit',
- 0x340:'mscratch',0x341:'mepc',0x342:'mcause',0x343:'mtval',0x344:'mip',0x345:'mnxti',0x347:'mintthresh',0x348:'mscratchcsw',0x349:'mscratchcswl',
+ 0xF11:'mvendorid',0xF12:'marchid',0xF13:'mimpid',0xF14:'mhartid',0xFB1:'mintstatus',
+ 0x300:'mstatus',0x301:'misa',0x304:'mie',0x305:'mtvec',0x306:'mcounteren',0x307:'mtvt',0x320:'mcountinhibit',
+ 0x340:'mscratch',0x341:'mepc',0x342:'mcause',0x343:'mtval',0x344:'mip',0x345:'mnxti',0x347:'mintthresh',
  0x3A0:'pmpcfg0',0x3A1:'pmpcfg1',0x3B0:'pmpaddr0',0x3B1:'pmpaddr1',0x3B2:'pmpaddr2',0x3B3:'pmpaddr3',0x3B4:'pmpaddr4',0x3B5:'pmpaddr5',0x3B6:'pmpaddr6',0x3B7:'pmpaddr7',
  0xB00:'mcycle',0xB02:'minstret',0xB80:'mcycleh',0xB82:'minstreth'};
 const csrName=a=>CSRS[a]||hex(a,3);
-/* Status CSRs (spec 8.5, following CV32E40P's decoder) */
-const STATUS_ANY=[0x300,0x341,0x305,0x342,0x306,0x320,0xB00,0xB02,0xB80,0xB82,0xC00,0xC02,0xC80,0xC82];
+/* Status CSRs (spec 8.5) */
+const STATUS_ANY=[0x345,0x300,0x341,0x305,0x342,0x306,0x320,0xB00,0xB02,0xB80,0xB82,0xC00,0xC02,0xC80,0xC82];
 const isStatus=(a,we)=>STATUS_ANY.includes(a)||((a===0x002||a===0x003)&&we);
 
 /* ===================== the decoder (spec sections 4, 9, 10) ===================== */
@@ -397,12 +399,12 @@ function decode(i,c){
   else switch(f.opcode){
     case 0x37: set({name:'LUI',fmt:'U',dk:'U',group:'LUI',imm_sel:'U',alu_op:'PASS_B',alu_src_a:'ZERO',alu_src_b:'IMM',reg_write:1,wb_sel:'ALU'});break;
     case 0x17: set({name:'AUIPC',fmt:'U',dk:'U',group:'AUIPC',imm_sel:'U',alu_op:'ADD',alu_src_a:'PC',alu_src_b:'IMM',reg_write:1,wb_sel:'ALU'});break;
-    case 0x6F: set({name:'JAL',fmt:'J',dk:'J',group:'JAL',imm_sel:'J',alu_op:'ADD',alu_src_a:'PC',alu_src_b:'IMM',reg_write:1,wb_sel:'PC_LINK',jal:1});break;
+    case 0x6F: set({name:'JAL',fmt:'J',dk:'J',group:'JAL',imm_sel:'J',reg_write:1,wb_sel:'PC_LINK',jal:1});break;
     case 0x67: if(f.funct3!==0){unk('JALR needs funct3 = 000');d.fmt='I';break;}
-      set({name:'JALR',fmt:'I',dk:'JALR',group:'JALR',imm_sel:'I',alu_op:'ADD',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,reg_write:1,wb_sel:'PC_LINK',jalr:1});break;
+      set({name:'JALR',fmt:'I',dk:'JALR',group:'JALR',imm_sel:'I',uses_rs1:1,reg_write:1,wb_sel:'PC_LINK',jalr:1});break;
     case 0x63:{const n={0:'BEQ',1:'BNE',4:'BLT',5:'BGE',6:'BLTU',7:'BGEU'}[f.funct3];d.fmt='B';
       if(!n){unk(`Branch funct3 = ${bin(f.funct3,3)} is not used (010 and 011 are illegal)`);break;}
-      set({name:n,dk:'B',group:'Branches',imm_sel:'B',alu_op:f.funct3<2?'SUB':(f.funct3<6?'SLT':'SLTU'),alu_src_a:'RS1',alu_src_b:'RS2',uses_rs1:1,uses_rs2:1,branch:1});break;}
+      set({name:n,dk:'B',group:'Branches',imm_sel:'B',uses_rs1:1,uses_rs2:1,branch:1});break;}
     case 0x03:{const n={0:'LB',1:'LH',2:'LW',4:'LBU',5:'LHU'}[f.funct3];d.fmt='I';
       if(!n){unk(`Load funct3 = ${bin(f.funct3,3)} is not RV32 (011 is LD, RV64 only; 110 and 111 unused)`);break;}
       set({name:n,dk:'L',group:'Loads',imm_sel:'I',alu_op:'ADD',alu_src_a:'RS1',alu_src_b:'IMM',uses_rs1:1,reg_write:1,wb_sel:'MEM',mem_read:1});break;}
@@ -451,6 +453,7 @@ function decode(i,c){
        else if(((a>>>10)&3)===3&&we) ck[5]={s:'fail',why:`${csrName(a)} is read-only (address bits [11:10] = 11) and this instruction really writes it`};
        else ck[5]={s:'pass',why:`${csrName(a)} exists`+(((a>>>10)&3)===3?' (read-only, but this instruction does not write it)':'')};
        if(!c.priv_m&&((a>>>8)&3)!==0) ck[6]={s:'fail',why:`U mode accessing ${csrName(a)}: address bits [9:8] = ${bin((a>>>8)&3,2)} (machine level)`};
+       else if(!c.priv_m&&(((a&0xF7F)===0xC00&&!c.cy)||((a&0xF7F)===0xC02&&!c.ir))) ck[6]={s:'fail',why:`U mode reading ${csrName(a)} with mcounteren.${(a&2)?'IR':'CY'} = 0`};
        else ck[6]={s:'pass',why:c.priv_m?'M mode may access any CSR':`U mode, address bits [9:8] = 00 (user level)`};
        d.csr_status=isStatus(a,we)?1:0;}
       break;
@@ -578,7 +581,9 @@ function computeID(c){
   const lu={rs1:exLoadW&&m.uses_rs1&&c.ex_rd===d.f.rs1,rs2:exLoadW&&m.uses_rs2&&c.ex_rd===d.f.rs2,rs3:exLoadW&&m.uses_rs3&&c.ex_rd===d.f.rs3};
   const load_use=lu.rs1||lu.rs2||lu.rs3;
   const want=!!(load_use||c.ex_busy||c.halt);
-  const id_stall=!!(c.if_valid&&!c.flush&&want);
+  const wait=!!(c.if_valid&&!c.flush&&want);            // the instruction stays in ID
+  const id_stall=wait&&!!(load_use||c.ex_busy);          // halt is the controller's own signal (spec 3.3)
+  const hold=!!c.ex_busy&&!c.flush;                      // ID/EX keeps the instruction in EX, no bubble
   const valid=!!(c.if_valid&&!c.flush&&!want);
   const reasons=[];
   if(!c.if_valid)reasons.push('IF/ID holds a bubble (if_valid = 0)');
@@ -587,19 +592,19 @@ function computeID(c){
   // ID/EX record
   const exc_valid=kill&&c.if_valid?1:(kill?1:0);
   const exc_cause=fault?1:(illegal?2:0);
-  const exc_tval=fault?(c.pc>>>0):(illegal?(c.comp?(c.orig&0xFFFF):i):0);
+  const exc_tval=fault?(c.fault_addr>>>0):(illegal?(c.comp?(c.orig&0xFFFF):i):0);
   const o={valid:valid?1:0,pc:c.pc>>>0,pc_link:(c.pc+(c.comp?2:4))>>>0,rs1_data:fwd[0].val,rs2_data:fwd[1].val,rs3_data:fwd[2].val,rd:d.f.rd,imm,
     alu_op:m.alu_op&&!kill?m.alu_op:null,alu_src_a:kill?null:m.alu_src_a,alu_src_b:kill?null:m.alu_src_b,branch:m.branch,jal:m.jal,jalr:m.jalr,funct3:d.f.funct3,
     md_en:m.md_en,md_op:m.md_en?m.md_op:0,fp_en:m.fp_en,fp_op:m.fp_en?m.fp_op:0,fp_rm:m.fp_en?m.fp_rm:0,
     mem_read:m.mem_read,mem_write:m.mem_write,amo_en:m.amo_en,amo_op:m.amo_en?m.amo_op:0,amo_aq:m.amo_en?m.amo_aq:0,amo_rl:m.amo_en?m.amo_rl:0,
     csr_en:m.csr_en,csr_op:m.csr_en?m.csr_op:0,csr_imm:m.csr_en?m.csr_imm:0,csr_status:m.csr_status,csr_addr:m.csr_en?m.csr_addr:0,csr_we:m.csr_we,csr_re:m.csr_re,
     reg_write:regWriteFinal,wb_sel:regWriteFinal?m.wb_sel:null,fence:m.fence,fence_i:m.fence_i,ecall:m.ecall,ebreak:m.ebreak,mret:m.mret,wfi:m.wfi,
-    exc_valid,exc_cause,exc_tval};
-  return {c,i,d:raw,m,checks,illegal,fault,kill,imms,imm,ports,fwd,lu,load_use,id_stall,valid,reasons,o,exW,memW,wbW,rdz};
+    exc_valid,exc_cause,exc_tval,exc_vec:fault&&c.fault_vec?1:0};
+  return {c,i,d:raw,m,checks,illegal,fault,kill,imms,imm,ports,fwd,lu,load_use,id_stall,wait,hold,valid,reasons,o,exW,memW,wbW,rdz};
 }
 
 /* ===================== Explore-mode state ===================== */
-const BASE=()=>({instr:A.add(3,1,2),orig:0,if_valid:1,comp:0,illegal_c:0,fetch_fault:0,pc:0x100,priv_m:1,tw:0,frm:0,flush:0,halt:0,
+const BASE=()=>({instr:A.add(3,1,2),orig:0,if_valid:1,comp:0,illegal_c:0,fetch_fault:0,fault_addr:0x100,fault_vec:0,pc:0x100,priv_m:1,cy:1,ir:1,tw:0,frm:0,flush:0,halt:0,
   ex_valid:0,ex_is_load:0,ex_reg_write:0,ex_rd:0,ex_result:0xEEEEEEEE,ex_busy:0,mem_reg_write:0,mem_rd:0,mem_result:0xAAAAAAAA,wb_we:0,wb_rd:0,wb_data:0xBBBBBBBB,
   rf:Array.from({length:32},(_,k)=>k===0?0:(k*0x01010101)>>>0)});
 function ctxFrom(sc){
@@ -622,7 +627,7 @@ const SC=[
  {g:'Basics',t:'JAL backward: J immediate, link PC+4',i:A.jal(1,-8),n:'J-type immediate is scrambled in the encoding; the generator puts it back. EX computes the target; WB writes pc_link.',e:{imm:0xFFFFFFF8,pc_link:0x104,name:'JAL'}},
  {g:'Basics',t:'C.JAL expanded by IF: link is PC+2',i:A.jal(1,16),s:{comp:1,orig:0x2801},n:'is_compressed = 1, so pc_link = PC+2. ID never sees the 16-bit code (spec 6).',e:{pc_link:0x102,imm:16}},
  {g:'Basics',t:'JALR: I immediate, uses rs1',i:A.jalr(1,5,8),n:'JALR resolves in EX (target = rs1 + imm, bit 0 cleared).',e:{imm:8,fwd1:'RF',name:'JALR'}},
- {g:'Basics',t:'BEQ backward: B immediate',i:A.beq(1,2,-16),n:'B immediate is always even; bit 0 is not stored. No register write.',e:{imm:0xFFFFFFF0,reg_write:0,name:'BEQ'}},
+ {g:'Basics',t:'BEQ backward: B immediate',i:A.beq(1,2,-16),n:'B immediate is always even; bit 0 is not stored. No register write.',e:{imm:0xFFFFFFF0,reg_write:0,name:'BEQ',alu_op:null}},
  {g:'Basics',t:'LW: load',i:A.lw(5,8,6),n:'Address = rs1 + imm in EX; wb_sel = memory.',e:{imm:8,name:'LW',wb_sel:'MEM'}},
  {g:'Basics',t:'SW: rs2 is the store data',i:A.sw(5,8,6),n:'S-type immediate is split over inst[31:25] and inst[11:7]. rs2_data goes to MEM as store data.',e:{imm:8,fwd2:'RF',reg_write:0}},
  {g:'Basics',t:'SB with offset -1',i:A.sb(5,-1,6),n:'Negative S immediate.',e:{imm:0xFFFFFFFF}},
@@ -653,8 +658,8 @@ const SC=[
  {g:'Hazards (8)',t:'Load in EX, LUI bits match: no stall',i:A.lui(3,0x28),s:{ex:[5,1]},n:'uses_rs1 = 0 prevents a false stall.',e:{stall:0,valid:1}},
  {g:'Hazards (8)',t:'Load to x0 never stalls',i:A.add(3,0,2),s:{ex_valid:1,ex_reg_write:1,ex_rd:0,ex_is_load:1},n:'ex_reg_write is 0 when rd = x0.',e:{stall:0}},
  {g:'Hazards (8)',t:'Load in MEM: forwarded, no stall',i:A.add(3,5,2),s:{mem:[5]},n:'One cycle later the load data is in MEM (mem_result) and is forwarded.',e:{stall:0,fwd1:'MEM'}},
- {g:'Hazards (8)',t:'Divider busy',i:A.add(3,1,2),s:{ex_busy:1},n:'EX holds a DIV that is still running: ID stalls until ex_busy drops.',e:{stall:1,valid:0}},
- {g:'Hazards (8)',t:'Controller halt (status CSR in flight)',i:A.add(3,1,2),s:{halt:1},n:'A status CSR instruction (for example csrw frm) is in EX, MEM or WB; ID must not decode with the old CSR value (spec 8.5).',e:{stall:1,valid:0}},
+ {g:'Hazards (8)',t:'Divider busy',i:A.add(3,1,2),s:{ex_busy:1},n:'EX holds a DIV that is still running: ID stalls until ex_busy drops. ID/EX holds the DIV; a bubble there would erase it.',e:{stall:1,hold:1,valid:0}},
+ {g:'Hazards (8)',t:'Controller halt (status CSR in flight)',i:A.add(3,1,2),s:{halt:1},n:'A status CSR instruction (for example csrw frm) is in EX, MEM or WB; ID must not decode with the old CSR value (spec 8.5). id_stall stays 0: the controller itself holds IF/ID and sends bubbles.',e:{stall:0,wait:1,valid:0}},
  {g:'Hazards (8)',t:'Flush beats stall',i:A.add(3,5,2),s:{ex:[5,1],flush:1},n:'A redirect kills the instruction in ID even while it would stall: id_stall = 0, valid = 0.',e:{stall:0,valid:0}},
  {g:'Hazards (8)',t:'Bubble in ID never stalls',i:A.add(3,5,2),s:{ex:[5,1],if_valid:0},n:'if_valid = 0: nothing to hold.',e:{stall:0,valid:0}},
  {g:'Hazards (8)',t:'Illegal instruction never load-use stalls',i:R(0,2,5,0,3,0x0B),s:{ex:[5,1]},n:'An illegal instruction reads no registers (uses_rs* forced to 0), so it goes down the pipe as an exception without stalling.',e:{illegal:1,stall:0,valid:1}},
@@ -673,7 +678,10 @@ const SC=[
  {g:'CSR (4.3, 8.5)',t:'CSRRS mhartid with rs1 ≠ x0: illegal',i:A.csrrs(5,0xF14,1),n:'Even if x1 holds 0 at run time, rs1 ≠ x0 means "writes" (decided at decode).',e:{illegal:1}},
  {g:'CSR (4.3, 8.5)',t:'Unknown CSR 0x7C0: illegal',i:A.csrrs(5,0x7C0,0),n:'Check 5: CSR does not exist.',e:{illegal:1}},
  {g:'CSR (4.3, 8.5)',t:'U mode reads mstatus: illegal',i:A.csrrs(5,0x300,0),s:{priv_m:0},n:'Check 6: address bits [9:8] = 11 (machine level).',e:{illegal:1}},
- {g:'CSR (4.3, 8.5)',t:'U mode reads cycle (0xC00): legal',i:A.csrrs(5,0xC00,0),s:{priv_m:0},n:'User-level, read-only counter.',e:{illegal:0}},
+ {g:'CSR (4.3, 8.5)',t:'U mode reads cycle (0xC00): legal',i:A.csrrs(5,0xC00,0),s:{priv_m:0},n:'User-level, read-only counter, and mcounteren.CY = 1 allows it.',e:{illegal:0}},
+ {g:'CSR (4.3, 8.5)',t:'U mode reads cycle, mcounteren.CY = 0: illegal',i:A.csrrs(5,0xC00,0),s:{priv_m:0,cy:0},n:'Check 6: M mode has not opened this counter to U mode.',e:{illegal:1,csr_status:0}},
+ {g:'CSR (4.3, 8.5)',t:'U mode reads instreth, mcounteren.IR = 0: illegal',i:A.csrrs(5,0xC82,0),s:{priv_m:0,ir:0},n:'The high half follows the same bit.',e:{illegal:1}},
+ {g:'CSR (4.3, 8.5)',t:'M mode reads cycle, mcounteren = 0: legal',i:A.csrrs(5,0xC00,0),s:{cy:0,ir:0},n:'mcounteren only limits U mode.',e:{illegal:0}},
  {g:'CSR (4.3, 8.5)',t:'U mode writes cycle: illegal (read-only)',i:A.csrrw(5,0xC00,1),s:{priv_m:0},n:'Check 5 fails (read-only), check 6 passes.',e:{illegal:1}},
  {g:'CSR (4.3, 8.5)',t:'U mode writes frm: legal',i:A.csrrwi(0,0x002,2),s:{priv_m:0},n:'FP CSRs are user-level.',e:{illegal:0,csr_status:1}},
  // Privileged
@@ -706,7 +714,7 @@ const SC=[
  {g:'Atomics (4.6)',t:'LR.W',i:A.lr(5,7),n:'uses_rs2 = 0.',e:{name:'LR.W',fwd2:'none'}},
  {g:'Atomics (4.6)',t:'LR.W with rs2 ≠ 0: illegal',i:AM(2,0,0,3,7,5),n:'Fixed field.',e:{illegal:1}},
  {g:'Atomics (4.6)',t:'SC.W',i:A.sc(5,6,7),n:'Writes rd = 0 on success.',e:{name:'SC.W'}},
- {g:'Atomics (4.6)',t:'AMOADD.W.aqrl',i:A.amoadd(5,6,7,1,1),n:'aq and rl are passed to MEM.',e:{name:'AMOADD.W'}},
+ {g:'Atomics (4.6)',t:'AMOADD.W.aqrl',i:A.amoadd(5,6,7,1,1),n:'aq and rl travel to EX, which ignores them (one hart, in order).',e:{name:'AMOADD.W'}},
  {g:'Atomics (4.6)',t:'AMOADD.D (funct3 = 011): illegal',i:AM(0,0,0,6,7,5,3),n:'RV64 only.',e:{illegal:1}},
  {g:'Atomics (4.6)',t:'Unknown funct5 00101: illegal',i:AM(5,0,0,6,7,5),n:'Not an A operation.',e:{illegal:1}},
  // Exceptions
@@ -718,14 +726,15 @@ const SC=[
  {g:'Illegal & faults (9)',t:'Load funct3 = 011 (LD is RV64)',i:I(0,1,3,5,3),n:'Check 1.',e:{illegal:1}},
  {g:'Illegal & faults (9)',t:'Unknown opcode (custom-0)',i:0x0000000B,n:'Default branch of the decoder = illegal (spec 9.3).',e:{illegal:1,cause:2}},
  {g:'Illegal & faults (9)',t:'Zbb ANDN: not supported',i:R(0x20,2,1,7,3,0x33),n:'funct7 0100000 with funct3 111 is Zbb ANDN, which this core does not implement.',e:{illegal:1}},
- {g:'Illegal & faults (9)',t:'Fetch fault beats illegal bits',i:0xFFFFFFFF,s:{fetch_fault:1},n:'cause = 1; the bits are not decoded at all.',e:{cause:1,tval:0x100}},
+ {g:'Illegal & faults (9)',t:'Fetch fault beats illegal bits',i:0xFFFFFFFF,s:{fetch_fault:1,fault_addr:0x102},n:'cause = 1; the bits are not decoded at all. mtval is the address that failed: here the second half of an instruction at 0x100.',e:{cause:1,tval:0x102}},
  {g:'Illegal & faults (9)',t:'Fetch fault on a legal instruction',i:A.add(3,1,2),s:{fetch_fault:1},n:'All side effects are cleared; the exception travels to WB.',e:{cause:1,reg_write:0}},
+ {g:'Illegal & faults (9)',t:'Fetch fault on a vector-table read',i:0,s:{fetch_fault:1,fault_vec:1,fault_addr:0x40},n:'CLIC: IF failed to read the handler address. exc_vec = 1 tells the trap unit.',e:{cause:1,tval:0x40,exc_vec:1}},
 ];
 
 /* ===================== self test of the library ===================== */
 function checkExp(S,e){
   const bad=[];const o=S.o;
-  const map={name:()=>S.d.name,illegal:()=>S.illegal?1:0,cause:()=>o.exc_cause,tval:()=>o.exc_tval,stall:()=>S.id_stall?1:0,valid:()=>o.valid,
+  const map={name:()=>S.d.name,illegal:()=>S.illegal?1:0,cause:()=>o.exc_cause,tval:()=>o.exc_tval,stall:()=>S.id_stall?1:0,wait:()=>S.wait?1:0,hold:()=>S.hold?1:0,valid:()=>o.valid,
    fwd1:()=>S.fwd[0].sel,fwd2:()=>S.fwd[1].sel,fwd3:()=>S.fwd[2].sel,imm:()=>o.imm,pc_link:()=>o.pc_link,rs1_data:()=>o.rs1_data};
   for(const k in e){const got=k in map?map[k]():o[k];const want=e[k];if(got!==want)bad.push(`${k}: expected ${typeof want==='number'&&want>9?hex(want):want}, got ${typeof got==='number'&&got>9?hex(got):got}`);}
   return bad;}
@@ -850,7 +859,7 @@ function renderDiagram(S){
   setT('haz_l1',`halt ${c.halt?1:0}  flush ${c.flush?1:0}  if_valid ${c.if_valid?1:0}`);
   setT('haz_l2',`id_stall ${S.id_stall?1:0}`);setT('haz_l3',`valid → ${o.valid}`);
   setW('w_hazin',on(c.if_valid));setW('w_exhaz',c.ex_valid||c.ex_busy?'ext':'off');
-  setW('w_valid',o.valid?'on':'red');setT('v_valid',o.valid?'1':'0 (bubble)');
+  setW('w_valid',o.valid?'on':'red');setT('v_valid',o.valid?'1':S.hold?'ID/EX holds':'0 (bubble)');
   setW('w_stall',S.id_stall?'red':'off');setT('v_stall',`id_stall = ${S.id_stall?1:0}`);
   setW('w_ctrlin',c.flush||c.halt?'ext':'off');setT('v_ctrlr',`flush ${c.flush?1:0} · halt ${c.halt?1:0}`);
   setT('v_ex',c.ex_valid?`${S.exW?'x'+c.ex_rd:'no rd'}${c.ex_is_load?' (load)':''}${c.ex_busy?' busy':''}`:(c.ex_busy?'busy':'bubble'));
@@ -871,8 +880,8 @@ const OUT_GROUPS=[
  ['CSR',['csr_en','csr_op','csr_imm','csr_status','csr_addr','csr_we','csr_re']],
  ['Write-back',['reg_write','wb_sel']],
  ['System',['fence','fence_i','ecall','ebreak','mret','wfi']],
- ['Exception',['exc_valid','exc_cause','exc_tval']]];
-const WIDTH={valid:1,pc:32,pc_link:32,rs1_data:32,rs2_data:32,rs3_data:32,rd:5,imm:32,alu_op:4,alu_src_a:2,alu_src_b:1,branch:1,jal:1,jalr:1,funct3:3,md_en:1,md_op:3,fp_en:1,fp_op:5,fp_rm:3,mem_read:1,mem_write:1,amo_en:1,amo_op:5,amo_aq:1,amo_rl:1,csr_en:1,csr_op:2,csr_imm:1,csr_status:1,csr_addr:12,csr_we:1,csr_re:1,reg_write:1,wb_sel:2,fence:1,fence_i:1,ecall:1,ebreak:1,mret:1,wfi:1,exc_valid:1,exc_cause:4,exc_tval:32};
+ ['Exception',['exc_valid','exc_cause','exc_tval','exc_vec']]];
+const WIDTH={valid:1,pc:32,pc_link:32,rs1_data:32,rs2_data:32,rs3_data:32,rd:5,imm:32,alu_op:4,alu_src_a:2,alu_src_b:1,branch:1,jal:1,jalr:1,funct3:3,md_en:1,md_op:3,fp_en:1,fp_op:5,fp_rm:3,mem_read:1,mem_write:1,amo_en:1,amo_op:5,amo_aq:1,amo_rl:1,csr_en:1,csr_op:2,csr_imm:1,csr_status:1,csr_addr:12,csr_we:1,csr_re:1,reg_write:1,wb_sel:2,fence:1,fence_i:1,ecall:1,ebreak:1,mret:1,wfi:1,exc_valid:1,exc_cause:5,exc_tval:32,exc_vec:1};
 function fmtOut(k,v){
   if(v===null||v===undefined)return '— (don\'t care)';
   if(k==='alu_op')return `${v} (${ALU_OPS.indexOf(v)})`;
@@ -926,7 +935,7 @@ function bitStrip(i,fmt){
   return h+'</div>';}
 
 /* ===================== explanations: meaning and "why" of every signal ===================== */
-const MEANING={valid:'1 = a real instruction, 0 = bubble',pc:'Address of this instruction',pc_link:'Return address JAL/JALR write to rd (PC+4, or PC+2 if compressed)',rs1_data:'First source operand, after forwarding',rs2_data:'Second source operand (the store data for stores)',rs3_data:'Third source operand (Zfinx fused multiply-add only)',rd:'Destination register number',imm:'Immediate (constant) built from the instruction bits',alu_op:'Which operation the ALU performs',alu_src_a:'ALU input A: rs1, PC or zero',alu_src_b:'ALU input B: rs2 or the immediate',branch:'Conditional branch (condition in funct3)',jal:'JAL: jump to PC + imm',jalr:'JALR: jump to rs1 + imm',funct3:'Raw funct3: branch condition, load/store size',md_en:'Multiply/divide (M extension) instruction',md_op:'Which M operation (= funct3)',fp_en:'Zfinx floating-point instruction',fp_op:'Which Zfinx operation',fp_rm:'Final rounding mode',mem_read:'Load: read memory in MEM',mem_write:'Store: write memory in MEM',amo_en:'LR / SC / AMO instruction',amo_op:'Which atomic operation (inst[31:27])',amo_aq:'Acquire ordering bit (inst[26])',amo_rl:'Release ordering bit (inst[25])',csr_en:'CSR instruction',csr_op:'CSR write / set / clear',csr_imm:'CSR source: 1 = 5-bit immediate, 0 = rs1',csr_status:'Status CSR: controller halts ID until it leaves WB',csr_addr:'CSR address, inst[31:20]',csr_we:'The CSR is really written',csr_re:'The CSR is really read',reg_write:'Write rd in WB (0 when rd = x0)',wb_sel:'What WB writes: ALU, memory, PC link or CSR value',fence:'FENCE: order memory accesses',fence_i:'FENCE.I: flush and refetch instructions',ecall:'Environment call (trap)',ebreak:'Breakpoint (trap)',mret:'Return from a machine-mode trap',wfi:'Wait for interrupt',exc_valid:'This instruction must trap',exc_cause:'1 = instruction access fault, 2 = illegal instruction',exc_tval:'Value for mtval'};
+const MEANING={valid:'1 = a real instruction, 0 = bubble',pc:'Address of this instruction',pc_link:'Return address JAL/JALR write to rd (PC+4, or PC+2 if compressed)',rs1_data:'First source operand, after forwarding',rs2_data:'Second source operand (the store data for stores)',rs3_data:'Third source operand (Zfinx fused multiply-add only)',rd:'Destination register number',imm:'Immediate (constant) built from the instruction bits',alu_op:'Which operation the ALU performs',alu_src_a:'ALU input A: rs1, PC or zero',alu_src_b:'ALU input B: rs2 or the immediate',branch:'Conditional branch (condition in funct3)',jal:'JAL: jump to PC + imm',jalr:'JALR: jump to rs1 + imm',funct3:'Raw funct3: branch condition, load/store size',md_en:'Multiply/divide (M extension) instruction',md_op:'Which M operation (= funct3)',fp_en:'Zfinx floating-point instruction',fp_op:'Which Zfinx operation',fp_rm:'Final rounding mode',mem_read:'Load: read memory in MEM',mem_write:'Store: write memory in MEM',amo_en:'LR / SC / AMO instruction',amo_op:'Which atomic operation (inst[31:27])',amo_aq:'Acquire ordering bit (inst[26])',amo_rl:'Release ordering bit (inst[25])',csr_en:'CSR instruction',csr_op:'CSR write / set / clear',csr_imm:'CSR source: 1 = 5-bit immediate, 0 = rs1',csr_status:'Status CSR: controller halts ID until it leaves WB',csr_addr:'CSR address, inst[31:20]',csr_we:'The CSR is really written',csr_re:'The CSR is really read',reg_write:'Write rd in WB (0 when rd = x0)',wb_sel:'What WB writes: ALU, memory, PC link or CSR value',fence:'FENCE: order memory accesses',fence_i:'FENCE.I: flush and refetch instructions',ecall:'Environment call (trap)',ebreak:'Breakpoint (trap)',mret:'Return from a machine-mode trap',wfi:'Wait for interrupt',exc_valid:'This instruction must trap',exc_cause:'1 = instruction access fault, 2 = illegal instruction',exc_tval:'Value for mtval',exc_vec:'The fetch fault happened on a CLIC vector-table read'};
 const IMMTXT={I:'inst[31:20], sign-extended (range −2048 … +2047)',S:'inst[31:25] and inst[11:7] joined, then sign-extended',B:'inst[31], inst[7], inst[30:25], inst[11:8] and a 0 at bit 0: always an even offset (±4 KB)',U:'inst[31:12] placed in the upper 20 bits; the low 12 bits are 0',J:'inst[31], inst[19:12], inst[20], inst[30:21] and a 0 at bit 0: always an even offset (±1 MB)',Z:'inst[19:15] (uimm), zero-extended (0 … 31)'};
 const OPSYM={ADD:'+',SUB:'−',SLL:'<<',SLT:'< (signed, gives 1 or 0)',SLTU:'< (unsigned, gives 1 or 0)',XOR:'^',SRL:'>> (logical)',SRA:'>> (arithmetic)',OR:'|',AND:'&'};
 const SYSWHY={fence:'Memory ordering: older memory accesses finish first',fence_i:'Instruction memory may have changed: the controller flushes IF and ID and refetches',ecall:'Traps to the handler when it reaches WB (cause 11 from M mode, 8 from U mode)',ebreak:'Breakpoint trap (cause 3) when it reaches WB',mret:'At WB: PC = mepc, privilege = mstatus.MPP',wfi:'Wait for interrupt (legal with this privilege / TW setting)'};
@@ -959,8 +968,7 @@ function fieldRole(S,op){const d=S.d;
   if(d.dk==='SYS'||d.dk==='FENCE')return 'fixed bits';return 'other bits';}
 function ALUWHY(S){const d=S.d,o=S.o;
   switch(d.group){case 'LUI':return 'PASS_B: the result is the immediate itself';case 'AUIPC':return 'ADD: PC + upper immediate';
-   case 'JAL':return 'ADD: computes the jump target PC + imm (rd gets pc_link instead)';case 'JALR':return 'ADD: computes the jump target rs1 + imm';
-   case 'Branches':return `${o.alu_op}: compares rs1 with rs2 (model choice; EX takes the exact condition from funct3)`;
+   
    case 'Loads':case 'Stores':return 'ADD: address = rs1 + offset';case 'A extension':return 'ADD: address = rs1 + 0';
    case 'OP-IMM':return `${o.alu_op}: ${d.name} = rs1 ${OPSYM[o.alu_op]||o.alu_op} imm`+(d.name==='SRAI'?' (funct7 0100000 picks the arithmetic shift)':'');
    case 'OP (R-type)':return `${o.alu_op}: rs1 ${OPSYM[o.alu_op]||o.alu_op} rs2`+(d.f.funct7===0x20?' (funct7 0100000 picks SUB / SRA)':'');
@@ -993,9 +1001,9 @@ function whySig(S,k){
    case 'rs1_data':case 'rs2_data':case 'rs3_data':{const r=S.fwd[+k[2]-1];return r.sel==='none'?`Not used: the ${r.op} bits hold ${fieldRole(S,r.op)}`:`From ${r.sel==='RF'?'the register file':r.sel}: ${r.why}`;}
    case 'rd':return o.reg_write?`The result will be written to x${o.rd}`:(d.reg_write&&S.rdz?'rd = x0: nothing is written':'No destination: bits [11:7] are '+(d.fmt==='S'||d.fmt==='B'?'immediate bits':'not used'));
    case 'imm':return S.m.imm_sel?`${S.m.imm_sel}-type: ${IMMTXT[S.m.imm_sel]}`:'No immediate in this instruction: 0';
-   case 'alu_op':return o.alu_op?ALUWHY(S):'ALU not used: '+(o.md_en?'the multiplier/divider computes the result':o.fp_en?'the FPU computes the result':'nothing to compute');
+   case 'alu_op':return o.alu_op?ALUWHY(S):'ALU not used: '+(o.md_en?'the multiplier/divider computes the result':o.fp_en?'the FPU computes the result':o.branch?'EX has its own comparator, controlled by funct3':o.jal||o.jalr?'EX has its own target adder':'nothing to compute');
    case 'alu_src_a':return o.alu_src_a==null?"Don't care: ALU not used":({RS1:'A = rs1',PC:"A = PC (this instruction's address)",ZERO:'A = 0, so the result is just input B'})[o.alu_src_a]||o.alu_src_a;
-   case 'alu_src_b':return o.alu_src_b==null?"Don't care: ALU input B not used":({RS2:'B = rs2 (register with register)',IMM:o.amo_en?'B = imm = 0, so address = rs1 (model choice)':'B = the immediate'})[o.alu_src_b]||o.alu_src_b;
+   case 'alu_src_b':return o.alu_src_b==null?"Don't care: ALU input B not used":({RS2:'B = rs2 (register with register)',IMM:o.amo_en?'B = imm = 0, so address = rs1':'B = the immediate'})[o.alu_src_b]||o.alu_src_b;
    case 'branch':return o.branch?`${d.name}: EX compares rs1 and rs2 and redirects the PC if the condition holds`:'Not a conditional branch';
    case 'jal':return o.jal?'Jump to PC + imm: EX redirects and flushes IF and ID':'Not JAL';
    case 'jalr':return o.jalr?'Jump to (rs1 + imm) with bit 0 cleared: resolved in EX':'Not JALR';
@@ -1003,7 +1011,7 @@ function whySig(S,k){
    case 'md_en':return o.md_en?'funct7 = 0000001 under opcode OP: M extension':'Not multiply/divide';
    case 'md_op':return o.md_en?`funct3 ${bin(f.funct3,3)} → ${MD_OPS[o.md_op]}`:'Unused';
    case 'fp_en':return o.fp_en?'Zfinx: the FPU computes the result from x registers':'Not floating point';
-   case 'fp_op':return o.fp_en?`${FP_OPS[o.fp_op]} (index ${o.fp_op} in the FPU op table)`:'Unused';
+   case 'fp_op':return o.fp_en?`${FP_OPS[o.fp_op]} (fp_op = ${bin(o.fp_op,5)}, spec 3.4)`:'Unused';
    case 'fp_rm':return o.fp_en?(S.checks[3].s==='n/a'?'No rm field: not used by this operation':S.checks[3].why):'Unused';
    case 'mem_read':return o.mem_read?`Load: MEM reads a ${LD3[f.funct3]}`:(o.amo_en?'Atomics use amo_en instead':'Does not read memory');
    case 'mem_write':return o.mem_write?`Store: MEM writes a ${ST3[f.funct3]} taken from rs2`:'Does not write memory';
@@ -1022,7 +1030,8 @@ function whySig(S,k){
    case 'fence':case 'fence_i':case 'ecall':case 'ebreak':case 'mret':case 'wfi':return o[k]?SYSWHY[k]:`Not ${k.toUpperCase().replace('_','.')}`;
    case 'exc_valid':return o.exc_valid?(S.fault?'IF reported a fetch fault':'At least one legality check failed'):'No exception';
    case 'exc_cause':return o.exc_cause?(o.exc_cause===1?'Instruction access fault (the fetch failed)':'Illegal instruction: check '+S.checks.filter(x=>x.s==='fail').map(x=>x.n).join(', ')+' failed'):'No exception';
-   case 'exc_tval':return o.exc_valid?(S.fault?'PC of the failed fetch (model choice)':c.comp?'The original 16-bit instruction, zero-extended':'The 32-bit instruction bits'):'No exception: 0';
+   case 'exc_tval':return o.exc_valid?(S.fault?'if_fault_addr: the address that failed':c.comp?'The original 16-bit instruction, zero-extended':'The 32-bit instruction bits'):'No exception: 0';
+   case 'exc_vec':return o.exc_vec?'Passed on from if_fault_vec':'Not a vector-table fault';
   }
   return '';}
 function fieldVal(i,hi,lo){const w=hi-lo+1;return w>=32?i>>>0:(i>>>lo)&((1<<w)-1);}
@@ -1148,8 +1157,8 @@ function stepHTML(S,k){
   case 8:{
     h+=`<p>ID asks: can this instruction leave now? It must wait if a value it needs is not ready (load-use), if EX is busy, or if the controller says halt. A flush throws it away instead.</p>`;
     h+=tbl([['Load-use',yes(S.load_use),S.load_use?`EX is a load into x${c.ex_rd}, which this instruction reads`:'No load in EX writes a register we read'],['EX busy',yes(c.ex_busy),'Divider or FPU still working'],['Halt',yes(c.halt),'A status CSR instruction is in EX, MEM or WB'],['Flush',yes(c.flush),'Taken branch, jump, trap, MRET or FENCE.I'],['if_valid',c.if_valid?'1':'<span class="pill n">0</span>','A bubble never stalls']],['Condition','Now','Meaning']);
-    h+=`<p class="small">In RTL terms:<br><code>load_use = ex_valid &amp; ex_is_load &amp; ex_reg_write &amp; ex_rd ≠ 0 &amp; ((uses_rs1 &amp; ex_rd = rs1) | (uses_rs2 &amp; ex_rd = rs2) | (uses_rs3 &amp; ex_rd = rs3))</code><br><code>id_stall = if_valid &amp; !flush &amp; (load_use | ex_busy | halt)</code><br><code>valid = if_valid &amp; !flush &amp; !id_stall</code></p>`;
-    h+=`<p class="lead">→ id_stall = <b>${S.id_stall?1:0}</b>, valid = <b>${o.valid}</b></p><p class="small">${S.id_stall?'The PC and IF/ID hold their values, and a bubble goes to EX.':o.valid?'The instruction moves on to EX at the clock edge.':c.flush?'Flush beats stall: the instruction is dropped.':'Nothing to send.'}</p>`;break;}
+    h+=`<p class="small">In RTL terms:<br><code>load_use = ex_valid &amp; ex_is_load &amp; ex_reg_write &amp; ex_rd ≠ 0 &amp; ((uses_rs1 &amp; ex_rd = rs1) | (uses_rs2 &amp; ex_rd = rs2) | (uses_rs3 &amp; ex_rd = rs3))</code><br><code>id_stall = if_valid &amp; !flush &amp; (load_use | ex_busy)</code><br><code>valid = if_valid &amp; !flush &amp; !load_use &amp; !halt</code> (while ex_busy = 1 the controller holds ID/EX, so valid is not loaded)</p>`;
+    h+=`<p class="lead">→ id_stall = <b>${S.id_stall?1:0}</b>, valid = <b>${o.valid}</b></p><p class="small">${S.wait&&S.hold?'The PC, IF/ID and ID/EX all hold their values: EX keeps its instruction.':S.wait?'The PC and IF/ID hold their values, and a bubble goes to EX.':o.valid?'The instruction moves on to EX at the clock edge.':c.flush?'Flush beats stall: the instruction is dropped.':'Nothing to send.'}</p>`;break;}
   case 9:{
     h+=`<p>Seven checks run in parallel with decoding. If any fails (or IF reported a fetch fault), the instruction becomes an exception: it keeps moving but all its side effects are cleared, and it traps at WB.</p>`;
     h+=tbl(S.checks.map(x=>[x.n,x.name,pill(x.s),esc(x.why)]),['#','Check','Result','Why']);
@@ -1159,7 +1168,7 @@ function stepHTML(S,k){
     const mem=o.mem_read||o.mem_write||o.amo_en,REL={md_op:o.md_en,fp_op:o.fp_en,fp_rm:o.fp_en&&S.checks[3].s!=='n/a',amo_op:o.amo_en,amo_aq:o.amo_en,amo_rl:o.amo_en,
       csr_op:o.csr_en,csr_imm:o.csr_en,csr_addr:o.csr_en,csr_we:o.csr_en,csr_re:o.csr_en,csr_status:o.csr_en,funct3:o.branch||mem||o.csr_en||o.fp_en||o.md_en};
     const on=keys.filter(x=>REL[x]||(o[x]!==0&&o[x]!==null&&o[x]!==undefined&&!(x==='rd'&&!o.reg_write))),off=keys.filter(x=>!on.includes(x));
-    if(!o.valid)h+=`<p class="warn">This cycle sends a bubble (valid = 0), so EX ignores every control signal below.</p>`;
+    if(!o.valid)h+=`<p class="warn">${S.hold?'EX is busy, so ID/EX holds its instruction and nothing below is loaded this cycle.':'This cycle sends a bubble (valid = 0), so EX ignores every control signal below.'}</p>`;
     h+=`<p>Every control signal, what it means, and why it has this value. The ones that matter for <b>${esc(name)}</b>:</p>`+(on.length?sigRows(S,on):'<p class="small">None.</p>');
     h+=`<details class="more"><summary>The other ${off.length} signals (0 or don't care)</summary>${sigRows(S,off)}</details>`;break;}
   case 11:{
@@ -1185,7 +1194,7 @@ function renderWalk(S,anim){
   const B=$('w_body');
   const ban=WSTEP===0?'':!S.c.if_valid?'<div class="ban">ID holds a <b>bubble</b> this cycle (if_valid = 0). The logic still runs on the leftover bits, but valid = 0, so EX ignores all of it.</div>'
     :S.c.flush?'<div class="ban">This instruction is being <b>flushed</b>: everything below is computed, then thrown away (valid = 0).</div>'
-    :S.id_stall?'<div class="ban">ID is <b>stalled</b> this cycle: it sends a bubble now and decodes the same instruction again next cycle.</div>':'';
+    :S.wait?'<div class="ban">ID is <b>stalled</b> this cycle: '+(S.hold?'ID/EX holds the instruction in EX':'it sends a bubble now')+' and ID decodes the same instruction again next cycle.</div>':'';
   B.innerHTML=ban+stepHTML(S,WSTEP);
   if(anim){B.classList.remove('fade');void B.offsetWidth;B.classList.add('fade');$('paneW').scrollTop=0;}
   B.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>goStep(+e.dataset.s));
@@ -1272,13 +1281,13 @@ function renderDetail(S){
     h+=`<h3>Decoder <span class="small">(spec 4, 10)</span></h3><p>Looks at the opcode, then funct3, then funct7 only when funct3 is not enough, plus any fixed fields. It produces every control signal and the <code>uses_rs1/2/3</code> flags. Anything not in the tables falls into the <code>default</code> branch and is illegal (spec 9.3). rs1, rs2 and rs3 sit at fixed bits, so the register file starts reading before the decoder has finished.</p>`;
     h+=bitStrip(S.i,d.fmt);
     h+=tbl([['Matched',`<b>${esc(d.name||'—')}</b> · ${esc(disasm(S.i))}`],['Group (spec 10 row)',esc(d.group||'none: illegal')],['Format',d.fmt],['uses rs1 / rs2 / rs3 (before masking)',`${d.uses_rs1} / ${d.uses_rs2} / ${d.uses_rs3}`],['reg_write before rd = x0 rule',`${d.reg_write}${S.rdz&&d.reg_write?' → 0 because rd = x0':''}`],['imm_sel',d.imm_sel||'none'],['alu_op · src_a · src_b',`${d.alu_op||'—'} · ${d.alu_src_a||'—'} · ${d.alu_src_b||'—'}`]]);
-    if(d.group==='Branches')h+=`<p class="small">Model choice: branches send alu_op SUB (BEQ/BNE), SLT (BLT/BGE) or SLTU (BLTU/BGEU); EX picks the condition from funct3. The spec table only says "from funct3 (compare)".</p>`;
+    if(d.group==='Branches')h+=`<p class="small">Branches do not use the ALU: EX has its own comparator, controlled by funct3, and its own target adder.</p>`;
     break;}
   case 'chk':{
     h+=`<h3>Illegal checks + masking <span class="small">(spec 9)</span></h3><p>Seven checks are ORed into one <code>illegal</code>. If it is 1, or IF reported a fetch fault, every side effect is forced to 0 and the instruction travels to WB as an exception. The trap unit takes it at WB, after all older instructions finish.</p>`;
     h+=tbl(S.checks.map(k=>[k.n,k.name,pill(k.s),esc(k.why)]),['#','Check','Result','Why']);
-    h+=tbl([['fetch_fault',c.fetch_fault?'<span class="pill r">1</span> wins: cause 1, bits not decoded':'0'],['illegal',S.illegal?'<span class="pill r">1</span>':'0'],['exc_cause',o.exc_cause],['exc_tval',hex(o.exc_tval)+(S.fault?' (PC: model choice, see Assumptions)':S.illegal&&c.comp?' (16-bit original, zero-extended)':'')]]);
-    h+=`<p class="small">Masked when an exception is raised: reg_write, mem_read, mem_write, csr_we, branch, jal, jalr, md_en, fp_en, amo_en (spec 9.2) <b>and also</b> csr_en, csr_re, csr_status, fence, fence_i, ecall, ebreak, mret, wfi (missing from spec 9.2: without them an illegal MRET would still return). uses_rs* are cleared too, so no stall and no forwarding.</p>`;
+    h+=tbl([['fetch_fault',c.fetch_fault?'<span class="pill r">1</span> wins: cause 1, bits not decoded':'0'],['illegal',S.illegal?'<span class="pill r">1</span>':'0'],['exc_cause',o.exc_cause],['exc_tval',hex(o.exc_tval)+(S.fault?' (if_fault_addr)':S.illegal&&c.comp?' (16-bit original, zero-extended)':'')]]);
+    h+=`<p class="small">Forced to 0 when an exception is raised (spec 9.2): reg_write, branch, jal, jalr, md_en, fp_en, mem_read, mem_write, amo_en, csr_en, csr_we, csr_re, csr_status, fence, fence_i, ecall, ebreak, mret, wfi. uses_rs* are cleared too, so no stall and no forwarding.</p>`;
     break;}
   case 'imm':{
     const im=S.imms,sel=S.kill?null:d.imm_sel;
@@ -1302,17 +1311,17 @@ function renderDetail(S){
     break;}
   case 'haz':{
     const L=S.lu,exLW=c.ex_valid&&c.ex_is_load&&S.exW;
-    h+=`<h3>Hazard unit <span class="small">(spec 8)</span></h3><p>Raises <code>id_stall</code> (hold PC and IF/ID, send a bubble) for a load-use, a busy divider/FPU, or the controller's halt. A flush kills the instruction instead and wins over any stall.</p>`;
+    h+=`<h3>Hazard unit <span class="small">(spec 8)</span></h3><p>Raises <code>id_stall</code> (hold PC and IF/ID) for a load-use (bubble to EX) or a busy divider/FPU (ID/EX holds, no bubble). The controller's halt also holds ID and sends bubbles, but it is not part of id_stall. A flush kills the instruction instead and wins over any stall.</p>`;
     h+=`<pre class="mono small">load_use = ex_valid(${c.ex_valid}) && ex_is_load(${c.ex_is_load}) && ex_reg_write(${S.exW?1:0})
    && ( uses_rs1(${S.m.uses_rs1}) && ex_rd==rs1 (${c.ex_rd}==${f.rs1})   → ${L.rs1?1:0}
      || uses_rs2(${S.m.uses_rs2}) && ex_rd==rs2 (${c.ex_rd}==${f.rs2})   → ${L.rs2?1:0}
      || uses_rs3(${S.m.uses_rs3}) && ex_rd==rs3 (${c.ex_rd}==${f.rs3})   → ${L.rs3?1:0} )
          = ${S.load_use?1:0}
-id_stall = if_valid(${c.if_valid}) && !flush(${c.flush}) && (load_use(${S.load_use?1:0}) || ex_busy(${c.ex_busy}) || halt(${c.halt}))  = ${S.id_stall?1:0}
-valid    = if_valid && !flush && !(load_use || ex_busy || halt)  = ${o.valid}</pre>`;
+id_stall = if_valid(${c.if_valid}) && !flush(${c.flush}) && (load_use(${S.load_use?1:0}) || ex_busy(${c.ex_busy}))  = ${S.id_stall?1:0}
+valid    = if_valid && !flush && !(load_use || halt(${c.halt}))  = ${S.hold?'not loaded: ID/EX holds':o.valid}</pre>`;
     h+=`<p>${S.reasons.map(esc).join('<br>')||'No hazard this cycle.'}</p>`;
     break;}
-  case 'csr': h+=`<h3>Inputs from the CSR file</h3>${tbl([['priv_m',c.priv_m?'1 (M)':'0 (U)','Checks 6 and 7: CSR privilege, MRET, WFI'],['mstatus_tw',c.tw,'Check 7: U-mode WFI illegal when 1'],['frm',`${bin(c.frm,3)} (${RM_NAMES[c.frm]})`,'fp_rm when rm = 111; check 4']],['Signal','Value','Used for'])}<p class="small">Because ID reads these, a write to mstatus, frm or fcsr is a status-CSR access: the controller halts ID until it has left WB (spec 8.5).</p>`;break;
+  case 'csr': h+=`<h3>Inputs from the CSR file</h3>${tbl([['priv_mode',c.priv_m?'11 (M)':'00 (U)','Checks 6 and 7: CSR privilege, MRET, WFI'],['mcounteren',`CY ${c.cy?1:0} · IR ${c.ir?1:0}`,'Check 6: U-mode read of cycle / instret'],['mstatus_tw',c.tw,'Check 7: U-mode WFI illegal when 1'],['frm',`${bin(c.frm,3)} (${RM_NAMES[c.frm]})`,'fp_rm when rm = 111; check 4']],['Signal','Value','Used for'])}<p class="small">Because ID reads these, a write to mstatus, mcounteren, frm or fcsr is a status-CSR access: the controller halts ID until it has left WB (spec 8.5).</p>`;break;
   case 'ctrl': h+=`<h3>From the controller</h3>${tbl([['flush',c.flush,'Taken branch, jump, trap, MRET or FENCE.I: discard the instruction in ID (valid = 0, no stall)'],['halt',c.halt,'A status CSR instruction is in EX, MEM or WB: hold ID and send bubbles']],['Signal','Value','Meaning'])}`;break;
   case 'ex': h+=`<h3>From EX</h3><p>Used by forwarding (ex_result) and by the hazard unit (load-use, busy). A load's data only exists one stage later, in MEM.</p>${tbl([['ex_valid',c.ex_valid],['ex_reg_write',c.ex_reg_write+(c.ex_rd===0&&c.ex_reg_write?' (rd = x0: treated as 0)':'')],['ex_rd','x'+c.ex_rd],['ex_is_load',c.ex_is_load],['ex_result',hex(c.ex_result)],['ex_busy',c.ex_busy]],['Signal','Value'])}`;break;
   case 'mem': h+=`<h3>From MEM</h3><p>mem_result is the EX result carried along, or the load data for a load (DTCM returns it during MEM: open issue 7).</p>${tbl([['mem_reg_write',c.mem_reg_write],['mem_rd','x'+c.mem_rd],['mem_result',hex(c.mem_result)]],['Signal','Value'])}`;break;
@@ -1325,7 +1334,7 @@ valid    = if_valid && !flush && !(load_use || ex_busy || halt)  = ${o.valid}</p
 
 /* ===================== Explore mode wiring ===================== */
 const E=BASE();let SCI=-1;
-const INP=['instr','pc','orig','ex_result','mem_result','wb_data'],CHK=['if_valid','comp','illegal_c','fetch_fault','tw','flush','halt','ex_valid','ex_reg_write','ex_is_load','ex_busy','mem_reg_write','wb_we'],NUM=['ex_rd','mem_rd','wb_rd'];
+const INP=['instr','pc','fault_addr','orig','ex_result','mem_result','wb_data'],CHK=['if_valid','comp','illegal_c','fetch_fault','fault_vec','cy','ir','tw','flush','halt','ex_valid','ex_reg_write','ex_is_load','ex_busy','mem_reg_write','wb_we'],NUM=['ex_rd','mem_rd','wb_rd'];
 function toForm(){INP.forEach(k=>$('i_'+k).value=hex(E[k],k==='orig'?4:8));CHK.forEach(k=>$('i_'+k).checked=!!E[k]);NUM.forEach(k=>$('i_'+k).value=E[k]);$('i_priv').value=E.priv_m;$('i_frm').value=E.frm;}
 function fromForm(){INP.forEach(k=>E[k]=parseHex($('i_'+k).value));CHK.forEach(k=>E[k]=$('i_'+k).checked?1:0);NUM.forEach(k=>E[k]=Math.max(0,Math.min(31,parseInt($('i_'+k).value)||0)));E.priv_m=+$('i_priv').value;E.frm=+$('i_frm').value;}
 let STRIP=null;
@@ -1410,7 +1419,7 @@ const PROGS=[
   code:[A.addi(5,0,0x10C),{w:A.addi(8,8,1),c:0x0405},{w:A.jalr(1,5,0),c:0x9282},A.addi(6,0,99),A.add(7,1,8)]},
  {name:'5 · Status CSR halt (frm)',desc:'csrwi frm, 1 is a status CSR write: the controller halts ID for 3 cycles so the FADD with rm = DYN is decoded with the new frm (fp_rm = RTZ). The mscratch read after it does not halt, and its result is forwarded from EX.',
   code:[A.lui(1,0x3FC00),A.lui(2,0x40000),A.csrrwi(0,0x002,1),A.fadd(3,1,2,7),A.csrrs(4,0x340,0),A.addi(5,4,1)]},
- {name:'6 · Divider busy',desc:`DIV takes ${DIV_CYCLES} cycles in EX in this model (spec: about 32). ID stalls on ex_busy; then the result is forwarded.`,
+ {name:'6 · Divider busy',desc:`DIV takes ${DIV_CYCLES} cycles in EX in this model (the real one takes 33). ID stalls on ex_busy; then the result is forwarded.`,
   code:[A.addi(1,0,100),A.addi(2,0,7),A.div(3,1,2),A.add(4,3,0),A.rem(5,1,2)]},
  {name:'7 · FMA with rs3 from a load',desc:'FMADD.S reads three registers in one cycle. rs3 comes from a load just before it: 1-cycle load-use stall on rs3, then MEM forwarding.',
   code:[A.addi(6,0,0x40),A.lui(1,0x40000),A.lui(2,0x40400),A.lw(3,0,6),A.fmadd(4,1,2,3,0)],dmem:{0x40:0x3F800000}},
@@ -1462,7 +1471,7 @@ function step(st){
       exOut={...r};let res=r.alu_op?alu(r.alu_op,a,b):0;
       if(r.md_en)res=md(r.md_op,r.rs1_data,r.rs2_data);
       if(r.fp_en)res=fpu(r,r.rs1_data,r.rs2_data,r.rs3_data);
-      if(r.jal||r.jalr){target=(r.jalr?(res&~1):res)>>>0;exFlush=true;res=r.pc_link;ev.push(`EX: ${r.dis} jumps to ${hex(target)} → flush IF and ID`);}
+      if(r.jal||r.jalr){target=(r.jalr?((r.rs1_data+r.imm)&~1):(r.pc+r.imm))>>>0;exFlush=true;res=r.pc_link;ev.push(`EX: ${r.dis} jumps to ${hex(target)} → flush IF and ID`);}
       if(r.branch){const x=r.rs1_data>>>0,y=r.rs2_data>>>0,t={0:x===y,1:x!==y,4:(x|0)<(y|0),5:(x|0)>=(y|0),6:x<y,7:x>=y}[r.funct3];
         if(t){target=(r.pc+r.imm)>>>0;exFlush=true;ev.push(`EX: ${r.dis} taken → ${hex(target)}, flush IF and ID`);}else ev.push(`EX: ${r.dis} not taken`);}
       if(r.csr_en){const old=csrRead(st,r.csr_addr),src=r.csr_imm?r.imm:r.rs1_data;
@@ -1479,8 +1488,8 @@ function step(st){
   const flush=exFlush||trap||mretWB;
   // ---- ID
   const f=st.ifid;
-  const ctx={instr:f?f.w:0x13,orig:f&&f.c!==null?f.c:0,if_valid:f&&f.valid?1:0,comp:f&&f.c!==null?1:0,illegal_c:0,fetch_fault:0,pc:f?f.pc:0,
-    priv_m:st.priv===3?1:0,tw:(st.csr.mstatus>>>21)&1,frm:st.csr.frm,flush:flush?1:0,halt:halt?1:0,
+  const ctx={instr:f?f.w:0x13,orig:f&&f.c!==null?f.c:0,if_valid:f&&f.valid?1:0,comp:f&&f.c!==null?1:0,illegal_c:0,fetch_fault:0,fault_addr:0,fault_vec:0,pc:f?f.pc:0,
+    priv_m:st.priv===3?1:0,cy:csrRead(st,0x306)&1,ir:(csrRead(st,0x306)>>>2)&1,tw:(st.csr.mstatus>>>21)&1,frm:st.csr.frm,flush:flush?1:0,halt:halt?1:0,
     ex_valid:ex_valid?1:0,ex_is_load:ex_is_load?1:0,ex_reg_write:ex_reg_write?1:0,ex_rd,ex_result,ex_busy:busy?1:0,
     mem_reg_write:mem_reg_write?1:0,mem_rd,mem_result,wb_we:wb_we?1:0,wb_rd,wb_data,rf:st.rf.slice()};
   const S=computeID(ctx);
@@ -1511,7 +1520,7 @@ function step(st){
     if(busy){st.exmem=null;st.divLeft--;}
     else{st.exmem=exOut;if(r&&r.valid&&r.md_en&&r.md_op>=4)st.divLeft=null;
       if(exFlush){st.idex=null;st.ifid=null;st.pc=target;}
-      else if(S.id_stall){st.idex=null;}
+      else if(S.wait){st.idex=null;}
       else{st.idex=f&&f.valid?{...S.o,valid:1,dis:disasm(f.w),seq:++st.seq}:null;st.ifid=fetched;st.pc=nextPC;}
     }
   }
@@ -1519,7 +1528,7 @@ function step(st){
   st.cycle++;
   if(!st.imem[st.pc]&&!st.ifid?.valid&&!st.idex&&!st.exmem&&!st.memwb)st.done=true;
   if(st.cycle>=90)st.done=true;
-  st.hist=(st.hist||[]).concat([{c:st.cycle-1,IF:st.last.stages.IF?.dis||'',ID:st.last.stages.ID?.dis||'',EX:st.last.stages.EX?.dis||'',MEM:st.last.stages.MEM?.dis||'',WB:st.last.stages.WB?.dis||'',ev:ev.slice(),stall:S.id_stall,busy,flush}]);
+  st.hist=(st.hist||[]).concat([{c:st.cycle-1,IF:st.last.stages.IF?.dis||'',ID:st.last.stages.ID?.dis||'',EX:st.last.stages.EX?.dis||'',MEM:st.last.stages.MEM?.dis||'',WB:st.last.stages.WB?.dis||'',ev:ev.slice(),stall:S.wait,busy,flush}]);
 }
 let RS=null,SNAP=[],PI=0;
 function resetRun(){RS=progState(PROGS[PI]);RS.hist=[];SNAP=[];stepRun(false);}
@@ -1547,20 +1556,12 @@ function renderRun(fwd=false){
 
 /* ===================== assumptions page ===================== */
 const ASSUME=[
- ['Spec gap','Spec 9.2 lists the signals cleared for an illegal instruction but leaves out mret, wfi, fence_i, ecall, ebreak, csr_en, csr_re and csr_status. Without clearing mret, an MRET in U mode would still return. The model clears them all.'],
- ['Spec gap','exc_tval for a fetch fault: spec 3.2 says "faulting instruction bits", but for an instruction access fault the Privileged spec puts the faulting address in mtval. The model uses the PC.'],
- ['Spec gap (outside ID)','A store in MEM must be suppressed when an older instruction redirects at WB (exception, ECALL, EBREAK or MRET), just like a CSR write in EX. Spec 8.5 only states the CSR rule. See program 8.'],
- ['Spec gap (outside ID)','MRET in MEM or WB must also block a younger CSR write in EX (it is on the wrong path). Spec 8.5 only says "exception". The model treats MRET like an exception here.'],
- ['Model choice','Branches send alu_op SUB (BEQ/BNE), SLT (BLT/BGE), SLTU (BLTU/BGEU); EX picks the condition with funct3.'],
- ['Spec gap','Table 10 gives atomics alu_src_b = "zero", but alu_src_b is 1 bit (rs2 or imm). The model uses IMM with imm_sel none (imm = 0), so the address is rs1 + 0.'],
- ['Model choice','fp_op numbering follows the order of table 4.7 (FADD.S = 0 … FNMADD.S = 21).'],
- ['Model choice','Enum codes: alu_op in the order of table 3.2; alu_src_a RS1 = 0, PC = 1, ZERO = 2; alu_src_b RS2 = 0, IMM = 1; wb_sel ALU = 0, MEM = 1, PC_LINK = 2, CSR = 3; imm_sel I S B U J Z = 0 … 5.'],
- ['Pending CSR owner','The list of implemented CSRs (check 5) is the model\'s: FP CSRs, cycle/instret, machine info, mstatus … mip, CLIC CSRs, PMP (8 regions), mcycle/minstret. The real list comes from the CSR owner.'],
- ['Pending check','The status-CSR list (csr_status) follows CV32E40P\'s decoder as summarised in spec 8.5 (open issue 3).'],
- ['Run model only',`The divider takes ${DIV_CYCLES} cycles (spec: about 32); the FPU finishes in 1 cycle and FADD/FMUL use round-to-nearest only; SC.W always succeeds; interrupts are not modelled.`],
+ ['Run model only','Memory is read and written in MEM, and a store behind an older exception, ECALL, EBREAK or MRET is stopped there. In the real core the request leaves in EX and the controller blocks it there with ex_kill. The visible result is the same. See program 8.'],
+ ['Pending CSR owner','The list of implemented CSRs (check 5) is WB spec 2.1. Still open there: the CLIC version (mintstatus, mintthresh, mnxti), the time CSR, and the read-only-0 CSRs such as mstatush and mconfigptr. The model treats time and those last ones as illegal.'],
+ ['Run model only',`The divider takes ${DIV_CYCLES} cycles (the real one takes 33); the FPU finishes in 1 cycle (spec: 2, at most 19) and FADD/FMUL use round-to-nearest only; SC.W always succeeds; interrupts are not modelled.`],
  ['Explore mode','ex_reg_write, mem_reg_write and wb_we with rd = x0 are treated as 0, as spec 7.2 guarantees.'],
 ];
-function buildAssume(){$('leftA').innerHTML=`<h2>Assumptions &amp; gaps found</h2><p class="small">Things the spec does not fix, and what this model does. The "Spec gap" rows are worth raising before the RTL.</p>`+tbl(ASSUME.map(([a,b])=>[`<span class="pill ${a.startsWith('Spec')?'r':a.startsWith('Pending')?'o':'b'}">${a}</span>`,esc(b)]),['Kind','Detail'])
+function buildAssume(){$('leftA').innerHTML=`<h2>Assumptions &amp; gaps found</h2><p class="small">Where this model is simpler than the real core, and what other owners still have to decide.</p>`+tbl(ASSUME.map(([a,b])=>[`<span class="pill ${a.startsWith('Spec')?'r':a.startsWith('Pending')?'o':'b'}">${a}</span>`,esc(b)]),['Kind','Detail'])
  +`<h2>Self-test</h2><p class="small">${SELF.filter(x=>!x.length).length} of ${SC.length} corner cases match their expected values.</p>`;}
 
 /* ===================== boot ===================== */

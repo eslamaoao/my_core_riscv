@@ -2,13 +2,13 @@ WB Stage Spec v1: Write-back, CSR and Traps
 
 Title: WB (Write-back) Stage Specification
 Document ID: DOC-11-WB
-Version: 0.2
+Version: 0.3
 Status: Draft
 Owner: Toqa Dawood (WB stage owner)
 Reviewers: TBD
 Approver: TBD
 Applies to: RV-RT core, v1 (RV32IMAC + Zfinx + Zicsr + Zifencei, M + U modes, 5-stage in-order pipeline, automotive target)
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 Related documents: CV32E40P User Manual v1.8.3, DOC-11-ID (ID stage spec), DOC-11-EX (EX stage spec), DOC-11-MEM (MEM stage spec), DOC-11-CTRL (pipeline controller spec), img/wb-stage-blocks.png
 
 Master copy: this Markdown file. The PDF next to it is generated from it; edit this file, never the PDF. `wb_stage_spec_v0.docx` is the first draft (v0) and is out of date.
@@ -92,7 +92,8 @@ The trap unit decides **what** happens (cause, `mepc`, target address). The [pip
 | Signal | Width | Source |
 | -- | -- | -- |
 | clic_irq_valid, clic_irq_id, clic_irq_level, clic_irq_shv | 1, 6, 8, 1 | CLIC: highest pending interrupt, its number, level, and whether it is vectored in hardware. 6 bits = 64 sources (proposed in REQ-IRQ-001) |
-| irq_commit, irq_mepc | 1, 32 | Pipeline controller: enter the interrupt now, with this return address |
+| irq_accept | 1 | Pipeline controller: the interrupt is accepted in this cycle. The trap unit stores its number, level and shv (2.3) |
+| irq_commit, irq_mepc | 1, 32 | Pipeline controller: enter the stored interrupt now, with this return address |
 | clk_i, rst_ni | 1 each | Top level. Reset is asserted asynchronously, released synchronously |
 | mtvec_addr_i, hart_id_i | 32 each | Static configuration [Manual p.14] |
 
@@ -112,6 +113,7 @@ The trap unit decides **what** happens (cause, `mepc`, target address). The [pip
 | pmpcfg, pmpaddr | 64, 256 | IF, MEM |
 | mstatus_mprv, mstatus_mpp | 1, 2 | MEM |
 | mstatus_tw, frm | 1, 3 | ID |
+| mcounteren | 3 | ID: bits [2:0] = IR, TM, CY, for the check of U-mode counter reads |
 
 ### 1.5 MEM/WB pipeline register contents
 
@@ -203,7 +205,7 @@ All the "Inputs from the MEM/WB pipeline register" signals above, about 180 flop
 | mtval | Written on every exception (section 2.2) |
 | pmpcfg0, pmpcfg1, pmpaddr0 to pmpaddr7 | 8 PMP regions, used by IF and MEM |
 | mcycle(h), minstret(h), mcountinhibit | 64-bit, inhibited at reset [Manual p.77-78] |
-| mcounteren, cycle(h), instret(h) | User-mode read of the counters (Zicntr, REQ-ISA-007). `time` is open: it needs `mtime` from the timer block |
+| mcounteren, cycle(h), instret(h) | User-mode read of the counters (Zicntr, REQ-ISA-007). ID makes a U-mode read illegal when its mcounteren bit is 0 (ID spec 9.1). `time` is open: it needs `mtime` from the timer block |
 | mvendorid, marchid, mimpid, mhartid | Read-only IDs [Manual p.82] |
 | fflags, frm, fcsr | Needed for Zfinx [Manual p.67-68] |
 
@@ -234,6 +236,15 @@ Misaligned loads and stores do not trap; they are split into two accesses (MEM s
 
 This order comes for free: each stage passes on an exception found earlier and does not look for more.
 
+**An exception always wins over the system flags.** ID already clears `ecall`, `ebreak`, `mret` and `wfi` for an instruction with an exception (ID spec 9.2). The trap unit does not rely on it:
+
+```
+wb_trap_valid = wb_valid & (wb_exc_valid | wb_ecall | wb_ebreak);
+wb_mret_valid = wb_valid & wb_mret & ~wb_exc_valid;
+wb_wfi_valid  = wb_valid & wb_wfi  & ~wb_exc_valid;
+cause         = wb_exc_valid ? wb_exc_cause : wb_ebreak ? 3 : (priv_mode == M) ? 11 : 8;
+```
+
 **Across instructions, the oldest wins.** This is automatic when traps are taken in order at WB. An interrupt waits until the instructions in MEM and WB have finished; if one of them has an exception, the exception is taken first.
 
 **Precise exception rules** [Decision]
@@ -257,10 +268,20 @@ This order comes for free: each stage passes on an exception found earlier and d
 **Entry sequence** [Decision]
 
 1. The CLIC presents valid, id, level and shv. The trap unit raises `irq_pending`.
-2. The controller accepts: it throws away EX and younger, and lets MEM and WB finish.
+2. The controller accepts (`irq_accept` = 1): it throws away EX and younger, and lets MEM and WB finish. In the same cycle the trap unit **stores the id, level and shv**.
 3. The controller raises `irq_commit` with `irq_mepc`, the PC of the oldest instruction it threw away.
-4. The trap unit writes mepc and mcause, updates mintstatus and the privilege mode, MPIE <- MIE, MIE <- 0, and pulses irq_ack_o for 1 cycle with irq_id_o.
+4. Using the stored values, the trap unit writes mepc and mcause, updates mintstatus and the privilege mode, MPIE <- MIE, MIE <- 0, and pulses irq_ack_o for 1 cycle with irq_id_o.
 5. One cycle later the controller redirects IF. If shv = 1, the target is the vector-table entry (mtvt + 4 x id) and IF reads the handler address itself; otherwise it is the mtvec base.
+
+**If the interrupt changes between accept and commit** [Decision, 2026-12-22]
+
+| What happens | Result |
+| -- | -- |
+| The interrupt line goes away | The stored interrupt is still taken and acknowledged. The handler finds no request in the device and returns |
+| A higher-priority interrupt arrives | The stored one is entered first. The new one stays pending in the CLIC and can preempt it once the handler sets MIE |
+| The instruction in MEM ends with an exception | The exception is taken. The stored values are dropped, no irq_ack_o is sent, and the interrupt is taken later if it is still pending |
+
+So every accepted interrupt ends in exactly one of two ways, entry or an older exception, and mcause always matches the handler that runs.
 
 **Nesting:** the handler saves mepc and mcause, then sets MIE. From then on a higher level can interrupt it.
 
@@ -310,6 +331,9 @@ Worst-case contributors: a request sequence on the AHB bus (about 34 cycles, MEM
 - CLIC: vectoring, levels, threshold, preemption and nesting.
 - An interrupt in every pipeline situation: load waiting on the bus, divide, split access, AMO, right after a taken branch.
 - A CSR write directly after a load that gets a bus error must not change the CSR.
+- MRET in U mode: only the illegal-instruction trap is taken; no return happens.
+- An interrupt line that goes away, and a higher-priority one that arrives, between `irq_accept` and `irq_commit`.
+- U-mode read of cycle and instret with each mcounteren bit at 0 and at 1.
 - First handler fetch after a trap from U mode is checked as M mode; first fetch after mret to U mode is checked as U mode.
 - Compare mepc, mcause and mtval against a reference simulator.
 
@@ -322,3 +346,5 @@ Worst-case contributors: a request sequence on the AHB bus (about 34 cycles, MEM
 | 3 | `time` CSR: read mtime or trap | Open |
 | 4 | Parity or ECC on CSRs and pipeline registers | Later |
 | 5 | CSR in EX or WB; CLINT or CLIC; mtval; latency target; divider abort | Closed 2026-12-21: EX; CLIC; implemented; 100 / 20 cycles; abortable |
+| 6 | CSRs that the RISC-V privileged specification requires but the list in 2.1 does not have: mstatush, mconfigptr, menvcfg(h), mhpmcounter3-31(h), mhpmevent3-31. They may all read 0. Until this is decided, ID treats them as illegal | Open. Proposed: add them as read-only 0 |
+| 7 | Interrupt that changes between accept and commit | Closed 2026-12-22: stored at `irq_accept` (2.3) |

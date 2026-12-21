@@ -3,13 +3,13 @@
 ```
 Title: Pipeline Controller Block Specification
 Document ID: DOC-11-CTRL
-Version: 0.1
-Status: Draft (initial version)
+Version: 0.2
+Status: Draft
 Owner: Mohamed Emadeldin (pipeline controller owner)
 Reviewers: TBD
 Approver: TBD
 Applies to: RV-RT core, v1 (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U modes, 5-stage in-order pipeline)
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 Related documents: DOC-11-IF, DOC-11-ID, DOC-11-EX, DOC-11-MEM, DOC-11-WB (stage specs), DOC-02 (requirements)
 ```
 
@@ -147,7 +147,8 @@ Suggested module name: `rvrt_ctrl`. Port names add `_i` / `_o` to the names belo
 | `id_ex_hold`, `id_ex_bubble` | 1, 1 | ID/EX register | Keep, or load a bubble |
 | `ex_mem_hold`, `ex_mem_bubble` | 1, 1 | EX/MEM register | Keep, or load a bubble |
 | `mem_wb_bubble` | 1 | MEM/WB register | Load a bubble. This register never holds, because WB never stalls |
-| `irq_commit`, `irq_mepc` | 1, 32 | WB trap unit | Enter the interrupt now, with this return address |
+| `irq_accept` | 1 | WB trap unit | The interrupt is accepted in this cycle: store its number, level and `shv` |
+| `irq_commit`, `irq_mepc` | 1, 32 | WB trap unit | Enter the stored interrupt now, with this return address |
 | `core_sleep` | 1 | Clock gating | The core clock may stop |
 
 ---
@@ -204,7 +205,9 @@ instruction in EX. One or two cycles later the older instruction commits and flu
 > - **Why MRET and WFI are in the list:** the instructions after them in memory are not the ones that should run next. For
 >   example, the code after an `mret` may start with a CSR swap that must not happen.
 > - **A late memory answer is safe:** while it is missing, `ex_stall` = 1, so the instruction in EX cannot leave or write a CSR.
-> - `mem_exc_valid` depends on `data_err` in the same cycle, so `ex_kill` is a long path. Check it in the first synthesis.
+> - **`ex_stall` and `ex_kill` do not come from flip-flops.** They depend on the memory answer (`data_rvalid`, `data_err`) of
+>   the same cycle, and EX uses them for `redirect_valid` and for the memory request. This is a long path: memory answer →
+>   `ex_stall` / `ex_kill` → `redirect_valid` → IF address. Check it in the first synthesis (open item 1).
 
 ---
 
@@ -252,7 +255,8 @@ stateDiagram-v2
     IRQ_DRAIN --> IRQ_DRAIN : MEM still has an instruction
     IRQ_DRAIN --> REDIRECT : MEM empty (irq_commit), or an exception commits
     SLEEP --> SLEEP : irq_wake = 0
-    SLEEP --> REDIRECT : irq_wake = 1
+    SLEEP --> IRQ_DRAIN : irq_accept
+    SLEEP --> REDIRECT : irq_wake = 1, irq_pending = 0
     REDIRECT --> RUN : always, after 1 cycle
 ```
 
@@ -266,15 +270,16 @@ stateDiagram-v2
 ### 6.1 Accepting an interrupt
 
 ```
-irq_accept = (state == RUN) & irq_pending & ~lsu_seq_busy & ~ex_kill;
+irq_accept = irq_pending & ( ((state == RUN) & ~lsu_seq_busy & ~ex_kill) | (state == SLEEP) );
 
-// return address: the oldest instruction that is thrown away
+// return address: the oldest instruction that is thrown away.
+// Stored when accepting in RUN. In SLEEP the address after the WFI is already stored.
 saved_pc   = ex_valid ? ex_pc : id_valid ? id_pc : if_pc;
 ```
 
 | Step | Cycle | What happens |
 |---|---|---|
-| 1 | N | `irq_accept` = 1. EX and ID are flushed, a divide or float operation aborts, `saved_pc` is stored. |
+| 1 | N | `irq_accept` = 1. EX and ID are flushed, a divide or float operation aborts, `saved_pc` is stored. The trap unit stores the interrupt number, level and `shv`. |
 | 2 | N+1 | The instruction that was in MEM is in WB and finishes. MEM is empty, so `irq_commit` = 1 with `irq_mepc` = saved address. |
 | 3 | N+2 | Redirect to the vector-table entry. |
 | 4 | N+6 | First handler instruction in ID (4 cycles after the redirect, IF spec section 17). |
@@ -283,22 +288,23 @@ saved_pc   = ex_valid ? ex_pc : id_valid ? id_pc : if_pc;
 - If the instruction in MEM waits for the bus, step 2 waits too.
 - **If that instruction gets an error,** its exception is taken first. The interrupt stays pending in the CLIC and is
   taken later.
-- `irq_commit` = (state == IRQ_DRAIN) & MEM empty & no exception in WB.
+- `irq_commit` = `(state == IRQ_DRAIN) & ~ex_mem_valid & ~wb_trap_valid`.
+- **Once accepted, the interrupt is always entered,** even if its line goes away before `irq_commit`, unless an older
+  instruction has an exception. The rules are in WB spec 2.3.
 
 ### 6.2 Sleep
 
 1. WFI commits: younger instructions are flushed and the address after it (`wb_pc` + 4) is saved.
 2. The state goes to SLEEP. If `irq_wake` is already 1, it leaves again in the next cycle.
-3. On `irq_wake`: if `irq_pending` = 1, the controller raises `irq_commit` with the saved address and redirects to the
-   handler. Otherwise it redirects to the saved address.
+3. On `irq_wake`: if `irq_pending` = 1, the controller raises `irq_accept` and goes to IRQ_DRAIN. The pipeline is empty, so
+   `irq_commit` follows in the next cycle with the saved address. Otherwise it redirects to the saved address.
 
 ### ⚠️ Important notes
 
 > - **Back-to-back loads do not block interrupts.** Only a request sequence that has started (`lsu_seq_busy`) does, not an
 >   answer that is still pending.
-> - The trap unit stores the CLIC number, level and `shv` in the cycle of `irq_commit` and uses the same values for `mcause`
+> - The trap unit stores the CLIC number, level and `shv` in the cycle of `irq_accept` and uses the same values for `mcause`
 >   and for the vector, so the two always match.
-> - The interrupt may disappear between `irq_accept` and `irq_commit`. The rule for this case is not decided (open item 3).
 
 ---
 
@@ -335,6 +341,7 @@ REQ-IRQ-002. It assumes the handler and the vector table are in the ITCM.
 | 8.10 | MRET to U mode | Same rule: the first user instruction is checked as U mode. |
 | 8.11 | WFI with an interrupt already pending and MIE = 0 | Does not sleep; continues after the WFI. |
 | 8.12 | Fetch fault on the vector-table read | IF delivers a faulting instruction; it is handled as a normal exception with `exc_vec` = 1. |
+| 8.13 | The interrupt line goes away between `irq_accept` and `irq_commit` | The stored interrupt is entered anyway. |
 
 ---
 
@@ -355,6 +362,7 @@ REQ-IRQ-002. It assumes the handler and the vector table are in the ITCM.
 - [ ] No register is held and loaded with a bubble in the same cycle.
 - [ ] After `ex_kill`, the instruction in EX never commits.
 - [ ] `irq_accept` never happens with `lsu_seq_busy` = 1.
+- [ ] Every `irq_accept` is followed by exactly one `irq_commit` or one `wb_trap_valid` before the next `irq_accept`.
 - [ ] `redirect_valid` in REDIRECT is always one cycle after the CSR update.
 - [ ] Every instruction commits, is flushed, or is run again: none is lost and none runs twice.
 - [ ] REDIRECT lasts exactly 1 cycle.
@@ -365,9 +373,9 @@ REQ-IRQ-002. It assumes the handler and the vector table are in the ITCM.
 
 | # | Item | Why it matters | Who / when |
 |---|---|---|---|
-| 1 | **Timing** of `data_err` → `ex_kill` → `data_req` | May be the critical path. | After first synthesis |
-| 2 | **Clock gating**: who owns the clock gate, and does it stop IF and EX separately? | `core_sleep` needs a user. | Team |
-| 3 | **Interrupt that disappears** between `irq_accept` and `irq_commit` | The trap unit needs one rule, for example latch the number at accept. That needs `irq_accept` as an extra output. | With the WB owner |
+| 1 | **Timing** of the memory answer (`data_rvalid`, `data_err`) → `ex_stall` / `ex_kill` → `data_req` and `redirect_valid` → IF address | May be the critical path. Fallbacks: leave `ex_kill` out of `redirect_valid` (IF then fetches a wrong address for a cycle or two and the trap redirect corrects it), or a registered redirect (+1 cycle per taken branch). | After first synthesis |
+| 2 | **Clock gate cell**: who owns it? This block decides **when** to sleep (`fetch_enable`, `core_sleep`). Proposed: one gate for the whole core at the top level, driven by `core_sleep`; this block, the wake logic and the CLIC stay on the ungated clock. | `core_sleep` needs a user. | Team |
+| 3 | **Interrupt that disappears** between `irq_accept` and `irq_commit` | Decided 2026-12-22: the trap unit stores the interrupt at `irq_accept`, a new output of this block (6.1, WB spec 2.3). | Closed |
 | 4 | **Debug**: halt, resume and single step are not included | Needed for REQ-DBG-001. | After v1 |
 | 5 | **Review by the stage owners** of the signal names in section 3 | All stages connect to this block. | IF, ID, EX, WB owners |
 
@@ -376,3 +384,4 @@ REQ-IRQ-002. It assumes the handler and the vector table are in the ITCM.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Mohamed Emadeldin | Initial version, written with the resolved conflicts between the five stage specs |
+| 0.2 | 2026-12-22 | Islam Ashraf (ID owner), for review by the block owner | `irq_accept` output and the rule for an interrupt that goes away; wake-up from sleep uses the same entry sequence; timing of `ex_stall` / `ex_kill`; clock-gate proposal |

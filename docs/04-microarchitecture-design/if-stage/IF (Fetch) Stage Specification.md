@@ -1,6 +1,6 @@
 # RV-RT IF stage specification
 
-Dec 21, 2026 (first version Dec 18) · @Ahmed
+Dec 22, 2026 (first version Dec 18) · @Ahmed
 
 This spec defines the instruction fetch (IF) stage of the RV-RT core. IF hands ID one instruction per cycle, together with its address and its fault status. Read sections 1 to 4 first; they explain the whole stage before the block-by-block detail.
 
@@ -1139,9 +1139,9 @@ IF reacts to five control events. When several arrive in the same cycle the prio
 
 ### WFI sleep and wake-up
 
-1. After `wfi` commits, the sleep unit drops `fetch_enable_i`.
+1. After `wfi` commits, the pipeline controller drops `fetch_enable_i`.
 2. B4 sends no new requests; answers already in flight are stored.
-3. When `if_idle_o = 1`, the sleep unit may stop the IF clock.
+3. When `if_idle_o = 1` and EX is idle, the controller raises `core_sleep` and the core clock may stop.
 4. On wake-up the clock restarts, `fetch_enable_i` rises, and the controller redirects IF to the handler (or to the instruction after `wfi`).
 
 ### Stall from ID
@@ -1268,10 +1268,10 @@ Each item needs its owner’s agreement before the interface is frozen.
 | Menna | EX | Branch, JAL and JALR target and taken flag in the same cycle (`redirect_pc_i`); stall while MUL/DIV/FPU is busy | 2-cycle taken-branch cost |
 | Mohamed | MEM | ITCM port arbitration with load/store unit priority (section 9, R2); stall while waiting for data memory | IF never writes the ITCM |
 | Toqa | WB and CSR file | Trap, `mret` and interrupt targets, sent through the pipeline controller; `priv_mode_i`, `pmpcfg_i`, `pmpaddr_i` | Fault cause and address for `mcause`/`mtval`; `id_vec_o` for vector-table faults |
-| Mohamed | [Pipeline controller](../pipeline-controller/pipeline_controller.md) | Merges stall and redirect requests and applies the priority of section 15; redirects one cycle after a privilege or PMP update | `if_idle_o`, `if_pc_o` |
+| Mohamed | [Pipeline controller](../pipeline-controller/pipeline_controller.md) | Merges stall and redirect requests and applies the priority of section 15; redirects one cycle after a privilege or PMP update; drives `fetch_enable_i` for WFI sleep | `if_idle_o`, `if_pc_o` |
 | To be assigned | ITCM wrapper and boot ROM | Requirements R1 to R10 (section 9) | - |
 | To be assigned | QSPI controller | 8-word line reads on the refill port; arbitration with the load/store unit, which reads flash over AHB-Lite | Line requests only, never writes |
-| To be assigned | Sleep unit | `fetch_enable_i` control and clock gating | `if_idle_o` |
+| To be assigned | Clock gate cell | Stops the core clock when the controller raises `core_sleep` (controller spec, open item 2) | - |
 
 Open points:
 
@@ -1337,13 +1337,13 @@ IF has 38 ports in seven groups. The block sections show which of their signals 
 | `redirect_vec_i` | in | 1 | Controller, for a CLIC vectored interrupt | Only with `redirect_valid_i`. `redirect_pc_i` is a vector-table entry address; IF reads it and jumps to the address stored there |
 | `if_stall_i` | in | 1 | ID (load-use hazard), EX (MUL/DIV/FPU busy), the load/store unit (waiting for data memory) | ID cannot take a new instruction. IF/ID and the PC hold |
 | `icache_inv_i` | in | 1 | Controller, on `fence.i` | Invalidate every I-cache line. Always arrives with a redirect to the `fence.i` PC + 4 |
-| `fetch_enable_i` | in | 1 | Sleep unit (WFI) | 0 = send no new requests. 1 = normal fetching |
+| `fetch_enable_i` | in | 1 | Pipeline controller (WFI sleep) | 0 = send no new requests. 1 = normal fetching |
 
 ### To the pipeline controller
 
 | Port | Dir | Width | Sink | Meaning |
 | --- | --- | --- | --- | --- |
-| `if_idle_o` | out | 1 | Sleep unit | No request in flight and no I-cache refill running. The IF clock may be stopped |
+| `if_idle_o` | out | 1 | Pipeline controller | No request in flight and no I-cache refill running. The IF clock may be stopped |
 | `if_pc_o` | out | 32 | Pipeline controller | The `pc` register of B8. Used as `mepc` when an interrupt arrives and ID and EX are empty |
 
 ### From the CSR file (WB)

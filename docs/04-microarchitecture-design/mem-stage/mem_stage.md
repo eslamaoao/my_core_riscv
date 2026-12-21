@@ -3,13 +3,13 @@
 ```
 Title: MEM Stage / Load-Store Unit (LSU) Block Specification
 Document ID: DOC-11-MEM
-Version: 0.5
+Version: 0.6
 Status: Draft (written section by section)
 Owner: Mohamed Emadeldin (MEM stage owner)
 Reviewers: TBD
 Approver: TBD
 Applies to: RV-RT core, baseline v0 (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U modes, 5-stage in-order pipeline)
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 Related documents: ADR-003 (pipeline), ADR-004 (privilege and PMP), ADR-007 (memory), ADR-008 (bus),
                    ADR-009 (safety island), DOC-11-ID (ID stage spec), DOC-11-CTRL (pipeline controller spec), DOC-08 (interfaces.md), img/mem_stage_uarch.drawio
 ```
@@ -948,6 +948,7 @@ caused the fault. So:
 | 10 | **ECC on the SRAM**? | If yes, the SRAM controller needs the same RMW for byte writes. | Team |
 | 11 | **DMA and LR/SC**: should a DMA write to the reserved word clear the reservation? | Today it does not (8.17). | After v1 |
 | 12 | **WCET table**: worst-case wait states for every AHB slave. | Needed by real-time software. | Bus and peripheral owners |
+| 13 | **Load data path timing**: do the DTCM read, the ECC correction, the load aligner, `mem_result` and the forwarding mux in ID fit in one cycle? The same goes for `data_err` → `mem_exc_valid` → `ex_kill` (CTRL spec, open item 1). Fallback: no load forwarding from MEM, load-use 2 cycles. | Clock target. Ends in ID, so both owners check it. | After first synthesis |
 
 ---
 
@@ -974,6 +975,7 @@ caused the fault. So:
 | 0.3 | 2026-12-16 | Mohamed Emadeldin | Sections 3 to 10 (first draft for review) |
 | 0.4 | 2026-12-18 | Mohamed Emadeldin | 1.1 restyled; PMP and atomics moved into v1 in all sections |
 | 0.5 | 2026-12-21 | Mohamed Emadeldin | Conflicts between the stage docs resolved: request in EX and answer in MEM (decision 6), forwarding to ID, LSU path to ITCM, boot ROM and flash, misaligned peripheral accesses always fault, reset style, pipeline register fields |
+| 0.6 | 2026-12-22 | Islam Ashraf (ID owner), for review by the block owner | Open item 13 (load data path timing) added |
 
 ## Review and approval
 

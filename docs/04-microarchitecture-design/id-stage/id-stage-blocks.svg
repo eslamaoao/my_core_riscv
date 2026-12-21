@@ -51,14 +51,14 @@
 
   <!-- Inputs from outside ID (orange, dashed) -->
   <g fill="#fff4e0" stroke="#b06d00" stroke-dasharray="5,3" stroke-width="1.5">
-    <rect x="150" y="10" width="180" height="42" rx="5"/>
+    <rect x="115" y="10" width="250" height="42" rx="5"/>
     <rect x="450" y="375" width="380" height="42" rx="5"/>
     <rect x="5" y="418" width="115" height="46" rx="5"/>
     <rect x="40" y="530" width="220" height="46" rx="5"/>
   </g>
   <g text-anchor="middle" fill="#6b4300">
     <text x="240" y="27" font-size="12.5" font-weight="bold">From CSR file</text>
-    <text x="240" y="44" font-size="12">priv_m, mstatus_tw, frm</text>
+    <text x="240" y="44" font-size="12">priv_mode, mstatus_tw, frm, mcounteren</text>
     <text x="640" y="392" font-size="12.5" font-weight="bold">From EX, MEM, WB stages</text>
     <text x="640" y="409" font-size="12">ex_result, mem_result, wb_data, with their rd and write enable</text>
     <text x="62" y="437" font-size="12.5" font-weight="bold">From controller</text>

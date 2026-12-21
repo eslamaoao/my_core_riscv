@@ -1,6 +1,6 @@
 # EX (Execute) Stage Specification
 
-Dec 21, 2026 · EX stage owner · RV-RT core (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U, 5-stage)
+Dec 22, 2026 · EX stage owner · RV-RT core (RV32IMAC + Zfinx + Zicsr + Zifencei, M+U, 5-stage)
 
 This Markdown file is the master copy. The PDF next to it is generated from it. Figures are in `img/`.
 
@@ -212,7 +212,7 @@ MEM does not use the last three rows. They travel through EX/MEM and MEM/WB to r
 | `ex_pmp_csr_wr` | 1 | Controller | A PMP CSR write (`pmpcfg0`, `pmpcfg1`, `pmpaddr0` to `pmpaddr7`) is leaving EX: redirect to `ex_next_pc` in the **next** cycle, when the new PMP rules are active (IF spec, section 7) |
 | `ex_next_pc` | 32 | Controller | = `pc_link` of the instruction in EX |
 | `ex_pc` | 32 | Controller | = `pc` of the instruction in EX. Becomes `mepc` when an interrupt stops this instruction |
-| `ex_idle` | 1 | Sleep unit, controller | No multi-cycle unit is running (WFI waits for it) |
+| `ex_idle` | 1 | Controller | No multi-cycle unit is running (WFI waits for it) |
 | `ex_busy` | 1 | Controller | Same as section 3.6 |
 
 `redirect_valid`, `ex_fence_i` and `ex_pmp_csr_wr` are one-shot strobes: they are high only in the cycle the instruction actually leaves EX (section 5.3).
@@ -260,7 +260,7 @@ Combinational, in the cycle the instruction is in EX (MEM spec 3.3).
 
 ### 4.1 ALU
 
-`alu_src_a` and `alu_src_b` choose the inputs. The ID spec does not fix the encodings, so these are proposed:
+`alu_src_a` and `alu_src_b` choose the inputs. The encodings here are the same as in ID spec 3.4:
 
 | `alu_src_a` | Input A |
 | --- | --- |
@@ -285,8 +285,8 @@ Combinational, in the cycle the instruction is in EX (MEM spec 3.3).
 | 0111 | SRA | A >> B[4:0] arithmetic | SRA, SRAI |
 | 1000 | OR | A \| B | OR, ORI |
 | 1001 | AND | A & B | AND, ANDI |
-| 1010 | PASS_A | A | spare |
-| 1011 | PASS_B | B | LUI (A = 0 also works) |
+| 1010 | PASS_A | A | CSR register forms (result not used, see 4.6) |
+| 1011 | PASS_B | B | LUI; CSR immediate forms (result not used, see 4.6) |
 
 - One cycle, no stall. The result is forwardable to the next instruction (0 bubbles) because ID takes `ex_result` in the same cycle.
 - Address calculation for loads, stores and atomics uses the same adder: `rs1 + imm`. For LR, SC and AMO the ID sends `imm` = 0 (ID spec 10). There is no separate address unit.
@@ -329,7 +329,7 @@ One 33 x 33 signed multiplier (operands sign- or zero-extended by one bit) makes
 ### 4.4 FPU wrapper (Zfinx)
 
 - Single precision only (`FLEN` = `XLEN` = 32). Operands are integer registers, so there is no NaN-boxing, no FP register file, no `FLW`/`FSW`/`FMV` and no `mstatus.FS`.
-- Core: the same FPnew unit CV32E40P uses (`cv32e40p_fp_wrapper.sv`), configured for FP32 only. Inputs: `rs1_data`, `rs2_data`, `rs3_data` (FMA only), `fp_op`, `fp_rm`. Output: 32-bit result (an FP value, or an integer for compare, classify and convert-to-int) and 5 flags. ID has already rejected illegal rounding modes (ID spec section 9).
+- Core: the same FPnew unit CV32E40P uses (`cv32e40p_fp_wrapper.sv`), configured for FP32 only. Inputs: `rs1_data`, `rs2_data`, `rs3_data` (FMA only), `fp_op`, `fp_rm`. Output: 32-bit result (an FP value, or an integer for compare, classify and convert-to-int) and 5 flags. The `fp_op` encoding is in ID spec 3.4. ID has already rejected illegal rounding modes (ID spec section 9).
 - **Blocking:** the instruction stays in EX until the result is ready. `ex_busy` is 1 until the last cycle (section 7.1).
 
 | Group | `fp_op` (22 instructions, ID spec 4.7) | Cycles in EX |
@@ -405,11 +405,11 @@ ex_fence_i     = leaves_ex & fence_i
 ex_pmp_csr_wr  = leaves_ex & csr_en & csr_we & csr_addr is a PMP CSR
 ```
 
-`ex_stall` is a registered-state signal in the controller, so adding it to the redirect path costs little. If it ever becomes the critical term, the fallback is a registered redirect (+1 cycle, IF spec D2).
+`ex_stall` and `ex_kill` are **not** registered: the controller builds them from the memory answer of the same cycle (`data_rvalid`, `data_err`; CTRL spec 4.3). So the redirect also waits for the memory answer (path P7 in 10.1). The fallbacks are listed there.
 
 ### 5.4 What EX does not redirect
 
-Traps, interrupts, MRET, FENCE.I and PMP CSR writes are redirected by the trap unit or the controller. EX only gives them `ex_fence_i`, `ex_pmp_csr_wr` and `ex_next_pc`.
+Traps, interrupts, MRET, FENCE.I and PMP CSR writes are redirected by the controller. EX only gives them `ex_fence_i`, `ex_pmp_csr_wr` and `ex_next_pc`.
 
 ---
 
@@ -447,10 +447,10 @@ FP results are included, because the FPU is blocking.
 
 ID has four result sources (ALU, memory, PC link, CSR). MEM has two (00 `alu_result`, 01 LSU data). EX merges link, CSR, M and FP results into `ex_mem_alu_result`, so:
 
-| ID `wb_sel` | `ex_mem_wb_sel` |
+| ID `wb_sel` (ID spec 3.4) | `ex_mem_wb_sel` |
 | --- | --- |
-| ALU, PC link, CSR | 00 |
-| memory | 01 |
+| 00 ALU, 10 PC link, 11 CSR | 00 |
+| 01 memory | 01 |
 
 ### 6.4 Memory fields (to the LSU)
 
@@ -488,7 +488,7 @@ In the last cycle, `ex_result` is valid and `ex_busy` is 0, so the instruction l
 | `ex_busy` = 1 | Keeps working on the same instruction | A bubble (`ex_mem_valid` = 0) | **Holds** |
 | `ex_stall` = 1, MEM is waiting (`lsu_resp_stall`) | Holds. A running multi-cycle unit finishes and keeps its result | Holds | **Holds** |
 | `ex_stall` = 1, request not accepted yet (`lsu_req_stall`) | Holds the memory instruction | A bubble | **Holds** |
-| `ex_kill` = 1 | The instruction has no side effect; the older one is about to flush it | Does not matter: it is flushed in the next cycle | Loads |
+| `ex_kill` = 1 | The instruction has no side effect; the older one is about to flush it | Does not matter: it is flushed when the older one commits, one or two cycles later | Loads |
 | `ex_flush` = 1 | Kills the instruction. Divider and FPU abort. No CSR write, no redirect, no flag update | A bubble | Loaded with a bubble or the next instruction, as the controller decides |
 | `valid` = 0 | Idle | A bubble | Loads |
 
@@ -589,8 +589,9 @@ EX itself creates no exceptions; the LSU can report a rule-check fault for the m
 | P4 | ID/EX register, 33 x 33 multiplier, result mux, `ex_result`, ID forwarding | The reason `MUL_LAT` exists |
 | P5 | ID/EX register, FPU stage | The reason the FPU latencies exist |
 | P6 | ID/EX register, ALU adder, LSU region and PMP check, `data_req`, memory address | Needed for the 1-cycle load-use (MEM spec decision 6). Same kind of path as P2 |
+| P7 | Memory answer (`data_rvalid`, `data_err`), `lsu_resp_stall` / `mem_exc_valid`, controller `ex_stall` / `ex_kill`, `redirect_valid`, IF address mux, PMP, ITCM address | Starts at a memory output and ends at a memory input in one cycle. The same `ex_kill` also gates `data_req` |
 
-The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2), `MUL_LAT` = 2 (P4), more FPU pipeline registers (P5), the request moved back to MEM with a 2-cycle load-use (P6). They are decided after the first synthesis at the slowest corner.
+The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2), `MUL_LAT` = 2 (P4), more FPU pipeline registers (P5), the request moved back to MEM with a 2-cycle load-use (P6), `ex_kill` left out of `redirect_valid` (P7: IF fetches a wrong address for a cycle or two, then the trap redirect corrects it). They are decided after the first synthesis at the slowest corner.
 
 ### 10.2 Power
 
@@ -602,7 +603,7 @@ The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2)
 | One shared multiplier for all four multiply instructions | One array, one clock |
 | No predictor, no non-blocking FPU buffering | Less logic and state |
 
-`ex_idle` lets the sleep unit confirm that EX is empty before WFI gates the clock.
+`ex_idle` lets the controller confirm that EX is empty before WFI gates the clock.
 
 ---
 
@@ -662,7 +663,7 @@ The fallbacks: register the redirect (+1 cycle on every taken branch, P1 and P2)
 | 7 | Where operands are forwarded | Decided 2026-12-21: into ID. MEM and WB specs updated | Closed |
 | 8 | Extra cycle for a 32-bit branch target at an address ending in `10` | Decided 2026-12-21: REQ-CORE-003 now allows it | Closed |
 | 9 | FENCE.I and PMP CSR writes | Decided 2026-12-21: the controller redirects; FENCE.I in the same cycle, PMP writes one cycle later | Closed |
-| 10 | ID spec does not fix `alu_op`, `alu_src_a`, `alu_src_b` encodings | Section 4.1 encodings, in ID spec order | ID owner |
+| 10 | Encodings of `alu_op`, `alu_src_a`, `alu_src_b`, `wb_sel` and `fp_op` | Decided 2026-12-22: the section 4.1 values are accepted; all of them are listed in ID spec 3.4 | Closed |
 | 11 | LR, SC and AMO have no immediate | Decided 2026-12-21: ID sends `imm` = 0 | Closed |
 | 12 | JAL and JALR target | Decided 2026-12-21: EX uses its own adder. ID spec updated | Closed |
 | 13 | FP results on `ex_result` | Decided 2026-12-21: included. ID spec updated | Closed |
