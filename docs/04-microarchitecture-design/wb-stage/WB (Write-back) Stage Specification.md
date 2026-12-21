@@ -4,7 +4,7 @@ Title: WB (Write-back) Stage Specification
 Document ID: DOC-11-WB
 Version: 0.1
 Status: Draft
-Owner: TBD (WB stage owner)
+Owner: Toqa Dawood (WB stage owner)
 Reviewers: TBD
 Approver: TBD
 Applies to: RV-RT core, baseline v0 (RV32IMAC + Zfinx, 5-stage in-order pipeline, automotive target)
