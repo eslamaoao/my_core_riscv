@@ -86,7 +86,6 @@ and are subject to architecture evaluation and approval.
 - Efficient context switching.
 - Hardware timers.
 - Interrupt prioritization and nesting.
-- Limited or controlled speculative execution.
 - Hardware safety island (watchdog, ECC/bus-error collection,
   fault FSM, safe-state pin) monitoring the core (SoC level).
 
@@ -101,20 +100,20 @@ and are subject to architecture evaluation and approval.
 | Pipeline Depth | 5 stages (IF, ID, EX, MEM, WB) |
 | Execution Model | In-order |
 | Issue Width | Single issue |
-| Instruction Latency Model | TBD (multiplier/divider latency open) |
+| Instruction Latency Model | Multiply 1 cycle, divide 33 cycles (fixed), Zfinx 2 cycles (at most 19 for FDIV.S/FSQRT.S, to be confirmed after synthesis) |
 | Branch Handling | No prediction; sequential fetch, flush on taken branch/jump |
-| Instruction Cache | 4–16 KB, for QSPI flash only |
+| Instruction Cache | 4 KB, 2-way, for QSPI flash only |
 | Data Cache | None |
 | Cache Locking | TBD |
-| Instruction TCM | 128 KB, single-cycle |
+| Instruction TCM | 128 KB, single-cycle, SECDED ECC |
 | Data TCM | 64 KB, single-cycle, SECDED ECC |
 | Memory Protection | PMP, 8 regions |
 | Interrupt Architecture | CLIC |
-| Interrupt Priority Levels | TBD |
-| Interrupt Nesting | TBD |
-| Maximum Interrupt Latency | Target ≤ 1 µs (cycle count TBD) |
+| Interrupt Priority Levels | 16 proposed (to confirm) |
+| Interrupt Nesting | Yes, by priority level |
+| Maximum Interrupt Latency | ≤ 100 cycles (1 µs at 100 MHz) |
 | Context-Switch Support | TBD |
-| Timer Support | TBD (RISC-V mtime/mtimecmp planned) |
+| Timer Support | RISC-V machine timer (64-bit mtime/mtimecmp) |
 | Debug and Trace | TBD (RISC-V Debug over JTAG planned) |
 | Bus Interface | AHB-Lite (system) + APB (peripherals) |
 | RTL Language | SystemVerilog |
@@ -178,7 +177,7 @@ system-level timing guarantees.
 
 | Metric | Unit | Target | Priority |
 |---|---|---|---|
-| Maximum Interrupt Entry Latency | cycles | TBD (≤ 1 µs) | Critical |
+| Maximum Interrupt Entry Latency | cycles | ≤ 100 (1 µs at 100 MHz) | Critical |
 | Maximum Interrupt Return Latency | cycles | TBD | Critical |
 | Interrupt Latency Jitter | cycles | TBD | Critical |
 | Worst-Case Execution Time | cycles/µs | TBD | Critical |
