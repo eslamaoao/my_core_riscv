@@ -3,3 +3,6 @@ docs/references/Digital Design & Computer Architecture RISC-V Edition.pdf
 
 # Personal session notes
 SESSION_HANDOFF_*.md
+
+# Output of the simulation scripts
+build/
