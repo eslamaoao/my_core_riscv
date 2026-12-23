@@ -1,6 +1,6 @@
 # ID (Decode) Stage Specification
 
-Dec 22, 2026 (first version Dec 16) · @Islam Ashraf
+Dec 24, 2026 (first version Dec 16) · @Islam Ashraf
 
 > **Master copy:** this Markdown file. The PDF next to it is generated from it; edit this file, never the PDF.
 
@@ -494,7 +494,7 @@ The register file has 31 flip-flop registers (x1 to x31), 3 read ports and 1 wri
 | Write ports | 1, written on the clock edge at the end of WB | 2: ALU/MUL/DIV/FPU results from EX, load data from WB |
 | x0 | Not stored; reads return 0; writes dropped | "Statically bound to 0 … does not contain any sequential logic" |
 | WB write seen by ID in the same cycle | Yes, through the WB input of the forwarding muxes (7.4) | Yes, the same way: forwarding muxes in ID "to avoid the need of a write-through register file" (User Manual 12.1) |
-| Reset | Array not reset; x1 to x31 are unknown after reset | Same |
+| Reset | Array not reset; x1 to x31 are unknown after reset | x1 to x31 are reset to 0 (`cv32e40p_register_file_ff.sv`) |
 
 ### 7.1 Read ports and the Zfinx three-operand instructions
 
