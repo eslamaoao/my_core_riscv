@@ -95,9 +95,21 @@ body.noleft main{grid-template-rows:0 minmax(0,1fr)}body.editing main{grid-templ
 #story{padding:9px 12px 10px;background:var(--g1);border-bottom:1px solid var(--g2);min-height:104px}
 #info{display:none;padding:9px 14px 14px;position:relative}.has #info{display:block}.has #hint{display:none}#hint{padding:14px;color:#5b6470;line-height:1.5}#hint b{color:var(--txt);font-size:14.5px}
 #ig{display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.5}#ig .r{background:var(--blue-l);border-radius:7px;padding:7px 11px}#ig .r h4{color:var(--blue)}
+#iy h4{color:var(--pur) !important}#iy dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}#iy dt{color:#5b6470;white-space:nowrap}#iy dd{margin:0}#iy .b{margin-top:7px;padding:2px 9px;border-color:#c9b3e0;color:var(--pur)}#iy:empty{display:none}
+.anav{display:flex;gap:5px;padding:8px 16px;border-bottom:1px solid var(--g2);flex:none;overflow-x:auto;scrollbar-width:none;background:var(--g1)}.anav .b{flex:none}.anav .b.on{background:var(--pur);border-color:var(--pur)}
+#abody{font-size:14px;line-height:1.55}#abody>*{max-width:1060px}#abody h2{font-size:18px;margin:4px 0 6px;line-height:1.3}#abody h2:not(:first-child){margin-top:22px}#abody h4{font-size:13px;margin:18px 0 6px;color:#454c57}#abody p{margin:0 0 8px}#abody .note{font-size:13px}#abody table.t{font-size:13px}#abody table.t td{padding:5px 8px;vertical-align:middle}#abody .b{font-size:13px;padding:3px 10px}
+.alinks{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:14px !important}
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.chain>div{position:relative;border:1px solid var(--g2);border-radius:9px;padding:10px 14px;background:#fff}.chain>div:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);font-size:18px;color:#8a929d}.chain p{margin:3px 0 0 !important}
+.adec{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:26px}.alist h4{margin:10px 0 3px !important}.alist h4:first-child{margin-top:0 !important}.alist button{display:flex;gap:6px;width:100%;text-align:left;border:0;background:none;padding:4px 7px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.35}.alist button:hover{background:var(--g1)}.alist button.on{background:var(--pur-l);color:var(--pur);font-weight:600}.alist button span{flex:none;width:12px;color:var(--grn)}
+.aopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.aopts.n4{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.aopt{border:1px solid #c9ccd2;border-radius:9px;padding:10px 13px;background:#fff;text-align:left;font-size:13.5px;line-height:1.45}button.aopt{cursor:pointer;transition:border-color .15s,background .15s}button.aopt:hover{border-color:var(--pur);background:var(--pur-l)}.aopt.ours{border:2px solid var(--grn);padding:9px 12px}.aopt p{margin:5px 0 0 !important;display:flex;gap:6px}.aopt p>*:not(:first-child){flex:initial}.aopt em{font-style:normal;font-size:11.5px;font-weight:600;background:var(--grn-l);color:var(--grn);border-radius:4px;padding:0 6px;margin-left:7px;white-space:nowrap}.aopt em.you{background:var(--pur-l);color:var(--pur)}.plus,.minus{font-weight:700;flex:none;width:11px}.plus{color:var(--grn)}.minus{color:var(--red)}
+.awhy{background:var(--grn-l);border-radius:9px;padding:9px 14px;margin-top:14px}.awhy h4{margin:0 0 2px !important;color:var(--grn) !important}.awhy p{margin:0 !important}
+.ab{display:grid;grid-template-columns:minmax(120px,270px) 1fr 86px;gap:10px;align-items:center;margin:5px 0;font-size:13px}.ab .bg{height:16px;background:var(--g1);border-radius:3px;overflow:hidden}.ab .fg{height:100%;width:0;background:var(--blue);border-radius:3px;transition:width .6s var(--ease)}.ab.over .fg{background:var(--red)}.ab.over b{color:var(--red)}.ab b i{font-style:normal;font-weight:400;color:#77808c;font-size:12px}
+.abud{display:flex;gap:4px;margin-bottom:8px}.abud button{min-width:0;border:1px solid;border-radius:7px;padding:6px 4px;text-align:center;cursor:pointer;overflow:hidden}.abud button:hover{filter:brightness(.95)}.abud b{display:block;font-size:18px;line-height:1.2}.abud span{font-size:12px;line-height:1.2;display:block}
+.aq{margin:0 0 10px}.aqt{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px}.aqt b{font-weight:600}.aqd{position:relative;height:20px;background:var(--g1);border-radius:4px;margin:3px 0}.aqd i{position:absolute;top:5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--blue)}.aqd i.bad{background:var(--red)}.aqd u{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.atry{border:1px solid var(--g2);border-radius:9px;padding:10px 14px;margin:10px 0}.atry input{width:100%;margin:6px 0;accent-color:var(--pur)}
 @media (max-width:1240px){header h1{display:none}.tabs .b{padding:5px 8px}}
 @media (max-width:900px){main,body.noleft main,body.editing main{position:relative;display:flex;flex-direction:column}#mid{flex:1}#left{position:absolute;top:0;bottom:0;left:0;width:min(330px,90vw);z-index:15;box-shadow:6px 0 24px #0003;transition:transform .3s var(--ease),visibility .3s}body.noleft #left{transform:translateX(-105%)}#panel{flex:none;height:36vh;order:2;border-right:0}#story{min-height:0}#hint{padding:8px 12px}
- header{flex-wrap:wrap;gap:6px;padding:6px 8px}.tabs{order:9;flex-basis:100%;margin:0;overflow-x:auto;scrollbar-width:none}.tabs .b{flex:none}#scenbtn{flex:1;min-width:0}#bar{flex-wrap:wrap;padding:6px 8px}#ribwrap{flex-basis:100%;order:9}#look{flex-wrap:wrap;font-size:12.5px;padding:5px 9px}#look span{flex-basis:100%}#wsig{width:132px}.kpis{flex-wrap:wrap;gap:14px 26px}.barr{grid-template-columns:104px 1fr 78px}.cols>div{min-width:0;flex-basis:240px}}
+ header{flex-wrap:wrap;gap:6px;padding:6px 8px}.tabs{order:9;flex-basis:100%;margin:0;overflow-x:auto;scrollbar-width:none}.tabs .b{flex:none}#scenbtn{flex:1;min-width:0}#bar{flex-wrap:wrap;padding:6px 8px}#ribwrap{flex-basis:100%;order:9}#look{flex-wrap:wrap;font-size:12.5px;padding:5px 9px}#look span{flex-basis:100%}#wsig{width:132px}.chain,.adec{grid-template-columns:minmax(0,1fr);gap:14px}.chain>div::after{display:none}.ab{grid-template-columns:104px 1fr 78px}.agoals td:last-child,.agoals th:last-child{display:none}.abud span{display:none}body.arch #panel{display:none}.kpis{flex-wrap:wrap;gap:14px 26px}.barr{grid-template-columns:104px 1fr 78px}.cols>div{min-width:0;flex-basis:240px}}
 @media (max-width:480px){#btns .b span,.lbl{display:none}#play{min-width:74px}#first,#last{display:none !important}#look .b{padding:3px 8px}#bar{gap:5px}#bar .menu>.b{padding:5px 7px;font-size:12.5px}#cyc{min-width:0;flex:1}.hexd{font-size:9.5px;overflow:auto}.dh h2{font-size:14px}.dh input{width:110px !important}#slist{padding:6px 12px 16px !important}}
 @media (max-width:480px){#cyc span{display:none}#cyc{order:3;flex:none}#bar .menu{order:4}#btns{flex:none}#spd{flex:1;min-width:0}}
 @media (max-width:340px){#look span,#setm,#dockb{display:none}#bar .menu>.b{padding:5px 6px;font-size:12px}#panel{height:32vh}}
@@ -106,16 +118,17 @@ body.noleft main{grid-template-rows:0 minmax(0,1fr)}body.editing main{grid-templ
 </style></head><body>
 <header><button class="b sq" id="leftb" title="Show or hide the program" aria-label="Show or hide the program">☰</button><h1>RV-RT Core Explorer</h1>
 <button class="b" id="scenbtn" title="Choose a program ( / )"><b></b><span style="margin-left:auto">▾</span></button>
-<div class="tabs" role="tablist"><button class="b" role="tab" data-v="core">Core</button><button class="b" role="tab" data-v="pipe">Pipeline chart</button><button class="b" role="tab" data-v="regs">Registers</button><button class="b" role="tab" data-v="wave">Waves</button><button class="b" role="tab" data-v="perf">Performance</button><button class="b" role="tab" data-v="check">Checks</button><button class="b" role="tab" data-v="notes">Notes</button></div>
+<div class="tabs" role="tablist"><button class="b" role="tab" data-v="core">Core</button><button class="b" role="tab" data-v="arch">Architecture</button><button class="b" role="tab" data-v="pipe">Pipeline chart</button><button class="b" role="tab" data-v="regs">Registers</button><button class="b" role="tab" data-v="wave">Waves</button><button class="b" role="tab" data-v="perf">Performance</button><button class="b" role="tab" data-v="check">Checks</button><button class="b" role="tab" data-v="notes">Notes</button></div>
 <button class="b sq" id="helpb" title="Help ( ? )" aria-label="Help">?</button></header>
 <div id="bar"><div id="btns"><button class="b sq" id="first" title="First cycle (Home)" aria-label="First cycle"><svg viewBox="0 0 16 16"><path d="M3 2.5h2v11H3zM14 2.5v11L6 8z"/></svg></button><button class="b" id="prev" title="One cycle back (left arrow)"><svg viewBox="0 0 16 16"><path d="M12 2.5v11L3 8z"/></svg><span>Back</span></button><button class="b p" id="play" title="Play or pause (Space)"></button><button class="b" id="next" title="One cycle forward (right arrow)"><span>Next</span><svg viewBox="0 0 16 16"><path d="M4 2.5v11L13 8z"/></svg></button><button class="b sq" id="last" title="Last cycle (End)" aria-label="Last cycle"><svg viewBox="0 0 16 16"><path d="M11 2.5h2v11h-2zM2 2.5v11L10 8z"/></svg></button></div>
 <select id="spd" class="b" aria-label="Speed" title="Speed"><option value="0.5">0.5× speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option><option value="4">4× speed</option><option value="12">12× speed</option><option value="80">80× speed</option></select>
 <span id="cyc"></span><div id="ribwrap"><canvas></canvas><div id="head"></div></div>
 <div class="menu" id="tom"><button class="b">Jump to ▾</button><div class="pop" id="topop"></div></div><div class="menu" id="injm"><button class="b">Try something ▾</button><div class="pop" id="injpop"></div></div><div class="menu" id="setm"><button class="b">Settings ▾</button><div class="pop" id="setpop"></div></div></div>
 <main><aside id="left"><div class="phead"><b>Program</b><button class="b" id="logb" title="Save the list of finished instructions as CSV, to compare with the RTL">Save log</button><button class="b" id="editb">Edit</button></div><div id="err"></div><div id="list"></div><div id="edit"><textarea spellcheck="false" aria-label="Program source"></textarea><div class="phead" style="border-top:1px solid var(--g2)"><span style="margin-right:auto;color:#555">Ctrl+Enter</span><button class="b p" id="runb">Run</button></div></div></aside>
-<section id="panel" aria-label="Explanation"><div id="info"><button class="b" id="ix" aria-label="Close" title="Close (Esc)">✕</button><div id="ih"></div><div id="ig"><div><h4>What it does</h4><div id="iw"></div></div><div class="r"><h4 id="inh"></h4><div id="in"></div></div></div></div><div id="story"><h4 id="pt"></h4><div id="say" aria-live="polite"></div></div><div id="hint"><b>Click anything in the picture</b><br>A block, a wire, a bar or an instruction card. Here you will read what it does, and what it is doing right now.</div><div id="is"></div></section>
+<section id="panel" aria-label="Explanation"><div id="info"><button class="b" id="ix" aria-label="Close" title="Close (Esc)">✕</button><div id="ih"></div><div id="ig"><div><h4>What it does</h4><div id="iw"></div></div><div class="r"><h4 id="inh"></h4><div id="in"></div></div><div id="iy"></div></div></div><div id="story"><h4 id="pt"></h4><div id="say" aria-live="polite"></div></div><div id="hint"><b>Click anything in the picture</b><br>A block, a wire, a bar or an instruction card. Here you will read what it does, and what it is doing right now, and why it is there.</div><div id="is"></div></section>
 <div id="mid">
 <div class="view" id="v-core"><div id="look"><span></span><button class="b p" id="keyb" title="Jump to the key moment (K)">Show me</button><button class="b" id="fitb">Follow the action</button><button class="b" id="dockb" title="Pipeline chart under the core (C)">Chart below</button></div><div id="svgwrap"><svg id="core" class="pic" viewBox="0 0 1400 640" preserveAspectRatio="xMidYMid meet" role="group" aria-label="The whole core"></svg><svg id="live" class="pic" viewBox="0 0 1400 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><svg id="blk" class="pic" viewBox="0 0 1400 640" preserveAspectRatio="xMidYMid meet" aria-label="The parts of the core"></svg><div id="over"></div></div><div id="dock"><div id="dgrip"></div><div class="pipe"></div></div></div>
+<div class="view" id="v-arch"></div>
 <div class="view" id="v-pipe"><div class="phead"><span class="leg" style="margin-right:auto"><span>One row is one instruction. Click a cell to go there. Scroll or drag to move.</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#9db9ee 2px 5px)"></i>waits</span><span><i style="background:#f3beb7"></i>thrown away, or traps</span></span></div><div class="pipe"></div></div>
 <div class="view" id="v-regs"></div>
 <div class="view" id="v-wave"><div id="wv"><div id="wsig"></div><div id="wcan"></div></div></div>
@@ -143,7 +156,7 @@ body.noleft main{grid-template-rows:0 minmax(0,1fr)}body.editing main{grid-templ
 <dialog id="sdlg"><div class="dh"><h2>Choose a program</h2><input id="sq" type="search" placeholder="Search: divide, csr, lw…" aria-label="Search"><button class="b sq x" aria-label="Close">✕</button></div><div id="slist"></div></dialog>
 <dialog id="hdlg" style="max-width:620px"><div class="dh"><h2>Help</h2><button class="b p" id="tourb">Take the tour</button><button class="b sq x" aria-label="Close">✕</button></div><div style="padding:4px 20px 18px">
 <p>Choose a program at the top, press <b>Play</b>, and click anything you want to understand. Scroll to zoom, drag to move, double-click a stage to zoom in.</p>
-<table class="t"><tr><td><kbd>Space</kbd></td><td>play or pause</td><td><kbd>←</kbd> <kbd>→</kbd></td><td>one cycle back or forward</td></tr><tr><td><kbd>K</kbd></td><td>the key moment</td><td><kbd>Shift</kbd> <kbd>→</kbd></td><td>10 cycles</td></tr><tr><td><kbd>S</kbd> <kbd>F</kbd> <kbd>R</kbd></td><td>next wait, forward, jump</td><td><kbd>M</kbd> <kbd>T</kbd> <kbd>I</kbd></td><td>next memory request, trap, interrupt</td></tr><tr><td><kbd>1</kbd> to <kbd>7</kbd></td><td>the views</td><td><kbd>B</kbd></td><td>next breakpoint</td></tr><tr><td><kbd>/</kbd></td><td>choose a program</td><td><kbd>C</kbd></td><td>chart under the core</td></tr><tr><td><kbd>Esc</kbd></td><td>close, or show the whole core</td><td><kbd>?</kbd></td><td>this help</td></tr></table></div></dialog>
+<table class="t"><tr><td><kbd>Space</kbd></td><td>play or pause</td><td><kbd>←</kbd> <kbd>→</kbd></td><td>one cycle back or forward</td></tr><tr><td><kbd>K</kbd></td><td>the key moment</td><td><kbd>Shift</kbd> <kbd>→</kbd></td><td>10 cycles</td></tr><tr><td><kbd>S</kbd> <kbd>F</kbd> <kbd>R</kbd></td><td>next wait, forward, jump</td><td><kbd>M</kbd> <kbd>T</kbd> <kbd>I</kbd></td><td>next memory request, trap, interrupt</td></tr><tr><td><kbd>1</kbd> to <kbd>8</kbd></td><td>the views</td><td><kbd>B</kbd></td><td>next breakpoint</td></tr><tr><td><kbd>/</kbd></td><td>choose a program</td><td><kbd>C</kbd></td><td>chart under the core</td></tr><tr><td><kbd>Esc</kbd></td><td>close, or show the whole core</td><td><kbd>?</kbd></td><td>this help</td></tr></table></div></dialog>
 <div id="tour" role="dialog" aria-label="Guided tour"><div id="thole"></div><div id="tcard"><h3 id="tt"></h3><p id="tx"></p><div><span id="tn"></span><button class="b" id="tskip">Skip</button><button class="b" id="tb">Back</button><button class="b p" id="tf">Next</button></div></div></div>
 <div id="tip"></div>
 <div id="toast" role="status"></div>
@@ -511,7 +524,7 @@ const MAP={
  FLASH:{base:0x60000000,size:0x1000000,name:'QSPI flash'}};
 const DEV={UART:0x40000000,LED:0x40000010,SWITCH:0x40000014,DEAD:0x40000E00,ERRSLAVE:0x40000F00,MTIME:0x40002000,MTIMECMP:0x40002008,CLIC:0x40008000};
 const regionOf=a=>{a>>>=0;for(const k in MAP){const m=MAP[k];if(a>=m.base&&a-m.base<m.size)return k;}return null;};
-const CFG_DEFAULT={mulLat:1,fpuLat:1,fdivCycles:19,sramWait:2,periphWait:2,flashDataWait:12,flashWord:20,loadUse2:0,regRedirect:0};
+const CFG_DEFAULT={mulLat:1,fpuLat:1,fdivCycles:19,sramWait:2,periphWait:2,flashDataWait:12,flashWord:20,loadUse2:0,regRedirect:0,busTimeout:16};
 const CAUSES={1:'Instruction access fault',2:'Illegal instruction',3:'Breakpoint (EBREAK)',4:'Load address misaligned',5:'Load access fault',6:'Store/AMO address misaligned',7:'Store/AMO access fault',8:'ECALL from U mode',11:'ECALL from M mode'};
 
 /* ---------- FPU with rounding modes and flags (EX spec 4.4) ---------- */
@@ -945,7 +958,7 @@ class Sim{
         const q=this.rd(part.addr);if(part.we&&!bad){this.wr(part.addr,part.be,part.wdata);delete s.ecc[part.addr];}
         s.dp={src:R0,reg:R0,addr:part.addr,we:part.we,be:part.be,wdata:part.wdata,rdata:q,err:bad?1:0,left:0};}
       else{const odd=[6,14,7].includes(part.be)&&part.we;let wait=R0==='SRAM'?cfg.sramWait:R0==='FLASH'?cfg.flashDataWait:cfg.periphWait,err=0;if(odd)wait=2*wait+1;
-        if(part.addr===DEV.ERRSLAVE){wait=1;err=1;}if(part.addr===DEV.DEAD||wait>16){wait=16;err=1;}
+        if(part.addr===DEV.ERRSLAVE){wait=1;err=1;}if(part.addr===DEV.DEAD||wait>cfg.busTimeout){wait=cfg.busTimeout;err=1;}
         s.dp={src:'AHB',reg:R0,addr:part.addr,we:part.we,be:part.be,wdata:part.wdata,left:wait,wait,err,lock:part.lock};}
       if(trkN){trkN.merge=T.merge||0;s.trk=trkN;}
       if(L.kind==='SC')s.resv=null;}
@@ -1421,9 +1434,9 @@ function loadScenario(q){const p=assembleProgram(q.src);const s=new Sim(p,q.cfg|
 
 /* ===================== what the page knows about the machine: blocks, wires, words ===================== */
 const H=(v,n=8)=>v===undefined||v===null?'-':'0x'+(v>>>0).toString(16).toUpperCase().padStart(n,'0'),H4=v=>(v>>>0).toString(16).toUpperCase().padStart(8,'0').slice(-5);
-const DOC={IF:'../if-stage/IF (Fetch) Stage Specification.md',ID:'../id-stage/ID (Decode) Stage Specification.md',EX:'../ex-stage/EX (Execute) Stage Specification.md',MEM:'../mem-stage/mem_stage.md',WB:'../wb-stage/WB (Write-back) Stage Specification.md',CTRL:'../pipeline-controller/pipeline_controller.md'};
+const DOC={IF:'../if-stage/IF (Fetch) Stage Specification.md',ID:'../id-stage/ID (Decode) Stage Specification.md',EX:'../ex-stage/EX (Execute) Stage Specification.md',MEM:'../mem-stage/mem_stage.md',WB:'../wb-stage/WB (Write-back) Stage Specification.md',CTRL:'../pipeline-controller/pipeline_controller.md',REQ:'../../01-requirements/requirements.md'};
 const LINKS=typeof location==='undefined'||/^(file|https?):$/.test(location.protocol); // inside an app preview the spec files cannot be opened
-const ref=r=>{if(!r)return'';if(!LINKS)return`<span class="ref">${r}</span>`;const k=r.split(' ')[0];return`<a class="ref" href="${encodeURI(DOC[k])}" target="_blank" title="Open the ${k} spec">${r}</a>`;};
+const ref=r=>{if(!r)return'';if(!LINKS)return`<span class="ref">${r}</span>`;const k=/^REQ/.test(r)?'REQ':r.split(' ')[0];return`<a class="ref" href="${encodeURI(DOC[k])}" target="_blank" title="Open the ${k} spec">${r}</a>`;};
 const yn=b=>b?'1':'0',R_=n=>n?`x${n} ${ABI[n]}`:'x0';
 const PRIV=p=>p===3?'M':'U';
 const MEMN={ROM:'Boot ROM',ITCM:'ITCM',DTCM:'DTCM',SRAM:'SRAM',PERIPH:'Peripheral',FLASH:'Flash'};
@@ -1694,6 +1707,248 @@ const gloss=h=>{const seen=new Set();return h.split(/(<code>.*?<\/code>|<[^>]+>)
 const FOCUS={'Load-use':'haz',Forward:'m0','Status CSR':'haz',Branch:'br',Trap:'trap',Return:'trap',Redirect:'nxt','FENCE.I':'nxt',PMP:'ctrl',Kill:'ctrl','Bus error':'trk',ECC:'dtcm',FPU:'fpu','Multi-cycle':'md',Atomic:'lsu',SC:'lsu','ITCM port':'itcm','I-cache':'ic',Fetch:'aln',Sleep:'ctrl',Start:'nxt',Latency:'clic'};
 const focusOf=(s,x)=>{if(s.g==='Forward'){const i=x.D.fwd.findIndex(q=>q.uses&&q.sel!=='RF'&&q.rs);return'm'+Math.max(0,i);}if(s.g==='Memory')return x.lsu_resp_stall?'trk':'lsu';if(s.g==='Interrupt')return x.irq_commit?'trap':x.irq_accept?'ctrl':x.vec_resp||x.int_redirect?'nxt':'clic';if(s.g==='Fault')return x.fault_new?'chk':x.L&&x.L.fault?'lsu':'dec';return FOCUS[s.g]||null;};
 
+/* ===================== the system architect's view: why it is there, what else was possible, what it costs ===================== */
+/* block: [the need, instead of, the price, spec reference ('' = our own reading, no spec states it), choice in the Architecture view] */
+const WHYB={
+nxt:['The core must always know the next address in time, or EX runs dry.','Guessing the way with a branch predictor.','A taken branch costs 2 cycles.','IF 4','predict'],
+chk:['Bad or forbidden addresses must be stopped before memory sees them.','Checking after the word has arrived.','It sits on the longest path of IF: jump target, check, memory address, all in one cycle.','IF 4','pmp'],
+req:['A new request goes out before the last answer is back. That is how we get one word per cycle.','One request at a time, which halves the speed.','It must count the words on the way, so the FIFO can never overflow.','IF 8',''],
+fifo:['When ID waits, words that are already on the way need a place to stay.','Stopping the memory, which cannot stop once it has started.','Three words of storage.','IF 11',''],
+aln:['16-bit and 32-bit instructions are mixed, so an instruction can start in the middle of a word.','Only 32-bit instructions, and 25 to 30 % bigger code.','A jump to a 32-bit instruction that is not word-aligned costs 1 more cycle.','IF 12',''],
+rvc:['16-bit code makes programs 25 to 30 % smaller, so ITCM and flash can be smaller.','A decoder in ID that knows both formats.','Extra delay on the way from memory to ID.','IF 4',''],
+dec:['One place decides what every instruction may do. Illegal ones are stopped here, before they can do harm.','Decoding again in each stage.','Many control signals must travel along the pipeline.','ID 4',''],
+haz:['Load data comes too late for the very next instruction. Without this check it would use an old value.','Asking the compiler to put a NOP there, and trusting it.','1 lost cycle when the next instruction needs the load.','ID 8','loaduse'],
+imm:['Constants are used all the time. Building all formats at once keeps ID fast.','Picking the format first, then building.','A few more gates, always working.','ID 5',''],
+rf:['Fused FP operations need three sources in one cycle, so there are 3 read ports.','2 write ports, like CV32E40P. We have one, because every result is written in WB.','The third read port is only used by four FP instructions.','ID 7','zfinx'],
+m0:['Results are ready long before they are written. Taking them early removes almost every wait.','Waiting until WB: up to 3 lost cycles for each dependent instruction.','A wide mux at the end of the longest path: EX, back to ID, in one cycle.','ID 7.4','loaduse'],
+alu:['Most instructions need one simple calculation. It must take 1 cycle, because everything else depends on it.','A slower, smaller ALU over 2 cycles.','Its result goes back to ID in the same cycle, so it helps to decide the clock speed.','EX 4',''],
+br:['The registers are ready in EX, so the decision is always right and never a guess.','Deciding in ID, 1 cycle earlier, but then a branch must wait for its operands.','The 2 instructions behind a taken branch are thrown away.','EX 5','redirect'],
+md:['Control loops multiply and divide constantly. Both need a time that we can promise.','A divider that stops early for easy numbers. Fast sometimes, but not predictable.','A divide always takes 33 cycles.','EX 4.3','div'],
+fpu:['Motor control and sensors use fractions. Without an FPU each operation is a long software routine.','A non-blocking FPU that works in the background.','Everything waits while it works: 2 cycles, or up to 19 for a divide.','EX 4.4','fpu'],
+csrx:['Interrupt handlers read a CSR and use it at once. In EX the value is ready with no wait.','Access in WB, with up to 2 lost cycles.','A write must be blocked when an older instruction traps.','ID 8.5','csr'],
+lsu:['The program should not care which memory it talks to. This unit hides the differences.','One port and one protocol for each memory.','The address, the check and the request share one cycle.','MEM 2.6','bus'],
+res:['EX holds one instruction at a time, so one mux is enough.','A unit that shares the write port between several results.','It is on the longest path, because the result goes back to ID.','EX 6',''],
+trk:['The answer can come after 1 cycle or after 17. Somebody must remember what it was for.','Letting later instructions pass, which needs much more bookkeeping.','Everything behind a slow access waits too.','MEM 4.5','timeout'],
+lal:['Memory gives whole words, but programs use bytes and half-words too.','Trapping, and letting software put the bytes together.','One buffer and one more step for data that crosses two words.','MEM 2.1','split'],
+mres:['Two kinds of result, load data and EX results, continue as one.','Two paths to WB and two write ports.','Load data must pass this mux and still reach ID in the same cycle.','MEM 4',''],
+wbm:['One place where results become final. Before this point an instruction can still be thrown away.','Writing early, and repairing the registers after a trap.','Results are written late, so forwarding is needed.','WB 2',''],
+trap:['The oldest problem must win, and nothing younger may leave a trace. In WB this is true without extra logic.','Taking traps in the stage that finds them.','A few more cycles until the handler starts.','CTRL 2',''],
+ret:['You cannot promise timing that you cannot measure.','Measuring with an external timer only.','Two 64-bit counters.','WB 2.4',''],
+ctrl:['Waiting and throwing away must be decided in one place, or two stages will disagree.','Hiding it inside ID, as CV32E40P does.','Signals from every stage meet here, so it can become the slowest path.','CTRL 2',''],
+csr:['Software needs one place to see and change the state of the core.','Registers on the bus, which are slower and not protected in the same way.','Instructions behind a status CSR must wait: 4 cycles in total.','ID 8.5','csr'],
+clic:['Airbags and brakes must interrupt less urgent work. This gives levels, nesting and a direct jump to the right handler.','One handler for everything, which asks each device who called.','About 2 cycles to read the handler address from a table.','REQ-IRQ-001','irq'],
+rom:['The first code after reset must be code that nobody can change. It checks the firmware before it runs.','Starting directly from flash, which an attacker could rewrite.','32 KB of ROM, and mistakes in it are permanent.','IF 4',''],
+itcm:['Urgent code must always take the same time. This memory answers in 1 cycle, every time.','A bigger cache: fast on average, but not every time.','128 KB on the chip, and boot code must copy the program into it.','REQ-MEM-013','code'],
+ic:['Flash is very slow. Loops of normal code should still run at full speed.','No cache: every word from flash would be slow.','The first pass is slow, so urgent code must not depend on it.','REQ-MEM-012','code'],
+flash:['Programs need megabytes that stay when the power is off, and our open chip process has no flash.','Flash on the chip.','About 160 cycles to bring one line of 8 words.','REQ-MEM-012','code'],
+dtcm:['Stack and control data need a fixed time too. It is private, so nobody can delay it.','Putting it on the shared bus.','64 KB on the chip. DMA cannot be behind it without a new path.','MEM 2.5','data'],
+ahb:['It speaks the bus protocol, so the LSU does not have to. It also gives up when a device is dead.','Teaching the LSU two protocols.','One more block, and a limit of 16 wait cycles for everybody.','MEM 2.5','timeout'],
+sram:['A camera picture needs about 225 KB. That is too big for the DTCM, and DMA must reach it.','A bigger DTCM.','It is shared, so the time to reach it can change.','REQ-MEM-011','data'],
+per:['The core must talk to the outside: motors, sensors, timers.','Special I/O instructions. RISC-V uses normal loads and stores.','Slow, and reading can change the device. So it has strict rules.','REQ-BUS-002','pmp']};
+WHYB.m1=WHYB.m2=WHYB.m0;
+const WHYP=['Cutting the work into stages lets the clock run faster, and 5 instructions share the hardware.','One long cycle for each instruction, or more and shorter stages.','More stages mean more lost cycles after a jump. Five is the middle way.','REQ-CORE-001','redirect'];
+
+/* ---------- experiments: every number on the page is measured by the model ---------- */
+const FIR=(code='ITCM',data='DTCM')=>`.org ${code}
+start: la x5, ${data}
+  la   x6, ${data}+0x100
+  li   x9, 2
+pass: mv x10, x5
+  mv   x11, x6
+  li   x12, 16
+  li   x13, 0
+tap: lw x14, 0(x10)
+  lw   x15, 0(x11)
+  mul  x16, x14, x15
+  add  x13, x13, x16
+  addi x10, x10, 4
+  addi x11, x11, 4
+  addi x12, x12, -1
+  bnez x12, tap
+  li   x17, 2000
+  blt  x13, x17, ok
+  mv   x13, x17
+ok: sw x13, 0(x5)
+  addi x9, x9, -1
+last: bnez x9, pass
+done: j done`;
+const lab={};
+function simRun(src,c={},ev=[],n=9000){const p=assembleProgram(src);if(p.errors.length)throw new Error(p.errors[0].msg);const s=new Sim(p,c,ev);for(let i=0;i<n;i++)if(s.step().ended)break;return s;}
+function firRun(c={},code,data){const k=JSON.stringify([c,code,data]);if(lab[k])return lab[k];const s=simRun(FIR(code,data),c),t=s.trace[s.trace.length-1],a=s.retire.filter(r=>r.pc===s.prog.sym.last).map(r=>r.c);return lab[k]={total:t.c+1,p1:a[0]-s.retire[0].c,p2:a[1]-a[0],why:t.whyTot,n:t.retired};}
+const count=i=>lab['i'+i]||(lab['i'+i]=runCount(i));
+const loadCost=r=>{const k='l'+r;if(lab[k])return lab[k];const s=simRun(`la x5, ${r}\nnop\nnop\nnop\nnop\nB: nop\nlw x1, 0(x5)\nA: nop\nnop\nE: j E`);return lab[k]=retC(s,'A')-retC(s,'B')-1;};
+/* interrupt latency, from the line going up to the first handler instruction in EX (REQ-IRQ-002) */
+const IRQP=(body,flash)=>`.clic 16, 10, 1
+la x1, table
+csrw mtvt, x1
+la x20, DTCM
+la x21, SRAM
+la x22, FLASH
+li x6, 1000
+li x7, 7
+csrsi mstatus, 8
+loop:
+${body}
+j loop
+.align 6
+table: .space 64
+.word handler
+${flash?'.org FLASH+0x1000':''}
+handler: addi x5, x5, 1
+mret`;
+function irqOnce(src,c,at){const s=new Sim(assembleProgram(src),c,[{c:at,t:'irq',id:16}]),h=s.prog.sym.handler;for(let i=0;i<900;i++){const x=s.step();if(x.IDEX.valid&&x.IDEX.pc===h)return{n:x.c-at,s};}return{n:NaN,s};}
+const IRQS=[
+ ['Simple calculations','addi x3, x3, 1\naddi x4, x4, 1',{},0,'Always the same. This is what real-time engineers want.'],
+ ['A 33-cycle divide is running','div x8, x6, x7\naddi x9, x8, 1',{},0,'No difference, because the core drops the divide and starts it again later.'],
+ ['Loads from DTCM','lw x8, 0(x20)\nadd x9, x9, x8\nsw x9, 4(x20)',{},0,'No difference. The private memory never makes anybody wait.'],
+ ['Loads from SRAM, 2 wait cycles','lw x8, 0(x21)\nadd x9, x9, x8\nsw x9, 4(x21)',{},0,'A little longer, because a started bus access must finish.'],
+ ['Worst bus case: a load over two words, each at the limit of 16','lw x8, 2(x21)\nadd x9, x9, x8',{sramWait:16},0,'The controller spec estimates about 43 cycles for its worst case.'],
+ ['Software switches interrupts off for 20 instructions','csrci mstatus, 8\n'+'addi x3, x3, 1\n'.repeat(20)+'csrsi mstatus, 8\nnop\nnop\nnop',{},0,'Here software makes it slow, not the hardware. Keep such sections short.'],
+ ['The handler is in flash, not in ITCM','addi x3, x3, 1\naddi x4, x4, 1',{},1,'Too slow! The first line must come from flash. So the promise of 100 cycles only counts for handlers in ITCM.']];
+const IRQN=44,TIMEOUTS=[16,24,32,40,48,64];
+const irqWorst=t=>{const src=IRQP('lw x8, 2(x22)\nadd x9, x9, x8'),c={busTimeout:t,flashDataWait:t};let m=0;for(let i=0;i<2*t+14;i+=1)m=Math.max(m,irqOnce(src,c,70+i).n);return m;};
+
+/* ---------- the choices. pick:1 is what the team decided ---------- */
+const f1=()=>firRun(),bar=(t,n,u='cycles')=>({t,n,u});
+const DEC=[
+{id:'code',a:'Memory',t:'Where does urgent code live?',p:'Programs are stored in flash, and flash is very slow. But an interrupt handler must start in time, every time.',
+ o:[['Only in flash, with a cache','No copying, and little memory on the chip.','The first run is slow and later runs are fast. The time depends on what ran before.'],['In ITCM, and the rest in flash with a cache','Always 1 cycle for each word. The time does not depend on history.','128 KB on the chip, and boot code has to copy the program.',1],['Everything in memory on the chip','The simplest timing.','Megabytes on the chip are far too big and expensive.']],
+ w:'A real-time core is judged by its slowest run, not by its average. The cache stays, but only for code that is not urgent.',r:'REQ-MEM-013',
+ m:()=>{const a=f1(),b=firRun({},'FLASH');return{t:'The same filter, run two times',b:[bar('ITCM, first run',a.p1),bar('ITCM, second run',a.p2),bar('Flash and cache, first run',b.p1),bar('Flash and cache, second run',b.p2)],n:`From flash the time changes by ${b.p1-b.p2} cycles between two runs of the same code. From ITCM it changes by ${a.p1-a.p2}.`};},go:['flash','ic']},
+{id:'data',a:'Memory',t:'Is the fast data memory private, or on the bus?',p:'The core needs quick data. But the DMA and the camera also move data around on the bus.',
+ o:[['On the shared bus','Everybody can reach it.','When the DMA uses the bus, the core waits. The fixed time is gone.'],['Private DTCM, with SRAM on the bus for sharing','The core never waits for it.','Two memories to manage. The programmer decides what goes where.',1],['A data cache','Fast on average, and automatic.','The time depends on history. The project rules it out for this reason.']],
+ w:'A tightly coupled memory only makes sense if nobody else can delay it.',r:'MEM 2.5',
+ m:()=>{const a=f1(),b=firRun({},'ITCM','SRAM');return{t:'The filter, with its data in two places',b:[bar('Data in DTCM',a.total),bar('Data in SRAM, 2 wait cycles',b.total)],n:`${Math.round(100*(b.total/a.total-1))}% longer, and here nobody else uses the bus. DMA traffic would make it worse.`};},go:['bus','ahb']},
+{id:'loaduse',a:'Pipeline',t:'When does a load ask the memory?',p:'Memory answers one cycle after the request. If a load asks late, the next instruction waits longer.',
+ o:[['In MEM','Short, easy paths. The protection check has its own cycle.','The next instruction waits 2 cycles. Errors are found later.'],['In EX','The next instruction waits only 1 cycle, and errors are known in MEM.','Address, protection check and memory request must fit in one 10 ns cycle.',1]],
+ w:'Three documents already assumed it, and loads are very common. If the path is too slow after synthesis, the plan is to go back.',r:'MEM 2.6',
+ m:()=>({t:'The filter, with 32 load-use waits',b:[bar('Wait 1 cycle',f1().total,'cycles'),bar('Wait 2 cycles',firRun({loadUse2:1}).total)],clk:1}),go:['loaduse','haz']},
+{id:'predict',a:'Pipeline',t:'Should the core guess branches?',p:'After a branch the core does not know which instruction comes next, but IF must fetch something.',
+ o:[['No guess, just go straight on','A fixed price: 2 cycles if taken, 0 if not. Nothing to attack.','Loops lose 2 cycles in every round.',1],['A branch predictor','Most branches cost nothing.','The time depends on what ran before. Guessed instructions can leak secrets.']],
+ w:'The team removed prediction on 2026-12-15, for predictable timing and to avoid leaks through speculation.',r:'REQ-CORE-002',
+ m:()=>{const a=f1(),k=a.why.branch||0;return{t:'What could prediction win in the filter?',b:[bar('Now',a.total),bar('With perfect guessing',a.total-k)],n:`Calculated: taken branches cost ${k} of ${a.total} cycles here. No real predictor can win more than that.`};},go:['branch','br']},
+{id:'redirect',a:'Pipeline',t:'How fast does a jump reach the memory?',p:'EX finds the new address at the end of a long calculation. The memory needs that address too.',
+ o:[['In the same cycle','A taken branch costs 2 cycles.','A very long path: compare, address, protection check, memory. It may limit the clock.',1],['One cycle later, through a register','Short paths, so the clock can be faster.','Every taken branch costs 3 cycles.']],
+ w:'At 100 MHz it should fit. The register is the plan B if synthesis says no.',r:'IF 4',m:()=>({t:'The filter, with 33 taken branches',b:[bar('Same cycle',f1().total),bar('Through a register',firRun({regRedirect:1}).total)],clk:1}),go:['branch','br']},
+{id:'mul',a:'Calculating',t:'How big is the multiplier?',p:'Control loops multiply all the time. A fast multiplier is big, and a small one is slow.',
+ o:[['One full array, 1 cycle','All four multiply instructions take 1 cycle.','The biggest one. It may limit the clock.',1],['The same array, cut into 2 cycles','A faster clock is possible.','Each multiply holds the pipeline 1 more cycle.'],['A smaller one, like CV32E40P','1 cycle for the lower half of the result.','5 cycles for the upper half.']],
+ w:'A fixed, short time for every multiply. If the clock is too slow after synthesis, the plan is to cut it into 2 cycles.',r:'EX 4.2',m:()=>({t:'The filter, with 32 multiplies',b:[bar('1 cycle',f1().total),bar('2 cycles',firRun({mulLat:2}).total)],clk:1}),go:['sum','md']},
+{id:'div',a:'Calculating',t:'May a divide be quick when the numbers are easy?',p:'A divider finds one bit of the answer per cycle. With small numbers it could stop early.',
+ o:[['Stop early: 3 to 35 cycles','Faster on average.','The time depends on the data, and the worst case is longer.'],['Always 33 cycles','Always the same, and the worst case is shorter.','Slow, even for 6 divided by 2.',1]],
+ w:'Same time for every number. That makes the worst case easy to calculate.',r:'EX 4.3',m:()=>({t:'One divide',b:[bar('Ours, always',count('div x1,x2,x3')),bar('Early exit, best (from the spec)',3),bar('Early exit, worst (from the spec)',35)]}),go:['div','md']},
+{id:'fpu',a:'Calculating',t:'May other instructions run while the FPU works?',p:'An FP operation takes 2 cycles, or up to 19. Independent instructions could go on in the meantime.',
+ o:[['Yes, the FPU works in the background','Less waiting.','Results come back at any time. CV32E40P had 8 bugs from exactly this.'],['No, everything waits','Every FP instruction has one fixed price, and it is easy to test.','Time is lost while waiting.',1]],
+ w:'Predictable, and far less to verify. A background FPU can come in a later version.',r:'EX 2',m:()=>({t:'Time in EX',b:[bar('FP add',count('fadd.s x1,x2,x3')),bar('FP divide, worst case',count('fdiv.s x1,x2,x3'))]}),go:['fp','fpu']},
+{id:'zfinx',a:'Calculating',t:'Where do FP numbers live?',p:'FP numbers need registers. RISC-V offers two ways.',
+ o:[['A second set of 32 registers','More room, and no fight for registers.','More area, special loads and stores, and more to save when tasks change.'],['In the normal registers (Zfinx)','No second register file. Normal loads and stores work.','Whole numbers and FP numbers share 32 registers.',1]],
+ w:'FP support without a second register file fits a small controller.',r:'REQ-ISA-005',go:['fp','rf']},
+{id:'split',a:'Memory',t:'What if data crosses two words?',p:'Message buffers, for example from the CAN bus, often have data at odd addresses. Memory can only give whole words.',
+ o:[['Trap, and let software do it','The simplest hardware.','Tens to hundreds of cycles, and it depends on the software.'],['Split it in hardware','Always 1 more cycle for a load. Software sees nothing.','A small buffer and one more step in the state machine.',1]],
+ w:'One extra cycle is easy to plan. A trap handler is not.',r:'MEM 2.1',m:()=>({t:'A load from DTCM',b:[bar('Aligned',count('lw x1,0(x5)')),bar('Across two words',count('lw x1,2(x5)'))]}),go:['split','lsu']},
+{id:'ecc',a:'Safety',t:'How do we protect memory from bit flips?',p:'Heat and radiation can flip a bit. In a car this must be noticed, and repaired if possible.',
+ o:[['Nothing','Free.','Wrong data is used silently.'],['Parity, 4 extra bits per word','Finds a wrong bit.','Cannot repair it.'],['ECC on each word, 7 extra bits','Repairs 1 wrong bit and finds 2.','22% more memory bits, and a byte store takes 2 cycles.',1],['ECC on each byte, 20 extra bits','A byte store stays fast.','Almost 3 times as many extra bits.']],
+ w:'It repairs the common case and catches the rare one. Most safety controllers do the same.',r:'MEM 2.2',m:()=>({t:'Storing in DTCM',b:[bar('A word',count('sw x9,0(x5)')),bar('A byte: read, change, write',count('sb x9,1(x5)'))]}),go:['ecc','dtcm']},
+{id:'pmp',a:'Safety',t:'When do we check if an access is allowed?',p:'A user task must not touch the memory of others. And some devices change when they are only read.',
+ o:[['Send it, and check at the same time','No extra delay.','The forbidden read has already happened. The device may have changed.'],['Check first, then send','A forbidden access never leaves the core.','The check makes the path to memory longer.',1]],
+ w:'A forbidden read must not even touch the device. This is a security rule of the project.',r:'REQ-ISA-011',go:['pmp','lsu']},
+{id:'csr',a:'Pipeline',t:'In which stage do we use the CSRs?',p:'Handlers read a CSR and use the value at once. But a CSR write must not happen if an older instruction traps.',
+ o:[['In EX','The next instruction has the value with no wait.','A write must be blocked when an older instruction traps (ex_kill).',1],['In WB','A write only happens when it is safe.','The next instruction waits up to 2 cycles. Handlers get slower.']],
+ w:'Handlers must be fast, and one extra signal solves the risk.',r:'ID 8.5',m:()=>({t:'CSR instructions',b:[bar('A normal CSR',count('csrrw x1,mscratch,x2')),bar('A status CSR (ID must wait)',count('csrr x1,mstatus'))]}),go:['csr','csrx']},
+{id:'irq',a:'Safety',t:'An interrupt comes during a long divide. What now?',p:'The divide may need 32 more cycles, but the brake cannot wait.',
+ o:[['Finish the divide first','No work is lost.','Up to 33 more cycles before the handler starts.'],['Drop it, and do it again later','The handler starts as fast as always.','The cycles already spent are lost.',1]],
+ w:'A divide changes nothing until its last cycle, so it is safe to drop. MRET brings it back.',r:'EX 7.4',
+ m:()=>{const n=irqOnce(IRQP(IRQS[1][1]),{},90).n;return{t:'From the interrupt line to the handler',b:[bar('Drop the divide',n),bar('Wait for it, worst case (calculated)',n+32)]};},go:['irqdiv','trap']},
+{id:'bus',a:'Memory',t:'How does the core talk to so many memories?',p:'DTCM answers in 1 cycle. Bus devices need many cycles and have a more difficult protocol.',
+ o:[['The LSU speaks the bus protocol for everything','Only one port.','DTCM must go on the shared bus and loses its fixed time.'],['The LSU speaks two protocols','DTCM stays fast.','Nearly twice the cases to test inside the LSU.'],['One simple port, and a bridge for the bus','The LSU stays simple, and DTCM stays private.','One extra block: the bridge.',1]],
+ w:'Each block has one job, so each one can be tested alone. CV32E40P and Ibex use the same idea.',r:'MEM 2.5',m:()=>({t:'What one load costs in the pipeline',b:[bar('DTCM, direct',loadCost('DTCM')),bar('SRAM, over the bridge',loadCost('SRAM'))]}),go:['bus','ahb']},
+{id:'timeout',a:'Safety',t:'What if a device never answers?',p:'A broken device could hold the core forever. A frozen core cannot even report the fault.',
+ o:[['Wait as long as it takes','Slow devices always work.','One dead device stops the whole car controller.'],['Give up after 16 cycles','The core always continues, and software learns about the fault.','A device that is honestly slower than 16 cycles looks broken.',1],['Give up after a much longer time','Slow devices work too.','Interrupts must wait longer in the worst case.']],
+ w:'A safe system needs a limit. But look at "Open problems": this limit is too short for flash.',r:'MEM 2.4',go:['buserr','trk']}];
+DEC.sort((a,b)=>['Memory','Pipeline','Calculating','Safety'].indexOf(a.a)-['Memory','Pipeline','Calculating','Safety'].indexOf(b.a));
+const OPEN=[
+{t:'Loads from flash hit the bus limit',s:'Two good decisions that do not fit together',p:'The bridge gives up after 16 wait cycles. One word from flash needs about 48. We calculated this from the IF spec: 8 clocks for the data and 16 for the command and address, at half the speed of the core. So a load from flash fails. But the requirements say that boot code copies the program from flash into ITCM with such loads. Each spec is fine alone. The problem is between them.',flash:1,
+ o:[['Raise the limit for everybody','One number to change.','Interrupts wait longer in the worst case. See the measurement.'],['Raise the limit only for flash','Other devices keep the short limit.','Interrupts can still be late during a flash load, unless urgent code never runs at the same time.'],['Let flash work on its own: software asks, then checks if the word is ready','The bus is never blocked for long.','Boot code gets a little longer, and the flash controller needs registers.'],['Let loads read flash through the cache of IF','8 words arrive at once, so copying is faster.','IF and the LSU now share a port, and that must be controlled.']],r:'MEM 2.4',who:'MEM, IF and bus owners'},
+{t:'A dead device still holds the bus',s:'The core escapes, but the bus does not',p:'After 16 cycles the bridge tells the core about the error. But on the bus the old transfer is still open, so the next access hangs too.',o:[['A limit inside the bus itself','Solves it for every device.','One more block to design.'],['A reset for the one dead device','The rest goes on.','Each device needs its own reset, and software must handle it.']],r:'REQ-BUS-004',who:'bus owner'},
+{t:'Should a repaired bit be written back?',s:'A small error today can become a big one tomorrow',p:'ECC repairs 1 wrong bit on the way to the core, but memory keeps the wrong bit. If a second bit in the same word flips later, it cannot be repaired any more.',o:[['Write it back in hardware','Automatic.','An extra write, and it must not change the timing of the program.'],['Let software clean the memory now and then','No hardware.','It takes time from the program, and somebody must not forget it.'],['Accept the risk','Free.','You need numbers that show the risk is small enough.']],r:'REQ-SAF-009',who:'safety owner'},
+{t:'Will the longest path fit into 10 ns?',s:'Many good decisions meet in one cycle',p:'Forwarding from EX, the same-cycle jump and the early memory request all save cycles, and all make one long path longer. Nobody knows the real time before the first synthesis.',o:[['Jump through a register','A shorter path.','1 more cycle for each taken branch.'],['Wait 2 cycles after a load','A shorter path.','1 more cycle for each load-use.'],['Accept a slower clock','Nothing to change.','Every instruction gets slower, not only some.']],r:'CTRL 10',who:'everybody, after synthesis',clk:1}];
+const GOALS=[
+ ['REQ-CORE-003','A taken branch costs 2 cycles',()=>count('beq x0,x0,A')-1,v=>v===2,'2','branch','br'],
+ ['REQ-CORE-004','A load and its use: 1 lost cycle',()=>{const s=simRun('la x5,DTCM\nnop\nnop\nnop\nB: nop\nlw x1,0(x5)\nadd x2,x1,x1\nA: nop\nE: j E');return retC(s,'A')-retC(s,'B')-3;},v=>v===1,'1','loaduse','haz'],
+ ['REQ-CORE-005','A divide always takes 33 cycles',()=>{const f=(a,b)=>{const s=simRun(`li x2,${a}\nli x3,${b}\nnop\nnop\nnop\nB: nop\ndiv x1,x2,x3\nA: nop\nE: j E`);return retC(s,'A')-retC(s,'B')-1;},q=[f(6,2),f(-2000000000,1),f(5,0)];return q.every(n=>n===q[0])?q[0]:q.join(' / ');},v=>v===33,'33','div','md'],
+ ['REQ-MEM-003','A word from DTCM: no waiting',()=>loadCost('DTCM')-1,v=>v===0,'0','loaduse','dtcm'],
+ ['REQ-MEM-004','A dead device: give up after 16 cycles',()=>{const s=simRun('.org ITCM\nla x5, 0x40000E00\nlw x1,0(x5)\nE: j E\n.align 6\ntrap_handler: j trap_handler',{},[],80);return s.trace.filter(x=>x.dp&&x.dp.left>0).length;},v=>v===16,'16','buserr','ahb'],
+ ['REQ-CORE-007','The same program takes the same time every run',()=>{delete lab[JSON.stringify([{},undefined,undefined])];const a=f1().total;delete lab[JSON.stringify([{},undefined,undefined])];return Math.abs(f1().total-a);},v=>v===0,'0 difference','sum','ret'],
+ ['REQ-IRQ-003','A typical interrupt starts in 20 cycles or less',()=>irqOnce(IRQP(IRQS[0][1]),{},80).n,v=>v<=20,'20 or less','irq','clic'],
+ ['REQ-IRQ-002','The worst interrupt we found starts in 100 cycles or less',()=>{let m=0;for(let i=0;i<IRQN;i++)m=Math.max(m,irqOnce(IRQP(IRQS[4][1]),IRQS[4][2],70+i).n);return m;},v=>v<=100,'100 or less','irq','clic']];
+
+/* ===================== Architecture view ===================== */
+const AR={tab:'goal',dec:0,open:0,seen:new Set(),irq:null,ladder:null,goals:null,lim:null,job:0};
+const ATABS=[['goal','The goal'],['dec','Our choices'],['mem','Memory'],['irq','Interrupt budget'],['open','Open problems']];
+function toCore(id,blk){load(id);const i=cur.go?sim.trace.findIndex(cur.go):-1;show('core');if(i>0)goto(i,0);sel=null;pick(blk);}
+/* small jobs, so the page never freezes. A new visit to the view stops the old job. */
+function jobs(list,done){const id=++AR.job;(function go(){if(id!==AR.job||view!=='arch')return;const t=performance.now();while(list.length&&performance.now()-t<9)list.shift()();done(list.length);if(list.length)setTimeout(go,8);})();}
+const barRow=(b,mx,cls='')=>`<div class="ab ${cls}"><span>${esc(b.t)}</span><div class="bg"><div class="fg" data-w="${(100*b.n/mx).toFixed(2)}"></div></div><b>${b.n} <i>${b.n===1?'cycle':'cycles'}</i></b></div>`;
+const grow=e=>requestAnimationFrame(()=>e.querySelectorAll('.fg[data-w]').forEach(f=>f.style.width=f.dataset.w+'%'));
+const goBtn=g=>`<button class="b" data-go="${g[0]},${g[1]}">See it in the core</button>`;
+function openChoice(id){AR.tab='dec';AR.dec=Math.max(0,DEC.findIndex(d=>d.id===id));show('arch');}
+function buildArch(){$('#v-arch').innerHTML=`<div class="anav" role="tablist">${ATABS.map(([k,n])=>`<button class="b" role="tab" data-at="${k}">${n}</button>`).join('')}</div><div class="pad" id="abody"></div>`;
+  $('#v-arch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.at){AR.tab=d.at;renderArch();}else if(d.dec){AR.dec=+d.dec;renderArch();$('.adec')&&innerWidth<900&&$('.acard').scrollIntoView({block:'start',behavior:'smooth'});}else if(d.op){AR.open=+d.op;renderArch();}
+    else if(d.pick!==undefined){AR.seen.add(DEC[AR.dec].id);AR.mine=+d.pick;renderArch();}else if(d.go){const g=d.go.split(',');toCore(g[0],g[1]);}
+    else if(d.next){AR.dec=(AR.dec+1)%DEC.length;AR.mine=undefined;renderArch();}else if(d.step!==undefined){load('irq');show('core');goto(+d.step,0);}else if(d.choice)openChoice(d.choice);});}
+function renderArch(){AR.job++;document.querySelectorAll('.anav .b').forEach(b=>{b.classList.toggle('on',b.dataset.at===AR.tab);b.setAttribute('aria-selected',b.dataset.at===AR.tab);});const e=$('#abody');e.scrollTop=0;({goal:aGoal,dec:aDec,mem:aMem,irq:aIrq,open:aOpen})[AR.tab](e);if(e.animate&&!CALM.matches)e.animate([{opacity:.2},{opacity:1}],{duration:240,easing:'ease-out'});}
+
+/* 1. from the need to the numbers */
+const CHAIN=[['The need','Brakes, airbags and motors must react within microseconds. A late answer is a wrong answer.'],['What it means','The slowest case counts, not the average. So nothing may take a surprising amount of time.'],['What we build','No guessing, a fixed time for each instruction, private memories, and quick interrupts.']];
+function aGoal(e){e.innerHTML=`<h2>An architect starts with the need, not with the blocks</h2><div class="chain">${CHAIN.map(c=>`<div><b>${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div>
+  <p class="alinks">Follow it into the design: ${[['predict','No guessing'],['div','Fixed time'],['code','Private memories'],['irq','Quick interrupts']].map(q=>`<button class="b" data-choice="${q[0]}">${q[1]}</button>`).join('')}</p>
+  <h2>Do we reach the goals?</h2><p class="note">Each number is measured now, by running small programs in this model.</p>
+  <table class="t agoals"><thead><tr><th>requirement</th><th>goal</th><th>measured</th><th></th><th></th></tr></thead><tbody>${GOALS.map((g,i)=>`<tr><td class="v">${ref(g[0])}</td><td>${g[1]}</td><td class="v" id="g${i}m">…</td><td id="g${i}r"></td><td>${goBtn([g[5],g[6]])}</td></tr>`).join('')}</tbody></table>
+  <p class="note"><b>Careful:</b> a measurement is not a proof. The requirements ask for an analysis too, because a test can miss the worst case.</p>`;
+  const put=(i,n)=>{const g=GOALS[i],ok=g[3](n);$(`#g${i}m`).textContent=n;$(`#g${i}r`).innerHTML=`<span class="${ok?'ok':'no'}">${ok?'reached':'NOT reached'}</span>`;};
+  if(AR.goals)return AR.goals.forEach((n,i)=>put(i,n));const r=[];jobs(GOALS.map((g,i)=>()=>{r[i]=g[2]();put(i,r[i]);}),l=>{if(!l)AR.goals=r;});}
+
+/* 2. choices: think first, then see */
+function aDec(e){const d=DEC[AR.dec],seen=AR.seen.has(d.id),m=seen&&d.m?d.m():null,mx=m?Math.max(...m.b.map(b=>b.n)):1;let g='';
+  const list=DEC.map((q,i)=>`${q.a!==g?`<h4>${g=q.a}</h4>`:''}<button class="${i===AR.dec?'on':''}" data-dec="${i}"><span>${AR.seen.has(q.id)?'✓':''}</span>${q.t}</button>`).join('');
+  e.innerHTML=`<div class="adec"><div class="alist">${list}</div><div class="acard"><h2>${d.t}</h2><p>${gloss(d.p)}</p><h4>${seen?'The options':'What would you choose? Click one.'}</h4>
+  <div class="aopts n${d.o.length}">${d.o.map((o,i)=>`<${seen?'div':'button'} class="aopt${seen&&o[3]?' ours':''}" data-pick="${i}"><b>${o[0]}</b>${seen?`${o[3]?'<em>Our choice</em>':''}${AR.mine===i?'<em class="you">Your choice</em>':''}<p><span class="plus">+</span> ${gloss(o[1])}</p><p><span class="minus">−</span> ${gloss(o[2])}</p>`:''}</${seen?'div':'button'}>`).join('')}</div>
+  ${seen?`<div class="awhy"><h4>Why the team chose this</h4><p>${gloss(d.w)} ${ref(d.r)}</p></div>${m?`<h4>${m.t}</h4><div class="abars">${m.b.map(b=>barRow(b,mx)).join('')}</div>${m.n?`<p class="note">${m.n}</p>`:''}${m.clk?`<p class="note"><b>The architect's question:</b> cycles are only half of the story, because time = cycles × clock period. ${m.b.slice(1).map(b=>`"${b.t}" only wins if it makes the clock more than ${((b.n/m.b[0].n-1)*100).toFixed(0)}% faster.`).join(' ')}</p>`:''}`:''}<p class="alinks">${goBtn(d.go)}<button class="b p" data-next="1">Next question</button></p>`:'<p class="note">There is no wrong answer here. Every option has a price, and an architect must know it.</p>'}</div></div>`;AR.shown=d.id;grow(e);}
+
+/* 3. memory */
+const LADDER=[['DTCM','Stack, control data','private'],['ITCM','Urgent code, interrupt handlers','private'],['SRAM','Camera pictures, DMA buffers','on the bus'],['PERIPH','Motors, sensors, timers','on the bus'],['FLASH','All programs, when the power is off','on the bus']];
+const SIZ=n=>n>=1<<20?n/(1<<20)+' MB':n/1024+' KB';
+function aMem(e){const mx=Math.max(...LADDER.map(l=>loadCost(l[0]))),a=firRun(),b=firRun({},'FLASH'),c=firRun({},'ITCM','SRAM'),q=[bar('Code in ITCM, data in DTCM',a.total),bar('Code in ITCM, data in SRAM',c.total),bar('Code in flash, data in DTCM',b.total)];
+  e.innerHTML=`<h2>Fast memory is small, big memory is slow</h2><p>No memory is fast, big and cheap at the same time. So a system has several, and the architect decides what goes where.</p>
+  <h4>What one load costs in the pipeline</h4><div class="abars">${LADDER.map(l=>barRow(bar(`${MAP[l[0]].name}, ${SIZ(MAP[l[0]].size)}, ${l[2]}`,loadCost(l[0])),mx)).join('')}</div><p class="note">Measured with the wait cycles of this model: SRAM and peripherals 2, flash 12. The real flash is much slower. See <button class="b" data-at="open">Open problems</button></p>
+  <h4>The same program in three places</h4><div class="abars">${q.map(x=>barRow(x,b.total)).join('')}</div><p class="note">A small filter: 32 multiplies, 2 runs. Nothing changed in the program. Only the place changed.</p>
+  <h4>What belongs where</h4><table class="t"><thead><tr><th>memory</th><th>address</th><th>size</th><th>code can run</th><th>good for</th></tr></thead><tbody>${[['ROM','The first code after reset'],...LADDER].map(l=>`<tr><td><b>${MAP[l[0]].name}</b></td><td class="v">${H(MAP[l[0]].base)}</td><td>${SIZ(MAP[l[0]].size)}</td><td>${['ROM','ITCM','FLASH'].includes(l[0])?'yes':'no'}</td><td>${l[1]}</td></tr>`).join('')}</tbody></table><p class="note">The memory map is still open. The IF spec proposes the ROM, ITCM and flash addresses. The others are assumed here.</p>
+  <p class="alinks"><button class="b" data-choice="code">Why ITCM?</button><button class="b" data-choice="data">Why a private DTCM?</button><button class="b" data-choice="bus">Why a bridge?</button></p>`;grow(e);}
+
+/* 4. interrupts: where every cycle goes, and the worst case */
+function irqSteps(){const s=loadScenario(SCEN.find(q=>q.id==='irq'));s.run(110);const T=s.trace,f=(p,a=0)=>T.findIndex(x=>x.c>=a&&p(x)),l=f(x=>x.irqLine!==undefined),a=f(x=>x.irq_accept),c=f(x=>x.irq_commit,a),r=f(x=>x.redirect_valid&&x.state==='REDIRECT',c),v=f(x=>x.int_redirect,r),h=f(x=>x.IDEX.valid&&x.IDEX.pc===s.prog.sym.handler,v);
+  return[['The line goes up',l,a-l,'The signal passes two flip-flops, because it does not follow our clock.'],['The core accepts',a,c-a,'EX and younger instructions are thrown away. Older ones finish.'],['State is saved',c,r-c,'The return address and the reason go to mepc and mcause.'],['Ask the table',r,v-r,'IF reads the handler address from the vector table.'],['Fetch the handler',v,h-v,'IF gets the first instruction, ID decodes it, EX starts it.']].concat([['The handler runs',h,0,'']]);}
+function aIrq(e){const S=irqSteps(),tot=S[5][1]-S[0][1];e.innerHTML=`<h2>Who spends the time?</h2><p>The goal is 100 cycles in the worst case (${ref('REQ-IRQ-002')||'REQ-IRQ-002'}). An architect treats it like money: every part of the system gets a share.</p>
+  <h4>One interrupt: ${tot} cycles, from the line to the handler. Click a part to see it in the core.</h4><div class="abud">${S.slice(0,5).map((s,i)=>`<button style="flex:${s[2]} 1 0;background:${tint(PAL[i],.14)};border-color:${tint(PAL[i],.6)}" data-step="${s[1]}" title="${s[0]}" aria-label="${s[0]}, ${pl(s[2],'cycle')}"><b>${s[2]}</b><span>${s[0]}</span></button>`).join('')}</div>
+  <table class="t"><tbody>${S.slice(0,5).map(s=>`<tr><td><b>${s[0]}</b></td><td class="v">${pl(s[2],'cycle')}</td><td>${s[3]}</td></tr>`).join('')}</tbody></table>
+  <h4>Now the interrupt comes at ${IRQN} different moments</h4><p class="note">Each dot is one test. The red line is the limit of 100 cycles. The distance between the first and the last dot is called jitter.</p>
+  <div id="airq">${IRQS.map((q,i)=>`<div class="aq"><div class="aqt"><b>${q[0]}</b><span id="q${i}n">measuring…</span></div><div class="aqd" id="q${i}d"><u style="left:${100/1.8}%"></u></div><p class="note">${q[4]}</p></div>`).join('')}</div>
+  <div class="awhy"><h4>What we learn</h4><p>The core alone is always the same. The jitter comes from the bus, from the place of the code, and from the software. So the whole team must keep the 100 cycles, not only the owner of the core.</p></div><p class="alinks"><button class="b" data-choice="irq">Why drop a divide?</button><button class="b" data-choice="timeout">Why a limit on the bus?</button></p>`;
+  const put=(i,a)=>{const lo=Math.min(...a),hi=Math.max(...a),n={};a.forEach(q=>n[q]=(n[q]||0)+1);$(`#q${i}n`).innerHTML=`${lo===hi?`always ${lo}`:`${lo} to ${hi}, average ${(a.reduce((x,y)=>x+y)/a.length).toFixed(1)}`} cycles <span class="${hi<=100?'ok':'no'}">${hi<=100?'inside the limit':'TOO SLOW'}</span>`;$(`#q${i}d`).innerHTML=`<u style="left:${100/1.8}%"></u>`+Object.entries(n).map(([k,m])=>`<i class="${k>100?'bad':''}" style="left:${k/1.8}%;opacity:${Math.min(1,.45+m/a.length)}" title="${k} cycles, ${m} times"></i>`).join('');};
+  if(AR.irq)return AR.irq.forEach((a,i)=>put(i,a));const R=IRQS.map(()=>[]),L=[];IRQS.forEach((q,i)=>{for(let k=0;k<IRQN;k++)L.push(()=>{R[i].push(irqOnce(IRQP(q[1],q[3]),q[2],80+k).n);if(k===IRQN-1)put(i,R[i]);});});jobs(L,l=>{if(!l)AR.irq=R;});}
+
+/* 5. open problems */
+let flw=48;const flashTry=w=>{const s=simRun('la x5, FLASH\nlw x1, 0(x5)\nE: j E\n.align 6\ntrap_handler: j trap_handler',{flashDataWait:w},[],110);return!s.trace.some(x=>x.wb_trap_valid);};
+function aOpen(e){const o=OPEN[AR.open];e.innerHTML=`<div class="adec"><div class="alist"><h4>Not decided yet</h4>${OPEN.map((q,i)=>`<button class="${i===AR.open?'on':''}" data-op="${i}"><span></span>${q.t}</button>`).join('')}</div><div class="acard"><h2>${o.t}</h2><p><b>${o.s}.</b> ${o.p} ${ref(o.r)}</p>
+  ${o.flash?`<div class="atry"><label for="flr">Flash needs <b id="flv"></b> wait cycles</label><input type="range" id="flr" min="4" max="60" value="${flw}"><div id="flo" role="status"></div></div>`:''}
+  <h4>Ideas to discuss</h4><p class="note">These are ideas from this page. Nothing here is decided by the team.</p><div class="aopts n${o.o.length}">${o.o.map(q=>`<div class="aopt"><b>${q[0]}</b><p><span class="plus">+</span> ${q[1]}</p><p><span class="minus">−</span> ${q[2]}</p></div>`).join('')}</div>
+  ${o.flash?`<h4>Why not simply raise the limit?</h4><p>We tried it. The worst interrupt grows with the limit, because a started load must finish, and a load over two words waits two times:</p><div id="alim" class="abars">${TIMEOUTS.map((t,i)=>`<div id="lm${i}">${barRow({t:`Limit of ${t} cycles`,n:0},1)}</div>`).join('')}</div><p class="note" id="limn">Measuring…</p>`:''}
+  ${o.clk?`<h4>What plan B costs in cycles, for the filter program</h4><div class="abars">${(()=>{const q=[bar('Today',firRun().total),bar('Jump through a register',firRun({regRedirect:1}).total),bar('Wait 2 cycles after a load',firRun({loadUse2:1}).total),bar('Both',firRun({regRedirect:1,loadUse2:1}).total)];return q.map(b=>barRow(b,q[3].n)).join('')+`</div><p class="note">With both, the clock must be more than ${((q[3].n/q[0].n-1)*100).toFixed(0)}% faster to win anything.</p>`;})()}`:''}
+  <p class="note">Who should decide: ${o.who}.</p></div></div>`;grow(e);
+  if(o.flash){const f=$('#flr'),up=()=>{flw=+f.value;const ok=flashTry(flw);$('#flv').textContent=flw;$('#flo').innerHTML=ok?`<span class="ok">It works.</span> The word arrives before the limit of 16.`:`<span class="no">Load access fault.</span> The bridge gave up after 16 cycles, but the word needs ${flw}.`;};f.oninput=up;up();
+    const put=(i,n)=>{const b=$('#lm'+i);if(!b)return;b.innerHTML=barRow({t:`Limit of ${TIMEOUTS[i]} cycles`,n},140,n>100?'over':'');grow(b);};const fin=r=>{const i=TIMEOUTS.indexOf(48);$('#limn').innerHTML=`With a limit of 48, the worst interrupt needs ${r[i]} cycles. <b>${r[i]>100?'That breaks the goal of 100.':'That is still inside the goal of 100.'}</b> One small change in the memory part can break a promise of the interrupt part. This is what system architecture is about.`;};
+    if(AR.lim){AR.lim.forEach((n,i)=>put(i,n));return fin(AR.lim);}const r=TIMEOUTS.map(()=>0),L=[],src=IRQP('lw x8, 2(x22)\nadd x9, x9, x8');TIMEOUTS.forEach((t,i)=>{const N=2*t+14;for(let k=0;k<N;k++)L.push(()=>{r[i]=Math.max(r[i],irqOnce(src,{busTimeout:t,flashDataWait:t},70+k).n);if(k===N-1)put(i,r[i]);});});jobs(L,l=>{if(!l){AR.lim=r;fin(r);}});}}
+
 /* ===================== page ===================== */
 const $=q=>document.querySelector(q),SVGNS='http://www.w3.org/2000/svg';
 const PAL=['#2f62c8','#1e8449','#c0690a','#7a3fb0','#00838f','#ad1457','#5d6b1f','#3949ab'],tint=(c,a)=>c+Math.round(a*255).toString(16).padStart(2,'0'),col=s=>PAL[s%PAL.length];
@@ -1868,19 +2123,19 @@ function zoomStage(id){const s=STAGES.find(q=>q.id===id);follow=false;$('#fitb')
 /* ---------- the two questions: what does it do, and what does it do right now ---------- */
 function pick(id){sel=sel===id?null:id;if(view==='core')paint(X(),0);else renderPanel(X(),0);if(sel){const e=$('#info');$('#panel').scrollTop=0;if(e.animate&&!CALM.matches)e.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}}
 function info(x){const k=sel.slice(sel.indexOf(':')+1),t=x;
-  if(sel.startsWith('pr:')){const p=PREGS.find(q=>q[0]===k),r={'IF/ID':x.IFID,'ID/EX':x.IDEX,'EX/MEM':x.EXMEM,'MEM/WB':x.MEMWB}[k];return{t:k+' register',r:p[3],w:REGDO[k]+' It is a row of flip-flops between two stages. It changes only at the end of a cycle.',n:regNow(p,x),s:r.valid?Object.entries(r).filter(([a,q])=>!['why','seq','valid','dis'].includes(a)&&q&&typeof q!=='object').map(([a,q])=>[a,typeof q==='number'&&(q>9||/pc|data|imm|instr|result|tval|addr/.test(a))&&!/^(rd|exc_cause)$/.test(a)?H(q):q,'']):[]};}
+  if(sel.startsWith('pr:')){const p=PREGS.find(q=>q[0]===k),r={'IF/ID':x.IFID,'ID/EX':x.IDEX,'EX/MEM':x.EXMEM,'MEM/WB':x.MEMWB}[k];return{t:k+' register',r:p[3],w:REGDO[k]+' It is a row of flip-flops between two stages. It changes only at the end of a cycle.',n:regNow(p,x),y:WHYP,s:r.valid?Object.entries(r).filter(([a,q])=>!['why','seq','valid','dis'].includes(a)&&q&&typeof q!=='object').map(([a,q])=>[a,typeof q==='number'&&(q>9||/pc|data|imm|instr|result|tval|addr/.test(a))&&!/^(rd|exc_cause)$/.test(a)?H(q):q,'']):[]};}
   if(sel.startsWith('st:')){const s=STAGES.find(q=>q.id===k);return{t:s.id+': '+s.n,w:STDO[k],n:stNow(k,x),zoom:k,s:[]};}
   if(sel.startsWith('w:')){const w=WIRES.find(q=>q[0]===k),i=wireInfo(k),on=w[3](x);return{t:i[0],kind:'wire',w:i[1],n:on?(w[4]?`It is in use. It carries ${C_(w[4](x))}.`:'It is in use in this cycle.'):'It is quiet in this cycle.',s:[]};}
   if(sel.startsWith('i:')){const r=rowAt.get(+k);if(!r)return null;const st=r.cells[v],nx=r.cells[v+1],row=[];let a=null;for(let c=r.first;c<=r.last;c++){const s=r.cells[c];if(!s)continue;if(a&&a[0]===s)a[2]=c;else row.push(a=[s,c,c]);}
     const fate=r.kill!==undefined?`thrown away in cycle ${r.kill+1}`:r.trap!==undefined?`trapped in cycle ${r.trap+1}`:`finishes in WB in cycle ${r.last+1}`;
     return{t:r.dis,kind:'instruction',mono:1,c:col(r.seq),w:mean(r.dis)+` Its address is ${HX(r.pc)}.`,n:v<r.first?'It has not been fetched yet.':!st?(r.kill!==undefined?`It is gone. It was thrown away in cycle ${r.kill+1} and changed nothing.`:`It is done. It left the pipeline in cycle ${r.last+1}.`):r.kill===v?`It is in ${st}, and it is thrown away now. It changes nothing.`:`It is in ${st}. ${nx===st?`It stays there one more cycle.`:nx?`Next cycle it moves to ${nx}.`:st==='WB'?'This is its last cycle.':''}`,s:row.map(([s,b,e])=>[s,b===e?`cycle ${b+1}`:`cycles ${b+1} to ${e+1}`,b===e?'':`waited ${e-b}`]).concat([['in the end',fate,'']]),sh:'Its journey'};}
-  const b=BLOCKS.find(q=>q.id===sel);return b&&{t:b.t,r:b.ref,w:b.d,n:NOW[b.id](x),s:b.s(x)};}
+  const b=BLOCKS.find(q=>q.id===sel);return b&&{t:b.t,r:b.ref,w:b.d,n:NOW[b.id](x),s:b.s(x),y:WHYB[b.id]};}
 function setHTML(e,h,fade){if(e.__h===h)return;e.__h=h;e.innerHTML=h;if(fade&&e.animate&&!CALM.matches)e.animate([{opacity:.25},{opacity:1}],{duration:260,easing:'ease-out'});}
 function renderPanel(x,T){const soft=T>=.3;$('#pt').textContent=`What happens in cycle ${x.c+1}`;
   setHTML($('#say'),story.map((s,i)=>`<button class="s" data-i="${i}"><span class="tag k-${s.k}">${s.g}</span><span>${gloss(esc(s.t))} ${ref(s.r)}</span></button>`).join(''),soft);
   const f=sel&&info(x);if(sel&&!f)sel=null;$('#panel').classList.toggle('has',!!f);if(!f)return;
   const h=$('#ih');setHTML(h,`<b${f.mono?` class="mono" style="color:${f.c}"`:''}>${esc(f.t)}</b>${f.kind?`<span>${f.kind}</span>`:''}${ref(f.r)}${f.zoom?`<button class="b" id="zst">Zoom in</button>`:''}`);const z=$('#zst');if(z)z.onclick=()=>zoomStage(f.zoom);
-  setHTML($('#iw'),gloss(f.w));setHTML($('#in'),gloss(f.n),soft);$('#inh').textContent=`Right now, in cycle ${x.c+1}`;
+  setHTML($('#iw'),gloss(f.w));setHTML($('#in'),gloss(f.n),soft);setHTML($('#iy'),f.y?`<h4>Why it is there</h4><dl><dt>The need</dt><dd>${gloss(f.y[0])}${f.y[3]?' '+ref(f.y[3]):''}</dd><dt>Other way</dt><dd>${gloss(f.y[1])}</dd><dt>The price</dt><dd>${gloss(f.y[2])}</dd></dl>${f.y[4]?`<button class="b" data-choice="${f.y[4]}">Compare the options</button>`:''}`:'');$('#inh').textContent=`Right now, in cycle ${x.c+1}`;
   setHTML($('#is'),f.s.length?`<h4>${f.sh||'Signals'}</h4><table class="t">${f.s.map(([n,q,m])=>`<tr><td class="v">${esc(String(n))}</td><td class="v">${esc(String(q))}</td><td>${esc(m||'')}</td></tr>`).join('')}</table>`:'');}
 /* hover help */
 function initTip(){const t=$('#tip');let h=0,el=null;const show=(e,html)=>{t.innerHTML=html;const w=t.offsetWidth,hh=t.offsetHeight;t.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX+14))+'px';t.style.top=(e.clientY+22+hh>innerHeight?e.clientY-hh-12:e.clientY+20)+'px';t.classList.add('on');},hide=()=>{clearTimeout(h);el=null;t.classList.remove('on');};initTip.show=show;initTip.hide=hide;
@@ -1977,7 +2232,7 @@ function ribbon(){const c=$('#ribwrap canvas'),W=c.clientWidth,Hh=c.clientHeight
   for(const x of sim.trace){const k=x.wb_trap_valid?WC.r:x.irq_accept?WC.p:x.irqLine!==undefined?'#b58ad8':null;if(k){g.fillStyle=k;g.beginPath();g.moveTo((x.c+.5)*w-4,0);g.lineTo((x.c+.5)*w+4,0);g.lineTo((x.c+.5)*w,7);g.fill();}}}
 
 /* ---------- views ---------- */
-function show(n){view=n;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+n));document.querySelectorAll('.tabs [data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===n);b.setAttribute('aria-selected',b.dataset.v===n);});if(n==='check'&&!$('#chk').innerHTML)runChecks();if(n==='perf')barW={};for(const c of charts){c.dirty=true;c.sx.set(c.sx.to);c.cu.set(v);}goto(v,0);if(follow)camFollow(X(),0);}
+function show(n){view=n;document.body.classList.toggle('arch',n==='arch');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+n));document.querySelectorAll('.tabs [data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===n);b.setAttribute('aria-selected',b.dataset.v===n);});if(n==='check'&&!$('#chk').innerHTML)runChecks();if(n==='perf')barW={};if(n==='arch')renderArch();for(const c of charts){c.dirty=true;c.sx.set(c.sx.to);c.cu.set(v);}goto(v,0);if(follow)camFollow(X(),0);}
 function setSplit(on){split=on;$('#dock').classList.toggle('on',on);$('#dockb').classList.toggle('on',on);goto(v,0);if(follow)camFollow(X(),0);}
 const SET=[['sramWait','SRAM wait cycles',0,16],['periphWait','Peripheral wait cycles',0,16],['flashWord','Flash cycles per word (I-cache)',1,40],['flashDataWait','Flash wait cycles for a load',0,16],['mulLat','Multiplier cycles',1,3],['fdivCycles','FP divide cycles',2,19]];
 function syncSettings(){$('#setpop').innerHTML='<h4>Machine settings. The program runs again when you change one.</h4>'+SET.map(([k,n,a,b])=>`<div class="f"><label for="s-${k}">${n}</label><input type="number" id="s-${k}" min="${a}" max="${b}" value="${sim.cfg[k]}"></div>`).join('')+`<div class="f"><label for="s-rr">Branch jump through a register</label><input type="checkbox" id="s-rr" ${sim.cfg.regRedirect?'checked':''}></div><div class="f"><label for="s-lu">No load forwarding from MEM</label><input type="checkbox" id="s-lu" ${sim.cfg.loadUse2?'checked':''}></div><button class="it" id="s-def">Back to the spec values</button>`;
@@ -2000,6 +2255,7 @@ const TOUR=[
  [()=>E.bctrl.g,'The controller','It decides who waits, who is thrown away, and where the program goes next.'],
  [()=>$('#btns'),'Move through time','Play, or go one cycle forward or back. You can also use the arrow keys, or drag the coloured strip. The speed is next to it.',()=>pickOnly(null)],
  [()=>$('#panel'),'Click anything','Click a block, a wire, a bar or a card. Here you read what it does, and what it does right now. Words with dots under them have a short explanation.',()=>pickOnly('dec')],
+ [()=>document.querySelector('.tabs [data-v=arch]'),'Think like an architect','Here you see why the core is built this way, what else was possible, and what each choice costs. You choose first, then you see the numbers.',()=>{pickOnly(null);document.querySelector('.tabs [data-v=arch]').scrollIntoView({block:'nearest',inline:'center'});}],
  [()=>$('#scenbtn'),'Choose a program','Each one shows one idea, from a simple loop to nested interrupts. You can also write your own. Have fun!',()=>pickOnly(null)]];
 const pickOnly=id=>{sel=null;if(id)pick(id);else paint(X(),0);};let ti=-1;
 function tour(i){const o=$('#tour');if(i<0||i>=TOUR.length){o.classList.remove('on');ti=-1;if(innerWidth<900)setFollow(true);return;}play(false);const first=ti<0;ti=i;const s=TOUR[i];if(s[3])s[3]();
@@ -2009,14 +2265,14 @@ function tour(i){const o=$('#tour');if(i<0||i>=TOUR.length){o.classList.remove('
   if(first){o.classList.add('on','still');put();requestAnimationFrame(()=>o.classList.remove('still'));}else put();setTimeout(put,1000);}
 
 /* ---------- start ---------- */
-function init(){wrapW=$('#svgwrap').clientWidth||1000;wrapH=$('#svgwrap').clientHeight||500;buildCore();initCam();setCam(now());new ResizeObserver(()=>{const S=$('#svgwrap');if(!S.clientWidth)return;wrapW=S.clientWidth;wrapH=S.clientHeight;setCam(now());if(sim&&follow)camFollow(X(),0);}).observe($('#svgwrap'));new ResizeObserver(()=>listH=$('#list').clientHeight||200).observe($('#list'));$('#list').addEventListener('scrollend',()=>listTop=$('#list').scrollTop);buildWave();initTip();const dockC=new Pipe($('#dock .pipe')),pipeC=new Pipe($('#v-pipe .pipe'));
+function init(){buildArch();wrapW=$('#svgwrap').clientWidth||1000;wrapH=$('#svgwrap').clientHeight||500;buildCore();initCam();setCam(now());new ResizeObserver(()=>{const S=$('#svgwrap');if(!S.clientWidth)return;wrapW=S.clientWidth;wrapH=S.clientHeight;setCam(now());if(sim&&follow)camFollow(X(),0);}).observe($('#svgwrap'));new ResizeObserver(()=>listH=$('#list').clientHeight||200).observe($('#list'));$('#list').addEventListener('scrollend',()=>listTop=$('#list').scrollTop);buildWave();initTip();const dockC=new Pipe($('#dock .pipe')),pipeC=new Pipe($('#v-pipe .pipe'));
   $('#play').innerHTML=PIC.play+'Play';$('#play').onclick=()=>play(!playing);$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);$('#first').onclick=()=>{play(false);goto(0,0);};$('#last').onclick=()=>{play(false);goto(sim.trace.length-1,0);};
   $('#spd').onchange=e=>{mult=+e.target.value;e.target.blur();};$('#keyb').onclick=()=>runTo('k');
   $('#topop').innerHTML='<h4>Jump to</h4>'+RUNTO.map(r=>`<button class="it" data-k="${r[1]}"><span>${r[0]}</span><kbd>${r[1].toUpperCase()}</kbd></button>`).join('');$('#topop').onclick=e=>{const b=e.target.closest('button');if(b){runTo(b.dataset.k);closeMenus();}};
   document.querySelectorAll('.menu>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.parentNode,o=m.classList.contains('open');closeMenus();if(!o){if(m.id==='injm'){play(false);buildInject();}m.classList.add('open');const p=m.lastElementChild;p.style.right='0';const r=p.getBoundingClientRect();if(r.left<6)p.style.right=(r.left-6)+'px';}});
   document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenus();});
   document.querySelectorAll('.tabs [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));$('#dockb').onclick=()=>setSplit(!split);$('#fitb').onclick=()=>{if(follow)setFollow(false);else if(cam.every((c,i)=>Math.abs(c.to-FULL[i])<1))setFollow(true);else setFollow(false);};
-  $('#say').onclick=e=>{if(e.target.closest('a'))return;const b=e.target.closest('.s');if(!b)return;const f=focusOf(story[b.dataset.i],X());if(f){if(view!=='core')show('core');sel=null;pick(f);}};$('#ix').onclick=()=>pick(sel);
+  $('#say').onclick=e=>{if(e.target.closest('a'))return;const b=e.target.closest('.s');if(!b)return;const f=focusOf(story[b.dataset.i],X());if(f){if(view!=='core')show('core');sel=null;pick(f);}};$('#ix').onclick=()=>pick(sel);$('#iy').onclick=e=>{const b=e.target.closest('[data-choice]');if(b)openChoice(b.dataset.choice);};
   const rw=$('#ribwrap');let drag=false;const at=e=>{const b=rw.getBoundingClientRect();return Math.max(0,Math.min(sim.trace.length-1,Math.floor((e.clientX-b.left)/b.width*sim.trace.length)));};
   rw.onpointerdown=e=>{drag=true;rw.setPointerCapture(e.pointerId);play(false);goto(at(e),.18);};rw.onpointermove=e=>{const c=at(e),x=sim.trace[c];initTip.show(e,`<b>Cycle ${c+1}</b><br>${(WHY[x.slot]||[x.slot])[0]}${x.wb_trap_valid?'<br>A trap is taken':x.irq_accept?'<br>An interrupt is accepted':x.irqLine!==undefined?'<br>An interrupt line goes up':''}`);if(drag&&c!==v)goto(c,.12);};rw.onpointerup=()=>drag=false;rw.onpointercancel=()=>drag=false;rw.onpointerleave=()=>initTip.hide();
   $('#scenbtn').onclick=()=>{play(false);sList();$('#sdlg').showModal();$('#sq').value='';$('#sq').focus();const o=$('#slist .on');if(o)o.scrollIntoView({block:'center'});};$('#sq').oninput=e=>sList(e.target.value);$('#sq').onkeydown=e=>{if(e.key==='Enter'){const b=$('#slist .sc');if(b)load(b.dataset.id);}};$('#slist').onclick=e=>{const b=e.target.closest('.sc');if(b)load(b.dataset.id);};
@@ -2032,7 +2288,7 @@ function init(){wrapW=$('#svgwrap').clientWidth||1000;wrapH=$('#svgwrap').client
   addEventListener('keydown',e=>{const k=e.key;if(ti>=0){if(k==='Escape')tour(-1);else if(k==='ArrowRight'){e.preventDefault();tour(ti+1);}else if(k==='ArrowLeft'){e.preventDefault();if(ti)tour(ti-1);}return;}
     if(e.target.closest('input,textarea,select')||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
     if(k===' '){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();play(!playing);}else if(k==='ArrowRight'){e.preventDefault();step(e.shiftKey?10:1);}else if(k==='ArrowLeft'){e.preventDefault();step(e.shiftKey?-10:-1);}else if(k==='Home'){play(false);goto(0,0);}else if(k==='End'){play(false);goto(sim.trace.length-1,0);}
-    else if(k==='Escape'){if(document.querySelector('.menu.open'))closeMenus();else if(sel)pick(sel);else setFollow(false);}else if(k==='?')$('#helpb').click();else if(k==='/'){e.preventDefault();$('#scenbtn').click();}else if(/^[1-7]$/.test(k))show(['core','pipe','regs','wave','perf','check','notes'][k-1]);else if(k==='c')setSplit(!split);else if(RUNTO.some(r=>r[1]===k))runTo(k);});
+    else if(k==='Escape'){if(document.querySelector('.menu.open'))closeMenus();else if(sel)pick(sel);else setFollow(false);}else if(k==='?')$('#helpb').click();else if(k==='/'){e.preventDefault();$('#scenbtn').click();}else if(/^[1-8]$/.test(k))show(['core','arch','pipe','regs','wave','perf','check','notes'][k-1]);else if(k==='c')setSplit(!split);else if(RUNTO.some(r=>r[1]===k))runTo(k);});
   const h=new URLSearchParams(location.hash.slice(1)),small=innerWidth<900;if(small)document.body.classList.add('noleft');split=innerHeight>=1000&&!small;$('#dock').classList.toggle('on',split);$('#dockb').classList.toggle('on',split);
   load(h.get('s')||'hello',Math.max(0,(+h.get('c')||1)-1));show('core');if(small)setFollow(true);
   let seen=null;try{seen=localStorage.getItem('rvrt-core-tour');localStorage.setItem('rvrt-core-tour','1');}catch(e){}if(!seen&&!h.has('nohelp'))setTimeout(()=>tour(0),350);}
