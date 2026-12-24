@@ -27,7 +27,8 @@
 //   step 4   round
 //
 // LAT is the number of pipeline registers. The instruction needs LAT + 1 cycles.
-//   1 = after step 1,   2 = also after step 2,   3 = also after step 3
+//   1 = after step 1,   2 = also after step 2,   3 = also after step 3,
+//   4 = also in the middle of step 4
 // -----------------------------------------------------------------------------
 
 module fpu_mul_add
@@ -147,7 +148,7 @@ always_comb
   // x * y + 0 keeps the sign of the product, also when the product is 0
   s1.addend_sign  = is_mul ? s1.product_sign : (z.sign ^ negate_addend);
 
-  s1.product      = product_zero ? 48'd0 : (x.mant * y.mant);
+  s1.product      = x.mant * y.mant;                       // 0 if x or y is 0
   s1.addend       = z.mant;
 
   if (addend_is_huge)
@@ -199,42 +200,29 @@ logic [97:0] moved;                    // window, and the bits that fall out of 
 logic [75:0] product_term;
 logic [75:0] addend_term;
 logic        subtract;
-logic [76:0] product_minus_addend;
-logic [75:0] addend_minus_product;
-logic        addend_is_larger;
+logic [76:0] total;
+logic        negative;                 // the addend was larger
 sum_t        s2;                       // result of step 2
 
-assign moved                = {s2_in.addend, 74'b0} >> s2_in.shift;
+assign moved        = {s2_in.addend, 74'b0} >> s2_in.shift;
 
 // Bit 0 is the sticky bit: 1 if anything fell out of the window.
-assign product_term         = {1'b0, 26'b0, s2_in.product, 1'b0};
-assign addend_term          = {1'b0, moved[97:24], moved[23:0] != '0};
+assign product_term = {1'b0, 26'b0, s2_in.product, 1'b0};
+assign addend_term  = {1'b0, moved[97:24], moved[23:0] != '0};
 
-assign subtract             = (s2_in.product_sign != s2_in.addend_sign);
-assign product_minus_addend = {1'b0, product_term} - {1'b0, addend_term};
-assign addend_minus_product = addend_term - product_term;
-assign addend_is_larger     = product_minus_addend[76];
+assign subtract     = (s2_in.product_sign != s2_in.addend_sign);
+
+// One adder does both: product - addend = product + (addend with all bits turned) + 1.
+// If the addend is larger, the result is negative and is turned back.
+assign total        = {1'b0, product_term} + {subtract, addend_term ^ {76{subtract}}} + {76'd0, subtract};
+assign negative     = subtract && total[76];
 
 always_comb
  begin
   s2.special = s2_in.special;
   s2.exp     = s2_in.exp;
-  s2.sign    = s2_in.product_sign;
-
-  if (!subtract)
-   begin
-    s2.sum   = product_term + addend_term;
-   end
-  else if (addend_is_larger)
-   begin
-    s2.sum   = addend_minus_product;
-    s2.sign  = s2_in.addend_sign;
-   end
-  else
-   begin
-    s2.sum   = product_minus_addend[75:0];
-   end
-
+  s2.sign    = negative ? s2_in.addend_sign : s2_in.product_sign;
+  s2.sum     = negative ? -total[75:0]      : total[75:0];
   s2.is_zero = (s2.sum == '0);
  end
 
@@ -299,27 +287,36 @@ fpu_pipe #(.WIDTH($bits(normal_t)), .ENABLE(LAT >= 3)) u_pipe_3
 
 logic [31:0] rounded;
 fflags_t     round_flags;
+normal_t     s4_out;                   // together with the rounded number
 
-fpu_round u_round
+fpu_round #(.PIPELINE(LAT >= 4)) u_round
 (
+  .i_clk   (i_clk),
   .i_exact (s4_in.exact),
   .i_rm    (i_rm),
   .o_float (rounded),
   .o_flags (round_flags)
 );
 
+fpu_pipe #(.WIDTH($bits(normal_t)), .ENABLE(LAT >= 4)) u_pipe_4
+(
+  .i_clk  (i_clk),
+  .i_data (s4_in),
+  .o_data (s4_out)
+);
+
 always_comb
  begin
   o_flags = '0;
 
-  if (s4_in.special.is_special)
+  if (s4_out.special.is_special)
    begin
-    o_result   = s4_in.special.result;
-    o_flags.nv = s4_in.special.invalid;
+    o_result   = s4_out.special.result;
+    o_flags.nv = s4_out.special.invalid;
    end
-  else if (s4_in.is_zero)
+  else if (s4_out.is_zero)
    begin
-    o_result   = {s4_in.exact.sign, 31'b0};
+    o_result   = {s4_out.exact.sign, 31'b0};
    end
   else
    begin

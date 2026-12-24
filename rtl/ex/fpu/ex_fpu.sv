@@ -81,7 +81,7 @@ fpu_div_sqrt u_div_sqrt
   .i_b       (b),
   .i_load    (i_en && (i_cycle == 6'd0)),
   .i_step    (i_en && (i_cycle >= 6'd1) && (i_cycle <= 6'd13)),
-  .i_round   (i_en && (i_cycle == 6'd14)),
+  .i_finish  (i_en && (i_cycle == 6'd15)),
   .o_result  (div_sqrt_result),
   .o_flags   (div_sqrt_flags)
 );

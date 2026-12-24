@@ -53,6 +53,7 @@ fflags_t     round_flags;
 
 fpu_round u_round
 (
+  .i_clk   (i_clk),
   .i_exact (exact),
   .i_rm    (i_rm),
   .o_float (rounded),

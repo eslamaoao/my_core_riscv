@@ -67,9 +67,9 @@ SystemVerilog, for FPGA and ASIC synthesis. Compile order: [`rv_rt.f`](rv_rt.f).
 | Parameter | Default | Meaning |
 |---|---|---|
 | `MUL_LAT` | 1 | Cycles of a multiply: 1 or 2 |
-| `FPU_ADDMUL_LAT` | 1 | Pipeline registers in FP add and multiply: 1 to 3. The instruction needs one cycle more |
+| `FPU_ADDMUL_LAT` | 1 | Pipeline registers in FP add and multiply: 1 to 4. The instruction needs one cycle more |
 | `FPU_OTHERS_LAT` | 1 | The same for FP compare and convert: 1 or more |
-| `FPU_DIVSQRT_CYCLES` | 19 | Cycles of FP divide and square root: 16 or more |
+| `FPU_DIVSQRT_CYCLES` | 19 | Cycles of FP divide and square root: 17 or more |
 | `BUS_TIMEOUT` | 16 | Waiting cycles before the bridge gives up on a device |
 | `ROM_FILE` | `fw/boot/boot_rom.hex` | Program in the boot ROM |
 

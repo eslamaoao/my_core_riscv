@@ -60,7 +60,7 @@ module pipeline_ctrl
   input  logic [31:0] i_ex_redirect_pc,
   input  logic        i_ex_fence_i,
   input  logic        i_ex_pmp_write,
-  output logic        o_ex_stall,
+  output logic        o_ex_stall,      // it cannot leave EX, because of the memory
   output logic        o_ex_flush,      // throw away the instruction in EX
   output logic        o_ex_kill,       // it may not change anything
   output logic        o_ex_mem_hold,

@@ -24,15 +24,12 @@
 
 module clic
   import wb_pkg::*;
-#(
-  parameter int unsigned SOURCES = 64
-)
 (
   input  logic               i_clk,        // not gated: it must wake the core
   input  logic               i_rst_n,
 
   // Interrupt lines
-  input  logic [SOURCES-1:0] i_lines,      // line 7 is not used
+  input  logic [63:0]        i_lines,      // line 7 is not used
   input  logic               i_timer,
 
   // Trap unit
@@ -64,13 +61,13 @@ typedef struct packed
   logic        ie;
 } settings_t;
 
-settings_t [SOURCES-1:0] settings;
-logic      [SOURCES-1:0] sync_1;
-logic      [SOURCES-1:0] sync_2;       // safe to use
-logic      [SOURCES-1:0] sync_old;     // one cycle older, to see an edge
-logic      [SOURCES-1:0] rising;
-logic      [SOURCES-1:0] waiting;      // edge-triggered ones that are not taken yet
-logic      [SOURCES-1:0] pending;
+settings_t [63:0] settings;
+logic      [63:0] sync_1;
+logic      [63:0] sync_2;              // safe to use
+logic      [63:0] sync_old;            // one cycle older, to see an edge
+logic      [63:0] rising;
+logic      [63:0] waiting;             // edge-triggered ones that are not taken yet
+logic      [63:0] pending;
 
 // -----------------------------------------------------------------------------
 // 1. Which interrupts wait?
@@ -96,7 +93,7 @@ assign rising = sync_2 & ~sync_old;
 
 always_comb
  begin
-  for (int i = 0; i < SOURCES; i++)
+  for (int i = 0; i < 64; i++)
    begin
     pending[i] = settings[i].edge_triggered ? (waiting[i] || rising[i]) : sync_2[i];
    end
@@ -172,61 +169,86 @@ assign o_pready = 1'b1;
 // -----------------------------------------------------------------------------
 // 3. The most urgent one
 // -----------------------------------------------------------------------------
-// A tournament: neighbours are compared first, then the winners of two pairs, and so
-// on. With 64 sources that is 6 rounds, not 63 compares in a row.
-
-localparam int unsigned ROUNDS = $clog2(SOURCES);
+// A tournament with groups of four. The 64 sources play in 16 groups, the 16 winners in
+// 4 groups, and the last 4 for the title. All compares of a round happen at the same
+// time, so this is much faster than looking at one source after the other.
+//
+// A source that does not wait, or is switched off, plays with the strength 0.
 
 typedef struct packed
 {
-  logic        valid;
-  logic [7:0]  level;
+  logic [7:0]  strength;               // its level
   logic [5:0]  id;
+  logic        shv;
 } player_t;
 
-player_t player [0:ROUNDS] [0:SOURCES-1];                  // [round][place]
+// If two are equally strong, the higher number wins.
+function automatic player_t best_of_4
+(
+  input player_t p0,
+  input player_t p1,
+  input player_t p2,
+  input player_t p3
+);
+  logic wins_3;
+  logic wins_2;
+  logic wins_1;
 
-generate
-  for (genvar i = 0; i < SOURCES; i++)
-   begin : g_start
-    assign player[0][i].valid = pending[i] && settings[i].ie && (settings[i].level != 8'd0);
-    assign player[0][i].level = settings[i].level;
-    assign player[0][i].id    = 6'(i);
-   end
+  wins_3 = (p3.strength >= p2.strength) && (p3.strength >= p1.strength) && (p3.strength >= p0.strength);
+  wins_2 = (p2.strength >= p1.strength) && (p2.strength >= p0.strength);
+  wins_1 = (p1.strength >= p0.strength);
 
-  for (genvar r = 0; r < ROUNDS; r++)
-   begin : g_round
-    for (genvar i = 0; i < (SOURCES >> (r+1)); i++)
-     begin : g_match
-      logic upper_wins;
+  if (wins_3)      best_of_4 = p3;
+  else if (wins_2) best_of_4 = p2;
+  else if (wins_1) best_of_4 = p1;
+  else             best_of_4 = p0;
+endfunction
 
-      assign upper_wins = player[r][2*i+1].valid &&
-                          (!player[r][2*i].valid ||
-                           (player[r][2*i+1].level >= player[r][2*i].level));
-
-      assign player[r+1][i] = upper_wins ? player[r][2*i+1] : player[r][2*i];
-     end
-   end
-endgenerate
-
-// Is it urgent enough? The answer is the same as "level of the winner > threshold", but
-// it does not have to wait for the end of the tournament. It decides in the same cycle
-// what the whole pipeline does.
-logic [SOURCES-1:0] above;
+player_t [63:0] round_1;
+player_t [15:0] round_2;
+player_t [3:0]  round_3;
+player_t        winner;
 
 always_comb
  begin
-  for (int i = 0; i < SOURCES; i++)
+  for (int i = 0; i < 64; i++)
+   begin
+    round_1[i].strength = (pending[i] && settings[i].ie) ? settings[i].level : 8'd0;
+    round_1[i].id       = 6'(i);
+    round_1[i].shv      = settings[i].shv;
+   end
+
+  for (int g = 0; g < 16; g++)
+   begin
+    round_2[g] = best_of_4(round_1[4*g], round_1[4*g+1], round_1[4*g+2], round_1[4*g+3]);
+   end
+
+  for (int g = 0; g < 4; g++)
+   begin
+    round_3[g] = best_of_4(round_2[4*g], round_2[4*g+1], round_2[4*g+2], round_2[4*g+3]);
+   end
+
+  winner = best_of_4(round_3[0], round_3[1], round_3[2], round_3[3]);
+ end
+
+assign o_irq.valid = (winner.strength != 8'd0);
+assign o_irq.level = winner.strength;
+assign o_irq.id    = winner.id;
+assign o_irq.shv   = winner.shv;
+
+// Is it urgent enough? The answer is the same as "strength of the winner > threshold",
+// but it does not have to wait for the end of the tournament. It decides in the same
+// cycle what the whole pipeline does.
+logic [63:0] above;
+
+always_comb
+ begin
+  for (int i = 0; i < 64; i++)
    begin
     above[i] = pending[i] && settings[i].ie && (settings[i].level > i_threshold);
    end
  end
 
-assign o_above     = |above;
-
-assign o_irq.valid = player[ROUNDS][0].valid;
-assign o_irq.level = player[ROUNDS][0].level;
-assign o_irq.id    = player[ROUNDS][0].id;
-assign o_irq.shv   = settings[player[ROUNDS][0].id].shv;
+assign o_above = |above;
 
 endmodule

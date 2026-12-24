@@ -66,12 +66,13 @@ const core = (name, input, options = []) =>
 const TESTS = own ? [core('own_program', [own])] : [
   // The whole core against the HTML core explorer
   core('core_page', []),
+  core('core_corner_cases', ['tb/core/corner_cases']),
   core('core_hello',     ['fw/examples/hello.s']),
   core('core_filter',    ['fw/examples/filter.s']),
   core('core_interrupt', ['fw/examples/interrupt.s']),
   ...range(full ? 60 : 6).map(seed => core(`core_random_${seed}`, ['random', seed, full ? 25 : 12])),
-  ...range(full ? 6 : 1).map(seed => core(`core_more_registers_${seed}`, ['random', 100 + seed, 10, 'mulLat=2', 'fpuLat=2', 'fdivCycles=16'],
-    ['-gMUL_LAT=2', '-gFPU_ADDMUL_LAT=2', '-gFPU_OTHERS_LAT=2', '-gFPU_DIVSQRT_CYCLES=16'])),
+  ...range(full ? 6 : 1).map(seed => core(`core_more_registers_${seed}`, ['random', 100 + seed, 10, 'mulLat=2', 'fpuLat=2', 'fdivCycles=17'],
+    ['-gMUL_LAT=2', '-gFPU_ADDMUL_LAT=2', '-gFPU_OTHERS_LAT=2', '-gFPU_DIVSQRT_CYCLES=17'])),
 
   // From reset to the first program, with the real boot ROM file
   ['boot', 'tb_boot', ['fw/asm.js', 'fw/boot/image_example.s', `${OUT}/flash.hex`, 'FLASH'], []],

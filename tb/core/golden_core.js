@@ -17,9 +17,11 @@
 //   node tb/core/golden_core.js build/core/mine.txt my.s             your own program
 //                                                                    (several files are
 //                                                                    put together)
+//   node tb/core/golden_core.js build/core/c.txt tb/core/corner_cases    every program of
+//                                                                    a folder
 //
 // Settings of the page can be added at the end, for example mulLat=2 fpuLat=2
-// fdivCycles=16 for a core with more pipeline registers.
+// fdivCycles=17 for a core with more pipeline registers.
 //
 // The output file is read by tb_core_golden.sv. Its lines are:
 //
@@ -347,6 +349,10 @@ if (!what) {
     fs.writeFileSync(path.join(folder, name), source);            // ready for the page
     runProgram(name, readSource(name, source, {...cfg, ...settings}, events), 4000);
   });
+} else if (fs.statSync(what).isDirectory()) {
+  const files = fs.readdirSync(what).filter(name => name.endsWith('.s')).sort();
+  for (const name of files) runProgram(name, readSource(name, fs.readFileSync(path.join(what, name), 'utf8'), settings), 20000);
+  done = files.join(', ');
 } else {
   const files  = args.filter(name => name.endsWith('.s'));
   const source = files.map(name => fs.readFileSync(name, 'utf8')).join('\n');

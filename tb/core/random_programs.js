@@ -122,7 +122,10 @@ function program(length) {
   const place = pick(['ITCM', 'ITCM', 'ITCM', 'ITCM', 'FLASH', 'ROM']);
   const user  = chance(40);
   const irqs  = [];
-  for (let c = 60 + random(80); c < 6000; c += 40 + random(300)) irqs.push(`# irq ${pick([16, 16, 17, 18])} at ${c}`);
+  for (let c = 60 + random(80); c < 6000; c += 40 + random(300)) {
+    irqs.push(`# irq ${pick([16, 16, 17, 18])} at ${c}`);
+    if (chance(30)) irqs.push(`# irq 17 at ${c + 1 + random(6)}`);      // while the first is being entered
+  }
 
   const body = [];
   for (let n = 0; n < length; n++) {

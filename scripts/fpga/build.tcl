@@ -8,18 +8,22 @@
 #   vivado -mode batch -source scripts/fpga/build.tcl
 #   vivado -mode batch -source scripts/fpga/build.tcl -tclargs <part> <settings> ...
 #
-# Example with more pipeline registers:
-#   ... -tclargs xc7a100tcsg324-1 MUL_LAT=2 FPU_ADDMUL_LAT=3
+# Example with more pipeline registers, and another folder for the reports:
+#   ... -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 3 OUT build/fpga_more
 #
 # rv_rt_top is a block inside a chip, so it is built "out of context": without pins.
 # The reports are in build/fpga.
 # -----------------------------------------------------------------------------
 
-set part     [expr {$argc > 0 ? [lindex $argv 0] : "xc7a100tcsg324-1"}]
-set settings [lrange $argv 1 end]
-set out      build/fpga
-foreach setting $settings { if {[regexp {^OUT=(.*)$} $setting -> dir]} { set out $dir } }
-set settings [lsearch -all -inline -not $settings OUT=*]
+set part [expr {$argc > 0 ? [lindex $argv 0] : "xc7a100tcsg324-1"}]
+set out  build/fpga
+
+# Settings are pairs: a name and a value. "NAME=2" also works. Windows often splits it
+# into two words anyway.
+set generics {}
+foreach {name value} [split [string map {= " "} [join [lrange $argv 1 end]]]] {
+  if {$name eq "OUT"} { set out $value } else { lappend generics -generic $name=$value }
+}
 file mkdir $out
 set_param general.maxThreads 4
 
@@ -34,9 +38,6 @@ close $list
 
 read_verilog -sv $files
 read_xdc constraints/rv_rt_top.xdc
-
-set generics {}
-foreach setting $settings { lappend generics -generic $setting }
 
 eval synth_design -top rv_rt_top -part $part -mode out_of_context $generics
 report_utilization    -file $out/area_synth.rpt -hierarchical -hierarchical_depth 4

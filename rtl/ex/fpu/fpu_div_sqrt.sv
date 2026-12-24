@@ -17,8 +17,8 @@
 //
 //   cycle 1          take the numbers apart
 //   cycles 2 to 14   13 x 2 bits. 24 are the mantissa, the rest is for rounding.
-//   cycle 15         round
-//   cycle 16         the result is ready
+//   cycles 15, 16    round
+//   cycle 17         the result is ready
 //
 // The number of cycles never depends on the numbers.
 // -----------------------------------------------------------------------------
@@ -35,7 +35,7 @@ module fpu_div_sqrt
   // Which part of the work happens in this cycle
   input  logic        i_load,
   input  logic        i_step,
-  input  logic        i_round,
+  input  logic        i_finish,        // cycle 16: keep the result
 
   output logic [31:0] o_result,
   output fflags_t     o_flags
@@ -113,7 +113,7 @@ always_ff @(posedge i_clk)
  end
 
 // =============================================================================
-// Cycle 15. Round
+// Cycles 15 and 16. Round
 // =============================================================================
 // A quotient of two mantissas can be a little less than 1. Its first bit is then
 // 0, and everything moves by one place. A root is never less than 1.
@@ -145,8 +145,9 @@ always_comb
    end
  end
 
-fpu_round u_round
+fpu_round #(.PIPELINE(1'b1)) u_round
 (
+  .i_clk   (i_clk),
   .i_exact (exact),
   .i_rm    (i_rm),
   .o_float (rounded),
@@ -201,7 +202,7 @@ always_comb
 
 always_ff @(posedge i_clk)
  begin
-  if (i_round)
+  if (i_finish)
    begin
     if (is_special)
      begin

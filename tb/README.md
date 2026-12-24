@@ -26,6 +26,9 @@ $env:MODELSIM = "C:\path\to\win32aloem"
 core. `golden_core.js` runs the same page without a browser and writes down what every signal must be.
 `tb_core_golden.sv` runs the same program on the RTL and compares **136 signals in every clock cycle**.
 
+The random programs jump into nothing, use atomics on the wrong memory, cross the end of words and get interrupts at any
+time. Bits in the memories flip while they run. `random_programs.js` lists all the pieces they are made of.
+
 If something differs, the message tells where to look. Open the program in the page and go to that cycle:
 
 ```
@@ -46,6 +49,7 @@ wrong flag. There the exact arithmetic of `ex/fpu_ref.js` counts, and the script
 |---|---|---|
 | `core` | `tb_core_golden` | The whole core against the page: its 26 programs, random programs, your own |
 | | `rv_rt_sva` | Rules that must hold in every cycle (assertions) |
+| | `tb_boot` | From reset to a program from the flash, with the real boot ROM |
 | `id` | `tb_id_golden`, `tb_id_stage`, `tb_id_decoder` | The decode stage alone, see [`id/run.do`](id/run.do) |
 | `if` | `tb_if_rvc` | All 16-bit instructions |
 | | `tb_if_icache` | Cache with bit errors and flash errors, which the page does not have |

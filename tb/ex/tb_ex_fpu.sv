@@ -8,7 +8,7 @@
 // special values, subnormal numbers, results that nearly cancel, and overflow.
 // Every result and every flag must match.
 //
-// The unit is tested with 1, 2 and 3 pipeline registers at the same time.
+// The unit is tested with 1, 2, 3 and 4 pipeline registers at the same time.
 // -----------------------------------------------------------------------------
 
 `timescale 1ns/1ps
@@ -25,13 +25,13 @@ fp_rm_e      rm;
 logic [31:0] a;
 logic [31:0] b;
 logic [31:0] c;
-logic [31:0] result [1:3];
-fflags_t     flags  [1:3];
+logic [31:0] result [1:4];
+fflags_t     flags  [1:4];
 
 always #5 clk = !clk;
 
 generate
-  for (genvar lat = 1; lat <= 3; lat++)
+  for (genvar lat = 1; lat <= 4; lat++)
    begin : g_fpu
     ex_fpu #(.ADDMUL_LAT(lat)) dut
     (
@@ -77,10 +77,10 @@ initial
     cycle = '0;
     tests++;
 
-    for (int lat = 1; lat <= 3; lat++)
+    for (int lat = 1; lat <= 4; lat++)
      begin
-      // Divide and square root need 16 cycles, the others lat + 1
-      ready = ((op == FP_DIV) || (op == FP_SQRT)) ? 15 : lat;
+      // Divide and square root need 17 cycles, the others lat + 1
+      ready = ((op == FP_DIV) || (op == FP_SQRT)) ? 16 : lat;
 
       while (cycle < ready)
        begin
@@ -102,7 +102,7 @@ initial
     @(negedge clk);
    end
 
-  $display("tb_ex_fpu: %0d tests with 1, 2 and 3 pipeline registers", tests);
+  $display("tb_ex_fpu: %0d tests with 1, 2, 3 and 4 pipeline registers", tests);
   if ((errors == 0) && (tests > 0)) $display("tb_ex_fpu: PASSED, 0 errors");
   else                              $display("tb_ex_fpu: FAILED, %0d errors", errors);
   $finish;

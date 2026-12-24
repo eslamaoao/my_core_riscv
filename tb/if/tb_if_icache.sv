@@ -109,7 +109,7 @@ initial
         repeat ($urandom_range(2)) @(posedge clk);
         #1;
         refill_rvalid = 1'b1;
-        refill_rdata  = flash(line + 4*i);
+        refill_rdata  = (i == bad_word) ? ~flash(line + 4*i) : flash(line + 4*i);
         refill_err    = (i == bad_word);
         @(posedge clk);
         #1;

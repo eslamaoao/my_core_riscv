@@ -97,7 +97,7 @@ logic        id_ex_bubble;
 // EX
 logic [31:0] ex_result;
 logic        ex_busy;
-logic        ex_stall;
+logic        ex_stall;                 // only for the tests: EX needs just one part of it
 logic        ex_flush;
 logic        ex_kill;
 logic        ex_mem_hold;

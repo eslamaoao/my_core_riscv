@@ -157,7 +157,9 @@ function fpu(op, rm, a, b, c) {
 
 // -----------------------------------------------------------------------------
 // Operands: special values, neighbours of powers of two, and random numbers
-// whose exponents are close together, because that is where the hard cases are
+// whose exponents are close together, because that is where the hard cases are.
+// Some products are almost exactly the smallest normal number: rounding decides there
+// if it is an underflow.
 // -----------------------------------------------------------------------------
 
 let seed = 1;
@@ -183,12 +185,24 @@ function operand(near) {
   }
 }
 
+// Two factors with a product very close to 2^-126
+function nearSmallestNormal() {
+  const m = 1 + (rnd() & 0x7FFFFF) / 0x800000, view = new DataView(new ArrayBuffer(4));
+  view.setFloat32(0, 2 / m);                                    // in (1, 2], so m * it is almost 2
+  const b = view.getUint32(0) + (rnd() % 3) - 1;
+  return [(64 << 23) | Math.round((m - 1) * 0x800000), (b - (64 << 23)) >>> 0];   // m * 2^-63, b * 2^-64
+}
+
 function vector(op) {
   const near = pick([127, 127, 127, 1 + (rnd() % 254), 24, 230]);
   let a = operand(near), b = operand(near), c = operand(near);
   if (op >= 18 && rnd() % 2) {                                  // c close to a * b, or its opposite
     const p = fused(a, b, 0, RNE).v;
     c = ((p ^ (rnd() & 1 ? 0x80000000 : 0)) + (rnd() % 5) - 2) >>> 0;
+  }
+  if ((op === 2 || op >= 18) && rnd() % 12 === 0) {
+    [a, b] = nearSmallestNormal();
+    c = pick([0, 0x80000000, 1, 0x80000001]);
   }
   if (OPS[op].startsWith('from')) a = pick([rnd(), rnd() >>> (rnd() % 32), -(rnd() >>> (rnd() % 32)) >>> 0, 0x80000000, 0x7FFFFFFF, 0xFFFFFFFF, 0x01000001, 0x01000003]);
   if (OPS[op].startsWith('to') && rnd() % 2) a = (((rnd() & 1) << 31) | ((120 + (rnd() % 42)) << 23) | (rnd() & 0x7FFFFF)) >>> 0;
