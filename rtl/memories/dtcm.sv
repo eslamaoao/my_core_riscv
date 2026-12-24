@@ -26,18 +26,19 @@ module dtcm
 localparam int unsigned WORDS     = DTCM_BYTES / 4;
 localparam int unsigned ADDR_BITS = $clog2(WORDS);
 
+logic                 write_gnt;
 logic [ADDR_BITS-1:0] error_addr;
 
 tcm_ram #(.WORDS(WORDS)) u_ram
 (
   .i_clk        (i_clk),
   .i_rst_n      (i_rst_n),
-  .i_req        (i_req.req),
-  .i_we         (i_req.we),
+  .i_read       (i_req.req && !i_req.we),
+  .i_write      (i_req.req &&  i_req.we),
   .i_be         (i_req.be),
   .i_addr       (i_req.addr[2 +: ADDR_BITS]),
   .i_wdata      (i_req.wdata),
-  .o_gnt        (o_rsp.gnt),
+  .o_write_gnt  (write_gnt),
   .o_rvalid     (o_rsp.rvalid),
   .o_rdata      (o_rsp.rdata),
   .o_err        (o_rsp.err),
@@ -46,6 +47,7 @@ tcm_ram #(.WORDS(WORDS)) u_ram
   .o_error_addr (error_addr)
 );
 
+assign o_rsp.gnt  = !i_req.we || write_gnt;
 assign o_ecc_addr = DTCM_BASE | {{(30-ADDR_BITS){1'b0}}, error_addr, 2'b00};
 
 endmodule

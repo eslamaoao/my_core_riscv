@@ -44,12 +44,14 @@ assign o_count   = count;
 // -----------------------------------------------------------------------------
 // What the aligner sees
 // -----------------------------------------------------------------------------
+// In the cycle of a redirect it still sees the old words, but it does not use them then.
+// So this long path does not have to wait for the redirect.
 
-assign o_first_valid  = (count_now >= 2'd1) || i_push;
-assign o_first        = (count_now >= 2'd1) ? word[0] : i_push_word;
+assign o_first_valid  = (count >= 2'd1) || i_push;
+assign o_first        = (count >= 2'd1) ? word[0] : i_push_word;
 
-assign o_second_valid = (count_now >= 2'd2) || ((count_now == 2'd1) && i_push);
-assign o_second       = (count_now >= 2'd2) ? word[1] : i_push_word;
+assign o_second_valid = (count >= 2'd2) || ((count == 2'd1) && i_push);
+assign o_second       = (count >= 2'd2) ? word[1] : i_push_word;
 
 // -----------------------------------------------------------------------------
 // The next cycle: everybody moves up if the oldest word leaves

@@ -7,11 +7,11 @@
 // The answer always comes one cycle after the request is taken, also when a wrong bit
 // is repaired on the way.
 //
-// The check bits belong to a whole word. So a store of 1, 2 or 3 bytes needs two
-// cycles:
+// A read is always taken at once, and so is a write of a whole word. But the check bits
+// belong to a whole word, so a write of 1, 2 or 3 bytes needs two cycles:
 //
-//   cycle 1   gnt = 0   read the word
-//   cycle 2   gnt = 1   repair it, put the new bytes in, write everything back
+//   cycle 1   o_write_gnt = 0   read the word
+//   cycle 2   o_write_gnt = 1   repair it, put the new bytes in, write everything back
 //
 // If the word that was read has two wrong bits, nothing is written, and the answer is
 // an error.
@@ -26,12 +26,15 @@ module tcm_ram
   input  logic                     i_clk,
   input  logic                     i_rst_n,
 
-  input  logic                     i_req,
-  input  logic                     i_we,
-  input  logic [3:0]               i_be,
+  // Request: a read or a write, never both
+  input  logic                     i_read,
+  input  logic                     i_write,
+  input  logic [3:0]               i_be,         // bytes to write
   input  logic [$clog2(WORDS)-1:0] i_addr,       // word number
   input  logic [31:0]              i_wdata,
-  output logic                     o_gnt,
+  output logic                     o_write_gnt,  // a write is taken in this cycle
+
+  // Answer
   output logic                     o_rvalid,
   output logic [31:0]              o_rdata,
   output logic                     o_err,
@@ -57,9 +60,11 @@ logic [$clog2(WORDS)-1:0] last_addr;
 // Request
 // -----------------------------------------------------------------------------
 
-assign part_write = i_req && i_we && (i_be != 4'b1111);
-assign o_gnt      = !part_write || word_is_read;
-assign write      = i_req && i_we && o_gnt && !(part_write && read.failed);
+// The grant only looks at the byte enables. i_write comes late, and the whole pipeline
+// waits for the grant.
+assign o_write_gnt = (i_be == 4'b1111) || word_is_read;
+assign part_write  = i_write && (i_be != 4'b1111);
+assign write       = i_write && o_write_gnt && !(part_write && read.failed);
 
 always_comb
  begin
@@ -74,7 +79,7 @@ assign code_in = ecc_encode(merged);
 ram_1rw #(.WIDTH(CODE_BITS), .WORDS(WORDS)) u_ram
 (
   .i_clk   (i_clk),
-  .i_en    (i_req),
+  .i_en    (i_read || i_write),
   .i_we    (write),
   .i_addr  (i_addr),
   .i_wdata (code_in),
@@ -99,12 +104,12 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
   else
    begin
-    word_is_read <= part_write && !o_gnt;
-    o_rvalid     <= i_req && o_gnt;
-    was_read     <= i_req && (!i_we || !o_gnt);
-    write_failed <= part_write && o_gnt && read.failed;
+    word_is_read <= i_write && !o_write_gnt;
+    was_read     <= i_read  || (i_write && !o_write_gnt);
+    o_rvalid     <= i_read  || (i_write &&  o_write_gnt);
+    write_failed <= part_write && o_write_gnt && read.failed;
 
-    if (i_req) last_addr <= i_addr;
+    if (i_read || i_write) last_addr <= i_addr;
    end
  end
 

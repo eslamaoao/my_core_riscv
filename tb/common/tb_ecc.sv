@@ -23,6 +23,7 @@ logic [3:0]  be;
 logic [5:0]  addr;
 logic [31:0] wdata;
 logic        gnt;
+logic        write_gnt;
 logic        rvalid;
 logic [31:0] rdata;
 logic        err;
@@ -37,16 +38,18 @@ int          reports_2 = 0;
 
 always #5 clk = !clk;
 
+assign gnt = !we || write_gnt;
+
 tcm_ram #(.WORDS(64)) dut
 (
   .i_clk        (clk),
   .i_rst_n      (rst_n),
-  .i_req        (req),
-  .i_we         (we),
+  .i_read       (req && !we),
+  .i_write      (req &&  we),
   .i_be         (be),
   .i_addr       (addr),
   .i_wdata      (wdata),
-  .o_gnt        (gnt),
+  .o_write_gnt  (write_gnt),
   .o_rvalid     (rvalid),
   .o_rdata      (rdata),
   .o_err        (err),

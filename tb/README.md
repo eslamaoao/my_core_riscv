@@ -12,6 +12,7 @@ node tb/run.js
 | `node tb/run.js full` | The same with many more random programs, and all instruction words |
 | `node tb/run.js my.s` | Only your own program, on the RTL and on the HTML page |
 | `node tb/run.js fpu clic` | Only the tests with these words in their name |
+| `node tb/core/latency.js` | No test: measures how long an interrupt takes |
 
 You need [Node.js](https://nodejs.org) and ModelSim or Questa. The free ModelSim Starter Edition is enough. If the script
 does not find it, set its folder first:
@@ -28,6 +29,9 @@ core. `golden_core.js` runs the same page without a browser and writes down what
 
 The random programs jump into nothing, use atomics on the wrong memory, cross the end of words and get interrupts at any
 time. Bits in the memories flip while they run. `random_programs.js` lists all the pieces they are made of.
+
+`core/corner_cases` has short programs for cases that random programs almost never hit: two interrupts close together,
+`MPRV`, and locked memory regions.
 
 If something differs, the message tells where to look. Open the program in the page and go to that cycle:
 

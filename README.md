@@ -201,6 +201,8 @@ system-level timing guarantees.
 | Silicon Area | mm² | TBD | Medium |
 | Active Power | mW | TBD | Medium |
 
+The values measured so far are in [reports/](./reports/README.md).
+
 All timing measurements and guarantees shall identify the
 applicable configuration, execution conditions, memory subsystem,
 and system integration assumptions.

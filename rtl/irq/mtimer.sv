@@ -36,6 +36,7 @@ logic [63:0] mtime;
 logic [63:0] mtimecmp;
 logic [63:0] mtime_now;                // after a write in this cycle
 logic [63:0] mtimecmp_now;
+logic [63:0] mtime_next;
 logic        write;
 logic [2:0]  lane;                     // first byte lane of the register half
 
@@ -57,21 +58,25 @@ always_comb
    end
  end
 
+assign mtime_next = mtime_now + 64'd1;
+
+// The compare uses the values of the next cycle. So the interrupt comes straight out of
+// a flip-flop, and still in the cycle in which mtime reaches mtimecmp.
 always_ff @(posedge i_clk or negedge i_rst_n)
  begin
   if (!i_rst_n)
    begin
     mtime    <= 64'd0;
     mtimecmp <= 64'h0000_0000_FFFF_FFFF;
+    o_irq    <= 1'b0;
    end
   else
    begin
-    mtime    <= mtime_now + 64'd1;
+    mtime    <= mtime_next;
     mtimecmp <= mtimecmp_now;
+    o_irq    <= (mtime_next >= mtimecmp_now);
    end
  end
-
-assign o_irq = (mtime >= mtimecmp);
 
 always_comb
  begin

@@ -44,8 +44,8 @@ logic       pmp_ok_1;
 logic       pmp_ok_2;
 logic       read_only;
 logic       atomic_ok;                 // atomics work in this memory
-logic       fault_1;                   // the first word is the problem
-logic       fault_2;                   // the second word is the problem
+logic [7:0] broken;                    // the rules, 1 = broken
+logic       second_is_bad;             // the second word is the problem, not the first
 
 // -----------------------------------------------------------------------------
 // 1. One or two words
@@ -80,8 +80,8 @@ assign o_be_1      = be_both[3:0];
 assign o_be_2      = be_both[7:4];
 assign o_two_words = (o_be_2 != 4'b0000) && !i_req.atomic;
 
-assign o_addr_1    = {i_req.addr[31:2], 2'b00};
-assign o_addr_2    = {i_req.addr[31:2] + 30'd1, 2'b00};
+assign o_addr_1    = {i_req.addr[31:2],        2'b00};
+assign o_addr_2    = {i_req.addr_plus_4[31:2], 2'b00};
 
 // -----------------------------------------------------------------------------
 // 2. Region rules: is there a memory, and can it do this?
@@ -119,39 +119,33 @@ pmp_checker u_pmp_2
 );
 
 // -----------------------------------------------------------------------------
-// 4. The exception, most important reason first
+// 4. Is a rule broken? The most important one is first.
 // -----------------------------------------------------------------------------
 
-always_comb
- begin
-  fault_1 = 1'b0;
-  fault_2 = 1'b0;
+assign broken[0] = (region_1 == REGION_NONE);
+assign broken[1] = o_two_words && (region_2 == REGION_NONE);      // the second word
+assign broken[2] = o_two_words && (region_2 != region_1);
+assign broken[3] = (region_1 == REGION_PERIPH) && misaligned;
+assign broken[4] = i_req.write && read_only;
+assign broken[5] = i_req.atomic && !atomic_ok;
+assign broken[6] = !pmp_ok_1;
+assign broken[7] = o_two_words && !pmp_ok_2;                      // the second word
 
-  if (region_1 == REGION_NONE)                            fault_1 = 1'b1;
-  else if (o_two_words && (region_2 == REGION_NONE))      fault_2 = 1'b1;
-  else if (o_two_words && (region_2 != region_1))         fault_1 = 1'b1;
-  else if ((region_1 == REGION_PERIPH) && misaligned)     fault_1 = 1'b1;
-  else if (i_req.write && read_only)                      fault_1 = 1'b1;
-  else if (i_req.atomic && !atomic_ok)                    fault_1 = 1'b1;
-  else if (!pmp_ok_1)                                     fault_1 = 1'b1;
-  else if (o_two_words && !pmp_ok_2)                      fault_2 = 1'b1;
- end
+// mtval is the address of the second word if the first one is fine
+assign second_is_bad = (broken[1] && !broken[0]) || (broken[7] && (broken[6:0] == '0));
 
 always_comb
  begin
-  o_exc = NO_EXCEPTION;
+  o_exc.valid = i_req.valid && ((broken != '0) || (i_req.atomic && misaligned));
+  o_exc.tval  = second_is_bad ? o_addr_2 : i_req.addr;
 
-  if (i_req.valid && i_req.atomic && misaligned)
+  if (i_req.atomic && misaligned)
    begin
-    o_exc.valid = 1'b1;
     o_exc.cause = i_req.write ? EXC_STORE_MISALIGNED : EXC_LOAD_MISALIGNED;
-    o_exc.tval  = i_req.addr;
    end
-  else if (i_req.valid && (fault_1 || fault_2))
+  else
    begin
-    o_exc.valid = 1'b1;
     o_exc.cause = i_req.write ? EXC_STORE_ACCESS_FAULT : EXC_LOAD_ACCESS_FAULT;
-    o_exc.tval  = fault_2 ? o_addr_2 : i_req.addr;
    end
  end
 

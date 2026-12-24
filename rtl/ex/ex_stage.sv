@@ -8,14 +8,15 @@
 // already replaced old register values, so there are no forwarding muxes here.
 //
 //              +----------------+
-//          +-->| ex_alu         |---------+--> address, to the load/store unit
-//          |   +----------------+         |
-//          |   +----------------+         v
-//          +-->| ex_multiplier  |-----> +-----+  ex_result    +--------+
+//          +-->| rs1 + offset   |--> address, to the load/store unit
+//          |   +----------------+
+//          |   +----------------+
+//          +-->| ex_alu         |-----> +-----+
+//          |   | ex_multiplier  |-----> |     |  ex_result    +--------+
 //          |   | ex_divider     |-----> | mux |------+------->| EX/MEM |--> MEM
-//  ID/EX --+-->| ex_fpu         |-----> +-----+      |        +--------+
-//          |   +----------------+         ^          |
-//          |   CSR file: old value -------+          +--> back to ID (forwarding)
+//  ID/EX --+-->| ex_fpu         |-----> |     |      |        +--------+
+//          |   | old CSR value  |-----> +-----+      |
+//          |   +----------------+                    +--> back to ID (forwarding)
 //          |   +----------------+
 //          +-->| ex_branch_unit |--> redirect, to the controller and IF
 //              +----------------+
@@ -263,10 +264,13 @@ assign o_pmp_write     = o_csr_req.we && csr_is_pmp(ctrl.csr_addr);
 // -----------------------------------------------------------------------------
 // 6. Request to the load/store unit (EX spec 6.4)
 // -----------------------------------------------------------------------------
-// The ALU adds rs1 and the offset. An atomic has no offset: ID sends 0.
+// The address is rs1 + offset, like the result of the ALU. An atomic has no offset: ID
+// sends 0. The address has its own adders, because the way through the ALU is longer, and
+// the protection check still comes after it.
 
 assign o_lsu_req.valid       = real_instr && (ctrl.mem_read || ctrl.mem_write || ctrl.amo_en);
-assign o_lsu_req.addr        = alu_result;
+assign o_lsu_req.addr        = i_id_ex.rs1_data + i_id_ex.imm;
+assign o_lsu_req.addr_plus_4 = add_3(i_id_ex.rs1_data, i_id_ex.imm, 32'd4);
 assign o_lsu_req.wdata       = i_id_ex.rs2_data;
 assign o_lsu_req.read        = ctrl.mem_read  || (ctrl.amo_en && (ctrl.amo_op != AMO_SC));
 assign o_lsu_req.write       = ctrl.mem_write || (ctrl.amo_en && (ctrl.amo_op != AMO_LR));

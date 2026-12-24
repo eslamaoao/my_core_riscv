@@ -13,8 +13,8 @@
 //   machine mode      always allowed, unless the    allowed
 //                     region is locked
 //
-// IF has one of these for instruction fetches. The load/store unit has two,
-// because an access that crosses a word has two addresses.
+// IF has two of these: one for the target of a redirect, one for the next word. The
+// load/store unit also has two, because an access that crosses a word has two addresses.
 // -----------------------------------------------------------------------------
 
 module pmp_checker
@@ -44,31 +44,33 @@ assign word = {2'b00, i_addr[31:2]};
 // 1. Which regions hold the address?
 // -----------------------------------------------------------------------------
 
-function automatic logic in_region
-(
-  input pmp_mode_e   mode,
-  input logic [31:0] word,
-  input logic [31:0] bottom,           // PMP_TOR: where the region starts
-  input logic [31:0] top               // the address register of the region
-);
-  logic [31:0] ignore;                 // PMP_NAPOT: address bits inside the region
+// A PMP_TOR region starts at the address of the region before it (the first one at 0) and
+// ends at its own address. So one compare with each address is enough for both ends.
 
-  ignore = top ^ (top + 32'd1);
-
-  unique case (mode)
-   PMP_TOR   : in_region = (word >= bottom) && (word < top);
-   PMP_NA4   : in_region = (word == top);
-   PMP_NAPOT : in_region = ((word | ignore) == (top | ignore));
-   default   : in_region = 1'b0;
-  endcase
-endfunction
+logic [PMP_REGIONS-1:0] below;         // word < address of the region
+logic [PMP_REGIONS-1:0] same_block;    // PMP_NAPOT: only bits inside the region differ
+logic [31:0]            ignore;        // these bits
 
 always_comb
  begin
   for (int i = 0; i < PMP_REGIONS; i++)
    begin
-    match[i] = in_region(i_pmp.cfg[i].mode, word,
-                         (i == 0) ? 32'd0 : i_pmp.addr[(i == 0) ? 0 : i-1], i_pmp.addr[i]);
+    ignore        = i_pmp.addr[i] ^ (i_pmp.addr[i] + 32'd1);
+    below[i]      = (word < i_pmp.addr[i]);
+    same_block[i] = ((word | ignore) == (i_pmp.addr[i] | ignore));
+   end
+ end
+
+always_comb
+ begin
+  for (int i = 0; i < PMP_REGIONS; i++)
+   begin
+    unique case (i_pmp.cfg[i].mode)
+     PMP_TOR   : match[i] = below[i] && ((i == 0) || !below[(i == 0) ? 0 : i-1]);
+     PMP_NA4   : match[i] = (word == i_pmp.addr[i]);
+     PMP_NAPOT : match[i] = same_block[i];
+     default   : match[i] = 1'b0;
+    endcase
    end
  end
 

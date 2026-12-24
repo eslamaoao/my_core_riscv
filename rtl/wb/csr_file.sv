@@ -258,11 +258,24 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
  end
 
+// The reset value of mtvec comes from outside, so it is not a constant. It is loaded
+// with the clock while the reset is active. An asynchronous load would need latches.
+always_ff @(posedge i_clk)
+ begin
+  if (!i_rst_n)
+   begin
+    mtvec <= i_mtvec_reset[31:6];
+   end
+  else if (we && (addr == CSR_MTVEC))
+   begin
+    mtvec <= new_value[31:6];
+   end
+ end
+
 always_ff @(posedge i_clk or negedge i_rst_n)
  begin
   if (!i_rst_n)
    begin
-    mtvec      <= i_mtvec_reset[31:6];
     mtvt       <= '0;
     mscratch   <= '0;
     mintthresh <= '0;
@@ -270,7 +283,6 @@ always_ff @(posedge i_clk or negedge i_rst_n)
   else if (we)
    begin
     case (addr)
-     CSR_MTVEC      : mtvec      <= new_value[31:6];
      CSR_MTVT       : mtvt       <= new_value[31:6];
      CSR_MSCRATCH   : mscratch   <= new_value;
      CSR_MINTTHRESH : mintthresh <= new_value[7:0];

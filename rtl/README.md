@@ -62,6 +62,8 @@ SystemVerilog, for FPGA and ASIC synthesis. Compile order: [`rv_rt.f`](rv_rt.f).
 | | `pmp_checker` | Memory protection | IF 7 |
 | | `ram_1rw` | Plain memory. Replace its inside with a macro for a chip | |
 
+The packages `if_pkg`, `id_pkg`, `fpu_pkg` and `wb_pkg` have the types and constants that only their own stage uses.
+
 ## Settings of `rv_rt_top`
 
 | Parameter | Default | Meaning |
@@ -81,4 +83,5 @@ The defaults are the numbers of the specs and of the core explorer.
 - Ports are lower case: `i_` for inputs, `o_` for outputs.
 - A state machine has three `always` blocks: state transition, next state, outputs.
 - A bubble only clears the bits that can do something. Data bits do not matter then.
-- One clock, one reset: active low, asserted at any time, released with the clock.
+- One clock, one reset: active low, asserted at any time, released with the clock. Only the first PC and the first `mtvec`
+  are loaded with the clock during reset, because their values come from outside the core.

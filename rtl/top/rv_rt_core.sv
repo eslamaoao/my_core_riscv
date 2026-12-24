@@ -32,7 +32,8 @@ module rv_rt_core
 )
 (
   input  logic        i_clk,
-  input  logic        i_rst_n,         // active low, released synchronously
+  input  logic        i_rst_n,         // active low, for 2 clock cycles or more,
+                                       // released synchronously
 
   // Fixed values
   input  logic [31:0] i_boot_addr,     // first address after reset

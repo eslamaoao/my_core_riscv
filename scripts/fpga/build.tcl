@@ -11,18 +11,26 @@
 # Example with more pipeline registers, and another folder for the reports:
 #   ... -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 3 OUT build/fpga_more
 #
+# FLATTEN none keeps all module boundaries. This is faster and the reports are easier to
+# read, but Vivado can not optimize from one module into the next.
+#
 # rv_rt_top is a block inside a chip, so it is built "out of context": without pins.
 # The reports are in build/fpga.
 # -----------------------------------------------------------------------------
 
-set part [expr {$argc > 0 ? [lindex $argv 0] : "xc7a100tcsg324-1"}]
-set out  build/fpga
+set part    [expr {$argc > 0 ? [lindex $argv 0] : "xc7a100tcsg324-1"}]
+set out     build/fpga
+set flatten rebuilt
 
 # Settings are pairs: a name and a value. "NAME=2" also works. Windows often splits it
 # into two words anyway.
 set generics {}
 foreach {name value} [split [string map {= " "} [join [lrange $argv 1 end]]]] {
-  if {$name eq "OUT"} { set out $value } else { lappend generics -generic $name=$value }
+  switch $name {
+    OUT     { set out $value }
+    FLATTEN { set flatten $value }
+    default { lappend generics -generic $name=$value }
+  }
 }
 file mkdir $out
 set_param general.maxThreads 4
@@ -39,7 +47,8 @@ close $list
 read_verilog -sv $files
 read_xdc constraints/rv_rt_top.xdc
 
-eval synth_design -top rv_rt_top -part $part -mode out_of_context $generics
+eval synth_design -top rv_rt_top -part $part -mode out_of_context \
+                  -flatten_hierarchy $flatten $generics
 report_utilization    -file $out/area_synth.rpt -hierarchical -hierarchical_depth 4
 report_timing_summary -file $out/timing_synth.rpt -max_paths 10
 write_checkpoint -force $out/synth.dcp

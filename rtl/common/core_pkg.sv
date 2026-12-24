@@ -434,6 +434,7 @@ typedef struct packed
 {
   logic        valid;                // a real memory instruction, without exception
   logic [31:0] addr;                 // rs1 + offset
+  logic [31:0] addr_plus_4;          // for the second word, if there is one
   logic [31:0] wdata;                // rs2
   logic        read;                 // loads, LR and AMO
   logic        write;                // stores, SC and AMO
@@ -442,6 +443,17 @@ typedef struct packed
   logic        atomic;               // LR, SC or AMO
   amo_op_e     amo_op;
 } lsu_req_t;
+
+// a + b + c, almost as fast as a + b. The first step turns the three numbers into two. It
+// works on every bit alone, so only one long carry is left.
+function automatic logic [31:0] add_3(input logic [31:0] a, input logic [31:0] b, input logic [31:0] c);
+  logic [31:0] sum;
+  logic [31:0] carry;
+
+  sum   = a ^ b ^ c;
+  carry = (a & b) | (a & c) | (b & c);
+  add_3 = sum + {carry[30:0], 1'b0};
+endfunction
 
 // =============================================================================
 // 9. CSR access from EX (EX spec 3.8)

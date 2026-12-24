@@ -124,9 +124,10 @@ assign new_fault   = want && !legal && (open_now == 2'd0);
 // 4. An answer arrives
 // -----------------------------------------------------------------------------
 
+// All open requests went to the same memory (rule 2), so it is known who answers.
 assign answer      = (i_itcm_rvalid || i_cache_rvalid) && !jump;
-assign answer_data = i_itcm_rvalid ? i_itcm_rdata : i_cache_rdata;
-assign answer_err  = i_itcm_rvalid ? i_itcm_err   : i_cache_err;
+assign answer_data = open_in_flash ? i_cache_rdata : i_itcm_rdata;
+assign answer_err  = open_in_flash ? i_cache_err   : i_itcm_err;
 
 always_comb
  begin
@@ -147,7 +148,7 @@ always_comb
    begin
     o_push            = 1'b1;
     o_push_word.fault = 1'b1;
-    o_push_word.cause = i_itcm_rvalid ? FLT_ITCM : FLT_FLASH;
+    o_push_word.cause = open_in_flash ? FLT_FLASH : FLT_ITCM;
     o_push_word.vec   = i_reads_table;
    end
   else if (answer && !i_reads_table)

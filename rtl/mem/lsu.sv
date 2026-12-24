@@ -98,7 +98,7 @@ logic [31:0] store_data;
 logic        is_lr;
 logic        is_sc;
 logic        is_amo;                   // read and write in one instruction
-logic        sc_ok;
+logic        sc_blocked;               // no reservation: it must not write
 logic        sc_fails;
 logic        start;
 logic        send_first;
@@ -144,9 +144,19 @@ assign is_sc    = i_req.atomic && (i_req.amo_op == AMO_SC);
 assign is_amo   = i_req.atomic && !is_lr && !is_sc;
 
 // An SC directly behind its LR is in EX while the answer of the LR arrives.
-assign sc_ok    = (tracker.is_lr && answer_ok) ? (tracker.addr[31:2] == addr_1[31:2])
-                                               : (reserved && (reserved_word == addr_1[31:2]));
-assign sc_fails = i_req.valid && is_sc && !o_exc.valid && !sc_ok;
+always_comb
+ begin
+  if (tracker.is_lr && answer_ok)
+   begin
+    sc_blocked = is_sc && (tracker.addr[31:2] != addr_1[31:2]);
+   end
+  else
+   begin
+    sc_blocked = is_sc && !(reserved && (reserved_word == addr_1[31:2]));
+   end
+ end
+
+assign sc_fails = i_req.valid && !o_exc.valid && sc_blocked;
 
 // -----------------------------------------------------------------------------
 // 3. Send the requests
@@ -154,7 +164,7 @@ assign sc_fails = i_req.valid && is_sc && !o_exc.valid && !sc_ok;
 // Start only when nothing older can go wrong any more: no older instruction traps,
 // and its memory answer is here without an error.
 
-assign start = i_req.valid && !o_exc.valid && !sc_fails && !i_ex_kill && !i_ex_flush &&
+assign start = i_req.valid && !o_exc.valid && !sc_blocked && !i_ex_kill && !i_ex_flush &&
                (!open || answer_ok);
 
 lsu_request_fsm u_request_fsm

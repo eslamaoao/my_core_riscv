@@ -229,9 +229,10 @@ always_comb
 // output logic
 always_comb
  begin
-  // RUN: branches, jumps and FENCE.I go to IF in the same cycle
+  // RUN: branches, jumps and FENCE.I go to IF in the same cycle. The valid bit comes
+  // late, and the address does not wait for it.
   o_redirect_valid = i_ex_redirect_valid || i_ex_fence_i;
-  o_redirect_pc    = i_ex_fence_i ? i_id_ex.pc_link : i_ex_redirect_pc;
+  o_redirect_pc    = i_id_ex.ctrl.fence_i ? i_id_ex.pc_link : i_ex_redirect_pc;
   o_redirect_vec   = 1'b0;
   o_fetch_enable   = 1'b1;
   o_core_sleep     = 1'b0;

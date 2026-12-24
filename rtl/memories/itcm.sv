@@ -50,13 +50,15 @@ localparam int unsigned ROM_BITS   = $clog2(ROM_WORDS);
 // Who uses the port in this cycle?
 // -----------------------------------------------------------------------------
 
-logic        req;
+logic        read;
+logic        write;
 logic        rom_sel;
 logic [31:0] addr;
 
 assign o_if_gnt = !i_lsu_req.req;
 
-assign req      = i_lsu_req.req || i_if_req;
+assign read     = i_lsu_req.req ? !i_lsu_req.we  : i_if_req;
+assign write    = i_lsu_req.req && i_lsu_req.we;
 assign rom_sel  = i_lsu_req.req ? i_lsu_rom_sel  : i_if_rom_sel;
 assign addr     = i_lsu_req.req ? i_lsu_req.addr : i_if_addr;
 
@@ -64,8 +66,7 @@ assign addr     = i_lsu_req.req ? i_lsu_req.addr : i_if_addr;
 // The two memories
 // -----------------------------------------------------------------------------
 
-logic                 ram_gnt;
-logic                 ram_rvalid;
+logic                 ram_write_gnt;
 logic [31:0]          ram_rdata;
 logic                 ram_err;
 logic [ITCM_BITS-1:0] ram_error_addr;
@@ -75,13 +76,13 @@ tcm_ram #(.WORDS(ITCM_WORDS)) u_ram
 (
   .i_clk        (i_clk),
   .i_rst_n      (i_rst_n),
-  .i_req        (req && !rom_sel),
-  .i_we         (i_lsu_req.req && i_lsu_req.we),
+  .i_read       (read  && !rom_sel),
+  .i_write      (write && !rom_sel),
   .i_be         (i_lsu_req.be),
   .i_addr       (addr[2 +: ITCM_BITS]),
   .i_wdata      (i_lsu_req.wdata),
-  .o_gnt        (ram_gnt),
-  .o_rvalid     (ram_rvalid),
+  .o_write_gnt  (ram_write_gnt),
+  .o_rvalid     (),                    // for_lsu and for_if below also cover the ROM
   .o_rdata      (ram_rdata),
   .o_err        (ram_err),
   .o_corrected  (o_ecc_corrected),
@@ -92,7 +93,7 @@ tcm_ram #(.WORDS(ITCM_WORDS)) u_ram
 boot_rom #(.WORDS(ROM_WORDS), .INIT_FILE(ROM_FILE)) u_rom
 (
   .i_clk   (i_clk),
-  .i_en    (req && rom_sel),
+  .i_en    (read && rom_sel),
   .i_addr  (addr[2 +: ROM_BITS]),
   .o_rdata (rom_rdata)
 );
@@ -123,7 +124,7 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
  end
 
-assign o_lsu_rsp.gnt    = ram_gnt || i_lsu_rom_sel;
+assign o_lsu_rsp.gnt    = !i_lsu_req.we || ram_write_gnt;
 assign o_lsu_rsp.rvalid = for_lsu;
 assign o_lsu_rsp.rdata  = from_rom ? rom_rdata : ram_rdata;
 assign o_lsu_rsp.err    = ram_err && !from_rom;

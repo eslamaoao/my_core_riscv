@@ -48,13 +48,15 @@ module if_aligner
   output logic [31:0]  o_pc,
   output logic [31:0]  o_instr,         // as fetched. 16-bit: in the lower half
   output logic         o_is_compressed,
-  output logic         o_fault,
+  output logic         o_fault,         // there is no instruction, the fetch failed
   output fault_cause_e o_fault_cause,
   output logic [31:0]  o_fault_addr,
   output logic         o_fault_vec
 );
 
 logic [31:0] pc;
+logic [31:0] pc_plus_2;
+logic [31:0] pc_plus_4;
 logic        stopped;                  // a fault was delivered
 logic        jump;
 logic        upper;                    // the instruction starts in the upper half
@@ -90,16 +92,12 @@ assign o_pc            = pc;
 assign o_fault         = fault_first || fault_second;
 assign o_fault_cause   = fault_first ? i_first.cause : i_second.cause;
 assign o_fault_vec     = fault_first ? i_first.vec   : i_second.vec;
-assign o_fault_addr    = fault_first ? pc : (pc + 32'd2);
-assign o_is_compressed = !is_long && !o_fault;
+assign o_fault_addr    = fault_first ? pc : pc_plus_2;
+assign o_is_compressed = !is_long;
 
 always_comb
  begin
-  if (o_fault)
-   begin
-    o_instr = 32'd0;
-   end
-  else if (!is_long)
+  if (!is_long)
    begin
     o_instr = {16'd0, half};
    end
@@ -117,7 +115,11 @@ assign advance = o_valid && !i_stall;
 assign uses_up = o_fault || upper || is_long;
 assign o_pop   = advance && uses_up;
 
-always_ff @(posedge i_clk or negedge i_rst_n)
+assign pc_plus_2 = pc + 32'd2;
+assign pc_plus_4 = pc + 32'd4;
+
+// The boot address is loaded with the clock during reset, see if_next_addr.sv.
+always_ff @(posedge i_clk)
  begin
   if (!i_rst_n)
    begin
@@ -133,7 +135,7 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
   else if (advance && !o_fault)
    begin
-    pc <= pc + (is_long ? 32'd4 : 32'd2);
+    pc <= is_long ? pc_plus_4 : pc_plus_2;
    end
  end
 

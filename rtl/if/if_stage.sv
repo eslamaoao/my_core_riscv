@@ -69,6 +69,7 @@ module if_stage
 
 // B1
 logic [31:0]  fetch_addr;
+logic [31:0]  next_addr;               // the same, if there were no redirect
 logic         reads_table;
 logic         handler_valid;
 logic [31:0]  handler_pc;
@@ -77,6 +78,8 @@ logic [31:0]  handler_pc;
 logic         in_rom;
 logic         in_itcm;
 logic         in_flash;
+logic         redirect_allowed;
+logic         next_allowed;
 logic         allowed;
 
 // B4
@@ -134,6 +137,7 @@ if_next_addr u_next_addr                                   // B1
   .i_table_word       (push_word.data),
   .i_table_fault      (table_fault),
   .o_fetch_addr       (fetch_addr),
+  .o_next_addr        (next_addr),
   .o_reads_table      (reads_table),
   .o_handler_valid    (handler_valid),
   .o_handler_pc       (handler_pc)
@@ -147,16 +151,32 @@ if_addr_decoder u_addr_decoder                             // B2
   .o_in_flash (in_flash)
 );
 
-pmp_checker u_pmp                                          // B3
+// B3 is here twice. A redirect comes very late in the cycle, so both possible addresses
+// are checked before it is known, and it only has to choose. One checker behind the
+// choice gives the same answer, but it would be in the slowest path of the whole core.
+pmp_checker u_pmp_redirect                                 // B3
 (
-  .i_addr      (fetch_addr),
+  .i_addr      (i_redirect_pc),
   .i_priv_mode (i_priv_mode),
   .i_pmp       (i_pmp),
   .i_read      (1'b0),
   .i_write     (1'b0),
   .i_exec      (1'b1),
-  .o_allow     (allowed)
+  .o_allow     (redirect_allowed)
 );
+
+pmp_checker u_pmp_next                                     // B3
+(
+  .i_addr      (next_addr),
+  .i_priv_mode (i_priv_mode),
+  .i_pmp       (i_pmp),
+  .i_read      (1'b0),
+  .i_write     (1'b0),
+  .i_exec      (1'b1),
+  .o_allow     (next_allowed)
+);
+
+assign allowed = i_redirect_valid ? redirect_allowed : next_allowed;
 
 if_request_ctrl u_request_ctrl                             // B4
 (
@@ -273,6 +293,9 @@ if_rvc_expander u_rvc_expander                             // B9
 // -----------------------------------------------------------------------------
 // A redirect beats a stall: the waiting instruction is on the wrong path. When
 // valid = 0, the other fields mean nothing.
+//
+// After a failed fetch there is no instruction. The fault comes late in the cycle, so it
+// clears the fields here and does not have to go through the expander.
 
 always_ff @(posedge i_clk or negedge i_rst_n)
  begin
@@ -288,10 +311,10 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    begin
     if_id.valid         <= instr_valid;
     if_id.pc            <= o_if_pc;
-    if_id.instr         <= instr;
-    if_id.instr_orig    <= instr_raw;
-    if_id.is_compressed <= is_compressed;
-    if_id.illegal_c     <= illegal_c;
+    if_id.instr         <= fault ? 32'd0 : instr;
+    if_id.instr_orig    <= fault ? 32'd0 : instr_raw;
+    if_id.is_compressed <= !fault && is_compressed;
+    if_id.illegal_c     <= !fault && illegal_c;
     if_id.fetch_fault   <= fault;
     if_id.fault_addr    <= fault_addr;
     if_id.fault_cause   <= fault_cause;
