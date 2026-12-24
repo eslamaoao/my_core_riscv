@@ -6,3 +6,10 @@ SESSION_HANDOFF_*.md
 
 # Output of the simulation scripts
 build/
+transcript
+*.wlf
+
+# Files that Vivado leaves behind
+.Xil/
+vivado*.jou
+vivado*.log

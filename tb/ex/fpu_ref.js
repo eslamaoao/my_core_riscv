@@ -7,7 +7,7 @@
 // quotient and root is exact until the one rounding step at the end. It shares
 // nothing with the RTL: no window, no normalizer, no bit-by-bit division.
 //
-//   node tb/ex/fpu_ref.js build/ex/fpu.txt 300000        write test vectors
+//   node tb/ex/fpu_ref.js build/ex/fpu.txt 100000 7      100,000 tests, seed 7
 //
 // One line per test:  operation  rounding mode  a  b  c  result  flags   (hex)
 // -----------------------------------------------------------------------------
@@ -197,8 +197,9 @@ function vector(op) {
 
 if (require.main === module) {
   const fs = require('fs'), path = require('path');
-  const [, , file, count = '100000'] = process.argv, hex = (n, w) => (n >>> 0).toString(16).padStart(w, '0');
+  const [, , file, count = '100000', first = '1'] = process.argv, hex = (n, w) => (n >>> 0).toString(16).padStart(w, '0');
   const lines = [];
+  seed = (+first * 2654435761) >>> 0 || 1;
   for (let i = 0; i < +count; i++) {
     const op = i % OPS.length, rm = rnd() % 5, [a, b, c] = vector(op), r = fpu(op, rm, a, b, c);
     lines.push(`${hex(op, 2)} ${rm} ${hex(a, 8)} ${hex(b, 8)} ${hex(c, 8)} ${hex(r.v, 8)} ${hex(r.fl, 2)}`);

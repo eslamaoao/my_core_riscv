@@ -44,31 +44,33 @@ assign word = {2'b00, i_addr[31:2]};
 // 1. Which regions hold the address?
 // -----------------------------------------------------------------------------
 
-generate
-  for (genvar i = 0; i < PMP_REGIONS; i++)
-   begin : g_region
-    logic [31:0] bottom;               // TOR: where the region starts
-    logic [31:0] top;                  // the address register of this region
-    logic [31:0] ignore;               // NAPOT: address bits inside the region
-    logic        hit;
+function automatic logic in_region
+(
+  input pmp_mode_e   mode,
+  input logic [31:0] word,
+  input logic [31:0] bottom,           // PMP_TOR: where the region starts
+  input logic [31:0] top               // the address register of the region
+);
+  logic [31:0] ignore;                 // PMP_NAPOT: address bits inside the region
 
-    assign bottom = (i == 0) ? 32'd0 : i_pmp.addr[(i == 0) ? 0 : i-1];
-    assign top    = i_pmp.addr[i];
-    assign ignore = top ^ (top + 32'd1);
+  ignore = top ^ (top + 32'd1);
 
-    always_comb
-     begin
-      unique case (i_pmp.cfg[i].mode)
-       PMP_TOR   : hit = (word >= bottom) && (word < top);
-       PMP_NA4   : hit = (word == top);
-       PMP_NAPOT : hit = ((word | ignore) == (top | ignore));
-       default   : hit = 1'b0;
-      endcase
-     end
+  unique case (mode)
+   PMP_TOR   : in_region = (word >= bottom) && (word < top);
+   PMP_NA4   : in_region = (word == top);
+   PMP_NAPOT : in_region = ((word | ignore) == (top | ignore));
+   default   : in_region = 1'b0;
+  endcase
+endfunction
 
-    assign match[i] = hit;
+always_comb
+ begin
+  for (int i = 0; i < PMP_REGIONS; i++)
+   begin
+    match[i] = in_region(i_pmp.cfg[i].mode, word,
+                         (i == 0) ? 32'd0 : i_pmp.addr[(i == 0) ? 0 : i-1], i_pmp.addr[i]);
    end
-endgenerate
+ end
 
 // -----------------------------------------------------------------------------
 // 2. The lowest one decides

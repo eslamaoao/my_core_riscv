@@ -146,7 +146,7 @@ start:
   li    x25, 0x40000700
   li    x24, 0x40000E00
   la    x11, table
-  csrw  mtvt, x11
+  csrw  mtvt, ${chance(92) ? 'x11' : pick(['x10', 'x26'])}                     # sometimes there is no table
   la    x31, L0
 ${chance(60) ? '  csrwi mcountinhibit, 0' : ''}
 ${chance(40) ? `  li x12, 0x40002000\n  li x1, ${200 + random(1500)}\n  sw x1, 8(x12)` : ''}

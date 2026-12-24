@@ -48,6 +48,8 @@ module obi_to_ahb
   input  logic        i_hresp          // 1 = error
 );
 
+localparam int unsigned COUNT_BITS   = $clog2(TIMEOUT + 1);
+
 localparam logic [1:0] HTRANS_IDLE   = 2'b00;
 localparam logic [1:0] HTRANS_NONSEQ = 2'b10;
 localparam logic [2:0] SIZE_BYTE     = 3'b000;
@@ -80,7 +82,8 @@ transfer_t   second;
 transfer_t   second_saved;
 logic        two_transfers;
 
-logic [4:0]  waited;                   // cycles since the request was taken
+logic [COUNT_BITS-1:0] waited;         // cycles since the request was taken
+logic        last_cycle;               // of the time that a device gets
 logic        timeout;
 logic        first_error;
 logic        taken;
@@ -143,9 +146,10 @@ always_comb
 // -----------------------------------------------------------------------------
 
 // The next address can go out while the data of the last transfer arrives.
-assign o_rsp.gnt = i_hready && (current_state != FIRST_HALF);
-assign taken     = i_req.req && o_rsp.gnt;
-assign timeout   = (waited == 5'(TIMEOUT)) && !i_hready;
+assign o_rsp.gnt  = i_hready && (current_state != FIRST_HALF);
+assign taken      = i_req.req && o_rsp.gnt;
+assign last_cycle = (waited == TIMEOUT);
+assign timeout    = last_cycle && !i_hready;
 
 // state transition
 always_ff @(posedge i_clk or negedge i_rst_n)
@@ -224,22 +228,22 @@ always_ff @(posedge i_clk or negedge i_rst_n)
  begin
   if (!i_rst_n)
    begin
-    waited       <= 5'd0;
+    waited       <= '0;
     first_error  <= 1'b0;
     second_saved <= '0;
     o_hwdata     <= '0;
    end
   else if (taken)
    begin
-    waited       <= 5'd0;
+    waited       <= '0;
     first_error  <= 1'b0;
     second_saved <= second;
     o_hwdata     <= i_req.wdata;
    end
   else
    begin
-    if (waited != 5'(TIMEOUT))                      waited      <= waited + 5'd1;
-    if ((current_state == FIRST_HALF) && i_hready)  first_error <= i_hresp;
+    if (!last_cycle)                               waited      <= waited + 1'b1;
+    if ((current_state == FIRST_HALF) && i_hready) first_error <= i_hresp;
    end
  end
 

@@ -15,6 +15,8 @@
 //   node tb/core/golden_core.js build/core/random.txt random 3 30    30 random programs,
 //                                                                    seed 3
 //   node tb/core/golden_core.js build/core/mine.txt my.s             your own program
+//                                                                    (several files are
+//                                                                    put together)
 //
 // Settings of the page can be added at the end, for example mulLat=2 fpuLat=2
 // fdivCycles=16 for a core with more pipeline registers.
@@ -346,8 +348,10 @@ if (!what) {
     runProgram(name, readSource(name, source, {...cfg, ...settings}, events), 4000);
   });
 } else {
-  runProgram(path.basename(what), readSource(what, fs.readFileSync(what, 'utf8'), settings), 100000);
-  done = what;
+  const files  = args.filter(name => name.endsWith('.s'));
+  const source = files.map(name => fs.readFileSync(name, 'utf8')).join('\n');
+  done = files.map(name => path.basename(name)).join(' + ');
+  runProgram(done, readSource(done, source, settings), 100000);
 }
 
 lines.push('END');

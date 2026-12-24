@@ -28,16 +28,18 @@ module clic
   parameter int unsigned SOURCES = 64
 )
 (
-  input  logic               i_clk,    // not gated: it must wake the core
+  input  logic               i_clk,        // not gated: it must wake the core
   input  logic               i_rst_n,
 
   // Interrupt lines
-  input  logic [SOURCES-1:0] i_lines,  // line 7 is not used
+  input  logic [SOURCES-1:0] i_lines,      // line 7 is not used
   input  logic               i_timer,
 
   // Trap unit
-  output irq_t               o_irq,    // the most urgent one
-  input  logic               i_ack,    // this one is taken now
+  input  logic [7:0]         i_threshold,  // only higher levels may interrupt now
+  output logic               o_above,      // one that waits is above the threshold
+  output irq_t               o_irq,        // the most urgent one
+  input  logic               i_ack,        // this one is taken now
   input  logic [5:0]         i_ack_id,
 
   // Registers, over APB
@@ -53,14 +55,12 @@ module clic
 
 localparam int unsigned TIMER_ID = 7;
 
-// The settings of one source, as in bits 31:8 of its register
+// The settings of one source
 typedef struct packed
 {
   logic [7:0]  level;
-  logic [5:0]  zero;
   logic        edge_triggered;
   logic        shv;
-  logic [6:0]  zero_2;
   logic        ie;
 } settings_t;
 
@@ -115,7 +115,16 @@ logic [31:0] new_value;
 
 assign id       = i_paddr[7:2];
 assign write    = i_psel && i_penable && i_pwrite;
-assign register = {settings[id], 7'd0, pending[id]};
+
+always_comb
+ begin
+  register        = 32'd0;
+  register[31:24] = settings[id].level;
+  register[17]    = settings[id].edge_triggered;
+  register[16]    = settings[id].shv;
+  register[8]     = settings[id].ie;
+  register[0]     = pending[id];
+ end
 
 always_comb
  begin
@@ -199,6 +208,21 @@ generate
      end
    end
 endgenerate
+
+// Is it urgent enough? The answer is the same as "level of the winner > threshold", but
+// it does not have to wait for the end of the tournament. It decides in the same cycle
+// what the whole pipeline does.
+logic [SOURCES-1:0] above;
+
+always_comb
+ begin
+  for (int i = 0; i < SOURCES; i++)
+   begin
+    above[i] = pending[i] && settings[i].ie && (settings[i].level > i_threshold);
+   end
+ end
+
+assign o_above     = |above;
 
 assign o_irq.valid = player[ROUNDS][0].valid;
 assign o_irq.level = player[ROUNDS][0].level;

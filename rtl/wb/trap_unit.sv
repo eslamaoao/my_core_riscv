@@ -34,7 +34,9 @@ module trap_unit
   output trap_update_t o_update,
 
   // Interrupt controller
-  input  irq_t         i_irq,
+  output logic [7:0]   o_threshold,    // only higher levels may interrupt now
+  input  logic         i_irq_above,    // one that waits is above the threshold
+  input  irq_t         i_irq,          // the most urgent one
   output logic         o_irq_ack,      // this interrupt is taken now
   output logic [5:0]   o_irq_id,
 
@@ -53,7 +55,6 @@ module trap_unit
   output logic         o_target_vec    // the target is an entry of the handler table
 );
 
-logic [7:0]  threshold;
 irq_t        accepted;                 // the interrupt that is being entered
 logic [31:0] trap_handler;
 exc_cause_e  cause;
@@ -86,19 +87,19 @@ always_comb
  begin
   if (i_priv_mode != PRIV_M)
    begin
-    threshold = 8'd0;
+    o_threshold = 8'd0;
    end
   else if (i_csrs.mintthresh > i_csrs.active_level)
    begin
-    threshold = i_csrs.mintthresh;
+    o_threshold = i_csrs.mintthresh;
    end
   else
    begin
-    threshold = i_csrs.active_level;
+    o_threshold = i_csrs.active_level;
    end
  end
 
-assign o_irq_wake    = i_irq.valid && (i_irq.level > threshold);
+assign o_irq_wake    = i_irq_above;
 assign o_irq_pending = o_irq_wake && ((i_priv_mode != PRIV_M) || i_csrs.mie);
 
 always_ff @(posedge i_clk or negedge i_rst_n)

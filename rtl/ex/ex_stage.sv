@@ -45,7 +45,7 @@ module ex_stage
   output logic        o_ex_busy,       // it is not finished yet
 
   // From the pipeline controller
-  input  logic        i_ex_stall,      // the instruction cannot leave EX: memory is busy
+  input  logic        i_mem_waits,     // the instruction in MEM waits: nothing moves
   input  logic        i_ex_flush,      // throw it away: a trap or an interrupt is taken
   input  logic        i_ex_kill,       // an older instruction traps: do nothing
   input  logic        i_id_ex_hold,    // the same instruction stays in EX
@@ -79,7 +79,8 @@ ctrl_t       ctrl;
 logic [5:0]  cycle;                    // cycles it has already been in EX
 logic [5:0]  last_cycle;               // cycle in which its result is ready
 logic        real_instr;               // a real instruction that does not trap
-logic        leaves_ex;                // it goes to MEM at the end of this cycle
+logic        leaves_ex;                // it goes to MEM at the end of this cycle, if it
+                                       // is not a memory instruction
 
 // Operands and results
 logic [31:0] alu_a;
@@ -150,8 +151,12 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
  end
 
-// Everything that changes something outside EX happens only in this cycle.
-assign leaves_ex = real_instr && !o_ex_busy && !i_ex_stall && !i_ex_flush && !i_ex_kill;
+// Branches, CSR writes and flags change something outside EX, and only in this cycle.
+// A load or store can also be held because the memory does not take its request. That
+// is left out here on purpose: these instructions never use memory. Otherwise the long
+// path "address, protection check, request" would end in the even longer path "redirect,
+// protection check, instruction memory".
+assign leaves_ex = real_instr && !o_ex_busy && !i_mem_waits && !i_ex_flush && !i_ex_kill;
 
 // -----------------------------------------------------------------------------
 // 2. ALU

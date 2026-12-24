@@ -22,8 +22,11 @@ module boot_rom
 
 logic [31:0] mem [0:WORDS-1];
 
+// The words after the program are 0. That is an illegal instruction, so a program that
+// runs too far traps.
 initial
  begin
+  for (int i = 0; i < WORDS; i++) mem[i] = 32'd0;
   if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
  end
 

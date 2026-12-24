@@ -112,6 +112,8 @@ data_req_t   bus_req;
 data_rsp_t   bus_rsp;
 
 // Interrupts
+logic [7:0]  threshold;
+logic        irq_above;
 irq_t        irq;
 logic        irq_ack;
 logic [5:0]  irq_id;
@@ -155,6 +157,8 @@ u_core
   .i_refill_err    (i_refill_err),
   .o_data_req      (data_req),
   .i_data_rsp      (data_rsp),
+  .o_threshold     (threshold),
+  .i_irq_above     (irq_above),
   .i_irq           (irq),
   .o_irq_ack       (irq_ack),
   .o_irq_id        (irq_id),
@@ -238,21 +242,23 @@ obi_to_ahb #(.TIMEOUT(BUS_TIMEOUT)) u_bridge
 
 clic u_clic
 (
-  .i_clk     (i_clk),
-  .i_rst_n   (i_rst_n),
-  .i_lines   (i_irq_lines),
-  .i_timer   (timer_irq),
-  .o_irq     (irq),
-  .i_ack     (irq_ack),
-  .i_ack_id  (irq_id),
-  .i_psel    (i_psel_clic),
-  .i_penable (i_penable),
-  .i_pwrite  (i_pwrite),
-  .i_paddr   (i_paddr),
-  .i_pstrb   (i_pstrb),
-  .i_pwdata  (i_pwdata),
-  .o_prdata  (clic_prdata),
-  .o_pready  (clic_pready)
+  .i_clk       (i_clk),
+  .i_rst_n     (i_rst_n),
+  .i_lines     (i_irq_lines),
+  .i_timer     (timer_irq),
+  .i_threshold (threshold),
+  .o_above     (irq_above),
+  .o_irq       (irq),
+  .i_ack       (irq_ack),
+  .i_ack_id    (irq_id),
+  .i_psel      (i_psel_clic),
+  .i_penable   (i_penable),
+  .i_pwrite    (i_pwrite),
+  .i_paddr     (i_paddr),
+  .i_pstrb     (i_pstrb),
+  .i_pwdata    (i_pwdata),
+  .o_prdata    (clic_prdata),
+  .o_pready    (clic_pready)
 );
 
 mtimer u_mtimer

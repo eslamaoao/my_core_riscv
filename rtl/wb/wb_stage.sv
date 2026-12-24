@@ -38,6 +38,8 @@ module wb_stage
   input  logic        i_fflags_we,
 
   // Interrupt controller
+  output logic [7:0]  o_threshold,
+  input  logic        i_irq_above,
   input  irq_t        i_irq,
   output logic        o_irq_ack,
   output logic [5:0]  o_irq_id,
@@ -89,6 +91,8 @@ trap_unit u_trap_unit
   .i_priv_mode   (o_priv_mode),
   .i_csrs        (trap_csrs),
   .o_update      (update),
+  .o_threshold   (o_threshold),
+  .i_irq_above   (i_irq_above),
   .i_irq         (i_irq),
   .o_irq_ack     (o_irq_ack),
   .o_irq_id      (o_irq_id),

@@ -120,6 +120,10 @@ dut
   .o_core_sleep         (core_sleep)
 );
 
+// Rules that must hold in every cycle, see the two files
+bind id_stage   id_stage_sva u_sva (.*);
+bind rv_rt_core rv_rt_sva    u_sva (.*);
+
 tb_bus_model bus
 (
   .i_clk           (clk),
@@ -508,7 +512,7 @@ initial
      "CLIC"    :
       begin
        n = $fscanf(file, " %h %h", number, data);
-       dut.u_clic.settings[number] = data[31:8];
+       dut.u_clic.settings[number] = {data[31:24], data[17], data[16], data[8]};
       end
      "CSR"     :
       begin

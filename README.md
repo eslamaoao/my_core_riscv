@@ -2,6 +2,16 @@
 
 > Deterministic processing with predictable execution and bounded latency.
 
+**This repository has the complete core in SystemVerilog, with its tests, software and FPGA build.**
+
+| Start here | What you find |
+|---|---|
+| [rtl/](./rtl/README.md) | The design: all modules, and in which order to read them |
+| [tb/](./tb/README.md) | The tests. One command runs all of them: `node tb/run.js` |
+| [fw/](./fw/README.md) | Boot ROM, example programs, assembler |
+| [reports/](./reports/README.md) | Results: tests, area, clock speed, and what is still open |
+| [Core explorer](./docs/04-microarchitecture-design/core-explorer/rv-rt-core-explorer.html) | The core as an interactive page. It is the golden model of the RTL. Download it and open it in a browser |
+
 ## 1. Overview
 
 RV-RT is a real-time RISC-V processor core intended for
@@ -23,7 +33,7 @@ computational throughput.
 | Primary Objective | Deterministic execution and predictable latency |
 | Secondary Objectives | Responsiveness and timing analyzability |
 | Target Market | Automotive MCU-class ECUs (engine bay, AEC-Q100 Grade 1, 125 °C) and time-critical embedded systems |
-| Development Status | Specification (pre-RTL) |
+| Development Status | RTL complete and tested in simulation, not yet tried on a board |
 | Version | 0.1 |
 
 ## 3. Design Objectives
@@ -259,15 +269,15 @@ RV-RT shall be considered successful when it:
 
     rv-rt/
     ├── README.md
-    ├── docs/
-    ├── rtl/
-    ├── dv/
-    ├── tb/
-    ├── fw/
-    ├── scripts/
-    ├── constraints/
-    ├── benchmarks/
-    └── reports/
+    ├── docs/           requirements, stage specs, core explorer
+    ├── rtl/            the design
+    ├── dv/             (empty)
+    ├── tb/             testbenches and golden models
+    ├── fw/             boot ROM and programs
+    ├── scripts/        FPGA build
+    ├── constraints/    clock for the FPGA build
+    ├── benchmarks/     (empty)
+    └── reports/        results
 
 ## 13. Documentation
 

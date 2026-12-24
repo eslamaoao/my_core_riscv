@@ -62,7 +62,9 @@ module rv_rt_core
   input  data_rsp_t   i_data_rsp,
 
   // Interrupt controller
-  input  irq_t        i_irq,
+  output logic [7:0]  o_threshold,     // only higher levels may interrupt now
+  input  logic        i_irq_above,     // one that waits is above the threshold
+  input  irq_t        i_irq,           // the most urgent one
   output logic        o_irq_ack,
   output logic [5:0]  o_irq_id,
 
@@ -232,7 +234,7 @@ u_ex
   .i_id_ex          (id_ex),
   .o_ex_result      (ex_result),
   .o_ex_busy        (ex_busy),
-  .i_ex_stall       (ex_stall),
+  .i_mem_waits      (lsu_resp_stall),
   .i_ex_flush       (ex_flush),
   .i_ex_kill        (ex_kill),
   .i_id_ex_hold     (id_ex_hold),
@@ -302,6 +304,8 @@ wb_stage u_wb
   .o_csr_rdata         (csr_rdata),
   .i_fflags            (fflags),
   .i_fflags_we         (fflags_we),
+  .o_threshold         (o_threshold),
+  .i_irq_above         (i_irq_above),
   .i_irq               (i_irq),
   .o_irq_ack           (o_irq_ack),
   .o_irq_id            (o_irq_id),
