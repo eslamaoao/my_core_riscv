@@ -1,0 +1,208 @@
+// -----------------------------------------------------------------------------
+// File   : clic.sv
+// Owner  : Eslam Ashraf
+// Brief  : Interrupt controller: collects the interrupts and offers the most urgent
+// Spec   : WB stage specification, section 2.3
+// -----------------------------------------------------------------------------
+// Each source has one 32-bit register, at address 4 x number:
+//
+//   bits    name     meaning
+//   0       ip       the interrupt waits. Software can also set or clear it.
+//   8       ie       the interrupt is switched on
+//   16      shv      1 = jump straight to its own handler
+//   17      edge     1 = a rising edge counts, 0 = as long as the line is high
+//   31:24   level    how urgent. 0 = never, 255 = the most urgent.
+//
+// The highest level wins. If two are equal, the higher number wins.
+//
+// The interrupt lines come from outside and do not know our clock, so they pass two
+// flip-flops first. Source 7 is the timer. It uses our clock and comes in directly.
+//
+// This is the register layout of the core explorer. The team has not chosen a CLIC
+// version yet (WB spec, open decision 1).
+// -----------------------------------------------------------------------------
+
+module clic
+  import wb_pkg::*;
+#(
+  parameter int unsigned SOURCES = 64
+)
+(
+  input  logic               i_clk,    // not gated: it must wake the core
+  input  logic               i_rst_n,
+
+  // Interrupt lines
+  input  logic [SOURCES-1:0] i_lines,  // line 7 is not used
+  input  logic               i_timer,
+
+  // Trap unit
+  output irq_t               o_irq,    // the most urgent one
+  input  logic               i_ack,    // this one is taken now
+  input  logic [5:0]         i_ack_id,
+
+  // Registers, over APB
+  input  logic               i_psel,
+  input  logic               i_penable,
+  input  logic               i_pwrite,
+  input  logic [7:0]         i_paddr,
+  input  logic [3:0]         i_pstrb,
+  input  logic [31:0]        i_pwdata,
+  output logic [31:0]        o_prdata,
+  output logic               o_pready
+);
+
+localparam int unsigned TIMER_ID = 7;
+
+// The settings of one source, as in bits 31:8 of its register
+typedef struct packed
+{
+  logic [7:0]  level;
+  logic [5:0]  zero;
+  logic        edge_triggered;
+  logic        shv;
+  logic [6:0]  zero_2;
+  logic        ie;
+} settings_t;
+
+settings_t [SOURCES-1:0] settings;
+logic      [SOURCES-1:0] sync_1;
+logic      [SOURCES-1:0] sync_2;       // safe to use
+logic      [SOURCES-1:0] sync_old;     // one cycle older, to see an edge
+logic      [SOURCES-1:0] rising;
+logic      [SOURCES-1:0] waiting;      // edge-triggered ones that are not taken yet
+logic      [SOURCES-1:0] pending;
+
+// -----------------------------------------------------------------------------
+// 1. Which interrupts wait?
+// -----------------------------------------------------------------------------
+
+always_ff @(posedge i_clk or negedge i_rst_n)
+ begin
+  if (!i_rst_n)
+   begin
+    sync_1   <= '0;
+    sync_2   <= '0;
+    sync_old <= '0;
+   end
+  else
+   begin
+    sync_1   <= i_lines;
+    sync_2   <= sync_1;
+    sync_old <= sync_2;
+   end
+ end
+
+assign rising = sync_2 & ~sync_old;
+
+always_comb
+ begin
+  for (int i = 0; i < SOURCES; i++)
+   begin
+    pending[i] = settings[i].edge_triggered ? (waiting[i] || rising[i]) : sync_2[i];
+   end
+
+  pending[TIMER_ID] = i_timer;
+ end
+
+// -----------------------------------------------------------------------------
+// 2. The registers
+// -----------------------------------------------------------------------------
+
+logic        write;
+logic [5:0]  id;
+logic [31:0] register;
+logic [31:0] new_value;
+
+assign id       = i_paddr[7:2];
+assign write    = i_psel && i_penable && i_pwrite;
+assign register = {settings[id], 7'd0, pending[id]};
+
+always_comb
+ begin
+  new_value = register;
+
+  for (int i = 0; i < 4; i++)
+   begin
+    if (i_pstrb[i]) new_value[8*i +: 8] = i_pwdata[8*i +: 8];
+   end
+ end
+
+always_ff @(posedge i_clk or negedge i_rst_n)
+ begin
+  if (!i_rst_n)
+   begin
+    settings <= '0;
+   end
+  else if (write)
+   begin
+    settings[id].level          <= new_value[31:24];
+    settings[id].edge_triggered <= new_value[17];
+    settings[id].shv            <= new_value[16];
+    settings[id].ie             <= new_value[8];
+   end
+ end
+
+always_ff @(posedge i_clk or negedge i_rst_n)
+ begin
+  if (!i_rst_n)
+   begin
+    waiting <= '0;
+   end
+  else
+   begin
+    waiting <= waiting | rising;
+
+    if (write && i_pstrb[0]) waiting[id]       <= i_pwdata[0];
+    if (i_ack)               waiting[i_ack_id] <= 1'b0;
+   end
+ end
+
+assign o_prdata = register;
+assign o_pready = 1'b1;
+
+// -----------------------------------------------------------------------------
+// 3. The most urgent one
+// -----------------------------------------------------------------------------
+// A tournament: neighbours are compared first, then the winners of two pairs, and so
+// on. With 64 sources that is 6 rounds, not 63 compares in a row.
+
+localparam int unsigned ROUNDS = $clog2(SOURCES);
+
+typedef struct packed
+{
+  logic        valid;
+  logic [7:0]  level;
+  logic [5:0]  id;
+} player_t;
+
+player_t player [0:ROUNDS] [0:SOURCES-1];                  // [round][place]
+
+generate
+  for (genvar i = 0; i < SOURCES; i++)
+   begin : g_start
+    assign player[0][i].valid = pending[i] && settings[i].ie && (settings[i].level != 8'd0);
+    assign player[0][i].level = settings[i].level;
+    assign player[0][i].id    = 6'(i);
+   end
+
+  for (genvar r = 0; r < ROUNDS; r++)
+   begin : g_round
+    for (genvar i = 0; i < (SOURCES >> (r+1)); i++)
+     begin : g_match
+      logic upper_wins;
+
+      assign upper_wins = player[r][2*i+1].valid &&
+                          (!player[r][2*i].valid ||
+                           (player[r][2*i+1].level >= player[r][2*i].level));
+
+      assign player[r+1][i] = upper_wins ? player[r][2*i+1] : player[r][2*i];
+     end
+   end
+endgenerate
+
+assign o_irq.valid = player[ROUNDS][0].valid;
+assign o_irq.level = player[ROUNDS][0].level;
+assign o_irq.id    = player[ROUNDS][0].id;
+assign o_irq.shv   = settings[player[ROUNDS][0].id].shv;
+
+endmodule

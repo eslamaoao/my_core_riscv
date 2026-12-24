@@ -2,7 +2,7 @@
 // File   : core_pkg.sv
 // Owner  : Eslam Ashraf (first version)
 // Brief  : Names, codes and records shared by all pipeline stages
-// Spec   : ID stage specification, sections 3.1, 3.2 and 3.4
+// Spec   : ID spec 3.1 to 3.4, EX spec 3.5, MEM spec 3.4 and 3.9, WB spec 1.4
 // -----------------------------------------------------------------------------
 // A package makes no hardware. It only gives names to values, so no stage types
 // a code by hand and a wrong width is found at compile time.
@@ -15,6 +15,11 @@
 //   3. CSR addresses
 //   4. IF/ID record: what IF gives to ID
 //   5. ID/EX record: what ID gives to EX
+//   6. EX/MEM record: what EX gives to MEM
+//   7. MEM/WB record: what MEM gives to WB
+//   8. Data port: requests to the memories, and their answers
+//   9. CSR access from EX
+//  10. Physical memory protection (PMP)
 // -----------------------------------------------------------------------------
 
 package core_pkg;
@@ -338,5 +343,168 @@ typedef struct packed
 localparam ctrl_t  CTRL_NONE    = '0;
 localparam exc_t   NO_EXCEPTION = '0;
 localparam id_ex_t ID_EX_BUBBLE = '0;
+
+// =============================================================================
+// 6. EX/MEM record: what EX gives to MEM (EX spec 3.5)
+// =============================================================================
+// FENCE stops in EX: all memory accesses already happen in program order.
+
+// Instructions that the trap unit and the controller handle
+typedef struct packed
+{
+  logic        ecall;
+  logic        ebreak;
+  logic        mret;
+  logic        wfi;
+} system_t;
+
+// What the load/store unit remembers about its instruction until the answer is
+// here (MEM spec 4.5)
+typedef struct packed
+{
+  logic        is_mem;               // load, store or atomic
+  logic        is_store;             // an error is a store fault, not a load fault
+  logic        sc_failed;            // SC without a reservation: nothing was sent
+  logic        first_failed;         // the first of its two accesses had an error
+} lsu_info_t;
+
+typedef struct packed
+{
+  logic        valid;                // 1 = real instruction, 0 = bubble
+  logic [31:0] pc;                   // address of the instruction
+  logic [31:0] result;               // value for rd. Loads, stores, atomics: the address
+  logic [4:0]  rd;                   // destination register number
+  logic        reg_write;            // write rd (0 when the instruction traps)
+  wb_sel_e     wb_sel;               // WB_SEL_ALU = result, WB_SEL_MEM = memory data
+  logic        csr_status;           // status CSR: ID must wait
+  lsu_info_t   lsu;
+  system_t     sys;
+  exc_t        exc;
+} ex_mem_t;
+
+localparam ex_mem_t EX_MEM_BUBBLE = '0;
+
+// =============================================================================
+// 7. MEM/WB record: what MEM gives to WB (MEM spec 3.4, WB spec 1.4)
+// =============================================================================
+
+typedef struct packed
+{
+  logic        valid;                // 1 = real instruction, 0 = bubble
+  logic [31:0] pc;                   // address of the instruction
+  logic [31:0] result;               // value for rd from EX
+  logic [31:0] load_data;            // value for rd from memory
+  logic [4:0]  rd;
+  logic        reg_write;
+  wb_sel_e     wb_sel;
+  logic        csr_status;
+  system_t     sys;
+  exc_t        exc;                  // now with bus and memory errors
+} mem_wb_t;
+
+localparam mem_wb_t MEM_WB_BUBBLE = '0;
+
+// =============================================================================
+// 8. Data port: requests to the memories, and their answers (MEM spec 3.9)
+// =============================================================================
+// The rules are those of OBI: a request stays until gnt = 1, and its answer comes
+// one cycle later or more.
+
+typedef struct packed
+{
+  logic        req;
+  logic [31:0] addr;                 // word address, bits [1:0] = 00
+  logic        we;                   // 1 = write
+  logic [3:0]  be;                   // byte enables
+  logic [31:0] wdata;                // already in the right byte lanes
+  logic        lock;                 // nobody may come between this and the next one
+  logic        machine;              // made with the rights of machine mode
+} data_req_t;
+
+typedef struct packed
+{
+  logic        gnt;                  // request accepted in this cycle
+  logic        rvalid;               // the answer is here
+  logic [31:0] rdata;
+  logic        err;                  // the access failed (with rvalid)
+} data_rsp_t;
+
+// Load, store or atomic in EX, on its way to the load/store unit (EX spec 3.10)
+typedef struct packed
+{
+  logic        valid;                // a real memory instruction, without exception
+  logic [31:0] addr;                 // rs1 + offset
+  logic [31:0] wdata;                // rs2
+  logic        read;                 // loads, LR and AMO
+  logic        write;                // stores, SC and AMO
+  logic [1:0]  size;                 // 00 byte, 01 half-word, 10 word
+  logic        zero_extend;          // LBU and LHU
+  logic        atomic;               // LR, SC or AMO
+  amo_op_e     amo_op;
+} lsu_req_t;
+
+// =============================================================================
+// 9. CSR access from EX (EX spec 3.8)
+// =============================================================================
+
+typedef struct packed
+{
+  logic [11:0] addr;
+  csr_op_e     op;                   // write, set or clear
+  logic [31:0] wdata;                // rs1 or the 5-bit immediate
+  logic        we;                   // really write it in this cycle
+} csr_req_t;
+
+// A write to one of these changes the memory protection rules.
+function automatic logic csr_is_pmp(input logic [11:0] addr);
+  unique case (addr)
+   CSR_PMPCFG0,  CSR_PMPCFG1,
+   CSR_PMPADDR0, CSR_PMPADDR1, CSR_PMPADDR2, CSR_PMPADDR3,
+   CSR_PMPADDR4, CSR_PMPADDR5, CSR_PMPADDR6, CSR_PMPADDR7 : csr_is_pmp = 1'b1;
+   default                                                : csr_is_pmp = 1'b0;
+  endcase
+endfunction
+
+// Flags of a floating-point operation, in the order of the fflags CSR
+typedef struct packed
+{
+  logic        nv;                   // invalid operation
+  logic        dz;                   // divide by zero
+  logic        of;                   // overflow
+  logic        uf;                   // underflow
+  logic        nx;                   // inexact
+} fflags_t;
+
+// =============================================================================
+// 10. Physical memory protection (IF spec 7)
+// =============================================================================
+
+localparam int unsigned PMP_REGIONS = 8;
+
+// How a region gives its address range
+typedef enum logic [1:0]
+{
+  PMP_OFF   = 2'b00,                 // region not used
+  PMP_TOR   = 2'b01,                 // from the address of the region before to this one
+  PMP_NA4   = 2'b10,                 // one word
+  PMP_NAPOT = 2'b11                  // a power of two, 8 bytes or more
+} pmp_mode_e;
+
+// One byte of pmpcfg0 or pmpcfg1
+typedef struct packed
+{
+  logic        lock;                 // the rule is also for machine mode
+  logic [1:0]  zero;
+  pmp_mode_e   mode;
+  logic        x;                    // may execute
+  logic        w;                    // may write
+  logic        r;                    // may read
+} pmp_cfg_t;
+
+typedef struct packed
+{
+  pmp_cfg_t [PMP_REGIONS-1:0]        cfg;
+  logic     [PMP_REGIONS-1:0] [31:0] addr;    // address / 4
+} pmp_t;
 
 endpackage
