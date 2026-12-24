@@ -33,8 +33,9 @@ module clic
   input  logic               i_timer,
 
   // Trap unit
-  input  logic [7:0]         i_threshold,  // only higher levels may interrupt now
-  output logic               o_above,      // one that waits is above the threshold
+  input  logic [7:0]         i_threshold,  // an interrupt needs a higher level than this
+  input  logic [7:0]         i_active,     // and than this: level of the one that runs now
+  output logic               o_above,      // one that waits is above both
   output irq_t               o_irq,        // the most urgent one
   input  logic               i_ack,        // this one is taken now
   input  logic [5:0]         i_ack_id,
@@ -300,16 +301,16 @@ assign o_irq.level = winner.strength;
 assign o_irq.id    = winner.id;
 assign o_irq.shv   = winner.shv;
 
-// Is it urgent enough? The answer is the same as "strength of the winner > threshold",
-// but it does not have to wait for the end of the tournament. It decides in the same
-// cycle what the whole pipeline does.
+// Is it urgent enough? This decides in the same cycle what the whole pipeline does, so it
+// must be fast. Every source is compared with both limits at the same time. The answer is
+// the same as for the winner, but it does not wait for the end of the tournament.
 logic [63:0] above;
 
 always_comb
  begin
   for (int i = 0; i < 64; i++)
    begin
-    above[i] = plays[i] && (settings[i].level > i_threshold);
+    above[i] = plays[i] && (settings[i].level > i_threshold) && (settings[i].level > i_active);
    end
  end
 

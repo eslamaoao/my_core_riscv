@@ -19,6 +19,7 @@ logic        rst_n   = 1'b0;
 logic [63:0] lines   = '0;
 logic        timer   = 1'b0;
 logic [7:0]  threshold = '0;
+logic [7:0]  active  = '0;
 logic        above;
 irq_t        irq;
 logic        ack     = 1'b0;
@@ -41,6 +42,7 @@ clic dut
   .i_lines     (lines),
   .i_timer     (timer),
   .i_threshold (threshold),
+  .i_active    (active),
   .o_above     (above),
   .o_irq       (irq),
   .i_ack       (ack),
@@ -115,6 +117,9 @@ initial
     pwdata  = $urandom;
     if ($urandom_range(1)) pwdata[31:24] = $urandom_range(3);              // equal levels
     threshold = ($urandom_range(1) == 1) ? 8'(irq.level) : 8'($urandom);
+    active    = ($urandom_range(1) == 1) ? 8'(irq.level) : 8'($urandom);
+    if ($urandom_range(2) == 0) threshold = 8'd0;
+    if ($urandom_range(2) == 0) active    = 8'd0;
     #2;
 
     // Compare
@@ -130,7 +135,8 @@ initial
       offered++;
       check((irq.id == best) && (irq.level == level[best]) && (irq.shv == shv[best]), "the most urgent one");
      end
-    check(above == ((best >= 0) && (level[(best >= 0) ? best : 0] > threshold)), "above the threshold?");
+    check(above == ((best >= 0) && (level[(best >= 0) ? best : 0] > threshold) &&
+                    (level[(best >= 0) ? best : 0] > active)), "above both limits?");
     check(prdata == {level[id], 6'd0, edge_on[id], shv[id], 7'd0, ie[id], 7'd0, now[id]}, "register");
 
     ack    = irq.valid && ($urandom_range(7) == 0);

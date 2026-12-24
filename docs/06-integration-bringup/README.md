@@ -43,6 +43,8 @@ tests and examples use `0x4000_8000` (64 registers of 4 bytes) and `0x4000_2000`
 - If a device needs more than 16 waiting cycles, the core gets an error and goes on. The limit is the parameter
   `BUS_TIMEOUT`. The next transfer starts when the bus has ended the old one with `HREADY` = 1.
 - The flash needs about 48 cycles for a word, so a chip needs a larger limit to read data from it.
+- `HADDR` and `HTRANS` come late in the clock cycle, directly from the address adder and the protection check. Keep the
+  address decoder of the bus small.
 
 ## Flash lines for the instruction cache
 

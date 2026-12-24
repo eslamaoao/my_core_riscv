@@ -39,6 +39,7 @@ module wb_stage
 
   // Interrupt controller
   output logic [7:0]  o_threshold,
+  output logic [7:0]  o_active_level,
   input  logic        i_irq_above,
   input  irq_t        i_irq,
   output logic        o_irq_ack,
@@ -85,27 +86,28 @@ assign o_rf_data = (i_mem_wb.wb_sel == WB_SEL_MEM) ? i_mem_wb.load_data : i_mem_
 
 trap_unit u_trap_unit
 (
-  .i_clk         (i_clk),
-  .i_rst_n       (i_rst_n),
-  .i_mem_wb      (i_mem_wb),
-  .i_priv_mode   (o_priv_mode),
-  .i_csrs        (trap_csrs),
-  .o_update      (update),
-  .o_threshold   (o_threshold),
-  .i_irq_above   (i_irq_above),
-  .i_irq         (i_irq),
-  .o_irq_ack     (o_irq_ack),
-  .o_irq_id      (o_irq_id),
-  .o_trap_valid  (o_trap_valid),
-  .o_mret_valid  (o_mret_valid),
-  .o_wfi_valid   (o_wfi_valid),
-  .o_irq_pending (o_irq_pending),
-  .o_irq_wake    (o_irq_wake),
-  .i_irq_accept  (i_irq_accept),
-  .i_irq_commit  (i_irq_commit),
-  .i_irq_epc     (i_irq_epc),
-  .o_target_pc   (o_target_pc),
-  .o_target_vec  (o_target_vec)
+  .i_clk          (i_clk),
+  .i_rst_n        (i_rst_n),
+  .i_mem_wb       (i_mem_wb),
+  .i_priv_mode    (o_priv_mode),
+  .i_csrs         (trap_csrs),
+  .o_update       (update),
+  .o_threshold    (o_threshold),
+  .o_active_level (o_active_level),
+  .i_irq_above    (i_irq_above),
+  .i_irq          (i_irq),
+  .o_irq_ack      (o_irq_ack),
+  .o_irq_id       (o_irq_id),
+  .o_trap_valid   (o_trap_valid),
+  .o_mret_valid   (o_mret_valid),
+  .o_wfi_valid    (o_wfi_valid),
+  .o_irq_pending  (o_irq_pending),
+  .o_irq_wake     (o_irq_wake),
+  .i_irq_accept   (i_irq_accept),
+  .i_irq_commit   (i_irq_commit),
+  .i_irq_epc      (i_irq_epc),
+  .o_target_pc    (o_target_pc),
+  .o_target_vec   (o_target_vec)
 );
 
 csr_file u_csr_file

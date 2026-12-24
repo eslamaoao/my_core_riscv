@@ -34,8 +34,9 @@ module trap_unit
   output trap_update_t o_update,
 
   // Interrupt controller
-  output logic [7:0]   o_threshold,    // only higher levels may interrupt now
-  input  logic         i_irq_above,    // one that waits is above the threshold
+  output logic [7:0]   o_threshold,    // an interrupt needs a higher level than this
+  output logic [7:0]   o_active_level, // and than this
+  input  logic         i_irq_above,    // one that waits is above both
   input  irq_t         i_irq,          // the most urgent one
   output logic         o_irq_ack,      // this interrupt is taken now
   output logic [5:0]   o_irq_id,
@@ -83,21 +84,8 @@ always_comb
 // User mode can never block an interrupt. Machine mode can: with mstatus.MIE, with
 // the threshold, or because it already handles one that is at least as urgent.
 
-always_comb
- begin
-  if (i_priv_mode != PRIV_M)
-   begin
-    o_threshold = 8'd0;
-   end
-  else if (i_csrs.mintthresh > i_csrs.active_level)
-   begin
-    o_threshold = i_csrs.mintthresh;
-   end
-  else
-   begin
-    o_threshold = i_csrs.active_level;
-   end
- end
+assign o_threshold    = (i_priv_mode == PRIV_M) ? i_csrs.mintthresh   : 8'd0;
+assign o_active_level = (i_priv_mode == PRIV_M) ? i_csrs.active_level : 8'd0;
 
 assign o_irq_wake    = i_irq_above;
 assign o_irq_pending = o_irq_wake && ((i_priv_mode != PRIV_M) || i_csrs.mie);

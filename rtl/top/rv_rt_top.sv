@@ -113,6 +113,7 @@ data_rsp_t   bus_rsp;
 
 // Interrupts
 logic [7:0]  threshold;
+logic [7:0]  active_level;
 logic        irq_above;
 irq_t        irq;
 logic        irq_ack;
@@ -158,6 +159,7 @@ u_core
   .o_data_req      (data_req),
   .i_data_rsp      (data_rsp),
   .o_threshold     (threshold),
+  .o_active_level  (active_level),
   .i_irq_above     (irq_above),
   .i_irq           (irq),
   .o_irq_ack       (irq_ack),
@@ -246,6 +248,7 @@ clic u_clic
   .i_lines     (i_irq_lines),
   .i_timer     (timer_irq),
   .i_threshold (threshold),
+  .i_active    (active_level),
   .o_above     (irq_above),
   .o_irq       (irq),
   .i_ack       (irq_ack),

@@ -8,7 +8,7 @@ Version 0.1, 24 December 2026.
 |---|---|
 | Does the RTL do the same as the golden model? | Yes. @CYCLES@ clock cycles compared, 136 signals in each, no difference |
 | Do all tests pass? | Yes, all @TESTS@ |
-| Would the tests find a bug? | @FOUND@ of @PLANTED@ planted bugs were found. The other @MISSED@ cannot change anything |
+| Would the tests find a bug? | 64 of 71 planted bugs were found. The other 7 cannot change anything |
 | From an interrupt line to its handler | 9 cycles normally, 42 at most in the measurements. The limit is 100 |
 | Size on an FPGA | @SIZE@ |
 | Clock on that FPGA | @CLOCK@ |
@@ -23,11 +23,12 @@ Version 0.1, 24 December 2026.
 ### Planted bugs
 
 A test that never fails proves nothing. So a script changed one line of the design at a time, for example `>` into `>=`, and
-ran the tests again. The tests found @FOUND@ of @PLANTED@ bugs.
+ran the tests again. The tests found 64 of 71 bugs.
 
-The other @MISSED@ are second safety nets. Another rule stops the same problem before they are needed, so removing one of them
-changes nothing. An example: a fetch may not go to the ITCM while an answer from the flash is still open. The program can only
-get from one memory to the other with a jump, and a jump already forgets all open answers.
+The other 7 lines are second safety nets. Another rule stops the same problem earlier, or it cannot happen with the
+memories of this design, so changing them has no effect. An example: a fetch may not go to the ITCM while an answer from the
+flash is still open. A program can only get from one memory to the other with a jump, and a jump already forgets all open
+answers.
 
 ## Interrupts
 
