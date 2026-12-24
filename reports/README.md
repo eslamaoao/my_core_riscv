@@ -8,7 +8,7 @@ Version 0.1, 24 December 2026.
 |---|---|
 | Does the RTL do the same as the golden model? | Yes. @CYCLES@ clock cycles compared, 136 signals in each, no difference |
 | Do all tests pass? | Yes, all @TESTS@ |
-| Would the tests find a bug? | 64 of 71 planted bugs were found. The other 7 cannot change anything |
+| Would the tests find a bug? | 66 of 73 planted bugs were found. The other 7 cannot change anything |
 | From an interrupt line to its handler | 9 cycles normally, 42 at most in the measurements. The limit is 100 |
 | Size on an FPGA | @SIZE@ |
 | Clock on that FPGA | @CLOCK@ |
@@ -16,14 +16,33 @@ Version 0.1, 24 December 2026.
 
 ## Tests
 
-`node tb/run.js` compiles everything and runs all tests.
+`node tb/run.js` compiles everything and runs all tests, about 2 minutes.
 
-@TESTTABLE@
+| Test | What it checks | How much |
+|---|---|---|
+| `core_page` | The whole core with the 26 programs of the page | 7,389 cycles |
+| `core_corner_cases` | Cases that random programs almost never hit | 3,155 cycles |
+| `core_hello`, `core_filter`, `core_interrupt` | The example programs | 597 cycles |
+| `core_random_1` to `6` | 72 random programs, with interrupts and bit errors at any time | @RANDOM@ cycles |
+| `core_more_registers_1`, `2` | 20 random programs on a core with other cycle counts | 24,540 cycles |
+| `boot` | From reset: the boot ROM copies a program from the flash and starts it | 1 program |
+| `id_golden`, `id_stage`, `id_decoder` | The decode stage alone | 121,299 cycles, 193,444 instructions |
+| `ex_fpu_1` to `3` | Floating point against exact arithmetic, all rounding modes and flags | 60,000 calculations |
+| `ex_muldiv` | Multiply and divide | 24,000 calculations |
+| `if_rvc` | All 16-bit instructions | 50,152 codes |
+| `if_icache` | Instruction cache with bit errors and flash errors | 17,186 fetches |
+| `pmp` | Memory protection against the page | 60,000 accesses |
+| `ecc` | Every error of 1 and 2 bits, and part writes | 46,240 checks |
+| `bus_bridge` | Bus with waiting cycles, errors and devices that never answer | 30,000 requests |
+| `clic` | Interrupt controller with random settings | 60,000 cycles |
+
+`node tb/run.js full` has ten times as many random programs. The random part of it ran once for this version:
+@LONG@ clock cycles, no difference.
 
 ### Planted bugs
 
 A test that never fails proves nothing. So a script changed one line of the design at a time, for example `>` into `>=`, and
-ran the tests again. The tests found 64 of 71 bugs.
+ran the tests again. The tests found 66 of 73 bugs.
 
 The other 7 lines are second safety nets. Another rule stops the same problem earlier, or it cannot happen with the
 memories of this design, so changing them has no effect. An example: a fetch may not go to the ITCM while an answer from the

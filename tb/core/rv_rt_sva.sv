@@ -54,7 +54,10 @@ module rv_rt_sva
   input logic        irq_accept,
   input logic        irq_commit,
   input csr_req_t    csr_req,
-  input logic        fflags_we
+  input logic        fflags_we,
+  input priv_mode_e  priv_mode,
+  input priv_mode_e  mpp,
+  input logic        mprv
 );
 
 function automatic void broken (input string rule);
@@ -128,6 +131,8 @@ always_ff @(posedge i_clk)
        else broken("byte enables are neighbours and never empty");
       assert (id_ex.valid && !id_ex.exc.valid) else broken("only a real instruction sends a request");
       assert (id_ex.ctrl.amo_en || !o_data_req.lock) else broken("only atomics lock the bus");
+      assert (o_data_req.machine == (((mprv && (priv_mode == PRIV_M)) ? mpp : priv_mode) == PRIV_M))
+       else broken("the bus gets the mode in which the access was checked");
      end
     if (o_data_req.req && !lsu_seq_busy)
      assert (!ex_kill && !ex_flush) else broken("a cancelled instruction does not start a request");

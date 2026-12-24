@@ -31,7 +31,7 @@ The random programs jump into nothing, use atomics on the wrong memory, cross th
 time. Bits in the memories flip while they run. `random_programs.js` lists all the pieces they are made of.
 
 `core/corner_cases` has short programs for cases that random programs almost never hit: two interrupts close together,
-`MPRV`, and locked memory regions.
+`MPRV`, locked memory regions, and interrupts in user mode.
 
 If something differs, the message tells where to look. Open the program in the page and go to that cycle:
 

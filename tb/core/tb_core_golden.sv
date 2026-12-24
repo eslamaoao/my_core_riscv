@@ -57,6 +57,13 @@ logic [31:0] hrdata;
 logic        hready;
 logic        hresp;
 
+logic        itcm_corrected;
+logic        itcm_failed;
+logic [31:0] itcm_error_addr;
+logic        dtcm_corrected;
+logic        dtcm_failed;
+logic [31:0] dtcm_error_addr;
+
 logic        psel_clic;
 logic        psel_timer;
 logic        penable;
@@ -111,12 +118,12 @@ dut
   .i_pwdata             (pwdata),
   .o_prdata             (prdata),
   .o_pready             (),
-  .o_itcm_ecc_corrected (),
-  .o_itcm_ecc_failed    (),
-  .o_itcm_ecc_addr      (),
-  .o_dtcm_ecc_corrected (),
-  .o_dtcm_ecc_failed    (),
-  .o_dtcm_ecc_addr      (),
+  .o_itcm_ecc_corrected (itcm_corrected),
+  .o_itcm_ecc_failed    (itcm_failed),
+  .o_itcm_ecc_addr      (itcm_error_addr),
+  .o_dtcm_ecc_corrected (dtcm_corrected),
+  .o_dtcm_ecc_failed    (dtcm_failed),
+  .o_dtcm_ecc_addr      (dtcm_error_addr),
   .o_core_sleep         (core_sleep)
 );
 
@@ -413,6 +420,26 @@ task automatic compare_3 ();
  `SIGNAL_LIST_3(COMPARE)
 endtask
 
+// Reports of bit errors to the safety island. The page shows them one cycle earlier, so they
+// are compared with the memory: the word at this address must really have that many wrong
+// bits. tb_ecc.sv checks that no report is missing.
+task automatic check_report (input string name, input region_e region, input logic [31:0] addr,
+                             input logic corrected, input logic failed);
+ ecc_result_t word;
+
+ if (corrected || failed)
+  begin
+   if (region == REGION_ITCM) word = ecc_decode(`ITCM_ARRAY[addr[16:2]]);
+   else                       word = ecc_decode(`DTCM_ARRAY[addr[15:2]]);
+
+   if (region_of(addr) != region) mismatch({name, " error address"}, region, addr);
+   if ({corrected, failed} !== {word.corrected, word.failed})
+    begin
+     mismatch({name, " error report"}, {word.corrected, word.failed}, {corrected, failed});
+    end
+  end
+endtask
+
 task automatic compare_csrs ();
  int k;
  k = 0;
@@ -542,6 +569,8 @@ initial
        compare_1();
        compare_2();
        compare_3();
+       check_report("ITCM", REGION_ITCM, itcm_error_addr, itcm_corrected, itcm_failed);
+       check_report("DTCM", REGION_DTCM, dtcm_error_addr, dtcm_corrected, dtcm_failed);
        n       = $fgets(comment, file);
        comment = (comment.len() > 4) ? comment.substr(3, comment.len() - 2) : "";
        compare_csrs();
