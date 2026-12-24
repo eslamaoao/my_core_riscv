@@ -27,7 +27,10 @@ if (!source || !target) {
   process.exit(1);
 }
 
-const program = model.page.assembleProgram(fs.readFileSync(source, 'utf8'));
+// Git on Windows ends the lines of a file with \r\n. The assembler only knows \n.
+const readProgram = file => fs.readFileSync(file, 'utf8').replace(/\r/g, '');
+
+const program = model.page.assembleProgram(readProgram(source));
 if (program.errors.length > 0) {
   for (const {line, msg} of program.errors) console.log(`${source}, line ${line + 1}: ${msg}`);
   process.exit(1);

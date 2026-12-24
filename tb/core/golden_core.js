@@ -308,6 +308,9 @@ function runProgram(title, sim, maxCycles) {
   }
 }
 
+// Git on Windows ends the lines of a file with \r\n. The assembler only knows \n.
+const readProgram = file => fs.readFileSync(file, 'utf8').replace(/\r/g, '');
+
 // Reads a program that is written in the assembler of the page. Two kinds of comment lines
 // make something happen in the cycle that the page calls 90:
 //
@@ -357,11 +360,11 @@ if (!what) {
   });
 } else if (fs.statSync(what).isDirectory()) {
   const files = fs.readdirSync(what).filter(name => name.endsWith('.s')).sort();
-  for (const name of files) runProgram(name, readSource(name, fs.readFileSync(path.join(what, name), 'utf8'), settings), 20000);
+  for (const name of files) runProgram(name, readSource(name, readProgram(path.join(what, name)), settings), 20000);
   done = files.join(', ');
 } else {
   const files  = args.filter(name => name.endsWith('.s'));
-  const source = files.map(name => fs.readFileSync(name, 'utf8')).join('\n');
+  const source = files.map(readProgram).join('\n');
   done = files.map(name => path.basename(name)).join(' + ');
   runProgram(done, readSource(done, source, settings), 100000);
 }

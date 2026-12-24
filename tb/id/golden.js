@@ -458,7 +458,7 @@ function everything() {
 }
 
 function onlyOwnProgram() {
-  runSource(`core explorer, program ${path.basename(ownProgram)}`, fs.readFileSync(ownProgram, 'utf8'), 20000);
+  runSource(`core explorer, program ${path.basename(ownProgram)}`, fs.readFileSync(ownProgram, 'utf8').replace(/\r/g, ''), 20000);
   return ownProgram;
 }
 
