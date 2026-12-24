@@ -18,36 +18,11 @@
 // Every test writes its log to build/sim. The last line says how many tests failed.
 // -----------------------------------------------------------------------------
 
-const {spawn, spawnSync} = require('child_process');
-const fs   = require('fs');
-const os   = require('os');
-const path = require('path');
+const fs = require('fs');
+const {BENCHES, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
 
 const OUT = 'build/sim';
 const LIB = OUT + '/work';
-
-// -----------------------------------------------------------------------------
-// Where is the simulator?
-// -----------------------------------------------------------------------------
-
-const PLACES = [process.env.MODELSIM, 'C:/altera/13.0sp1/modelsim_ase/win32aloem', 'C:/intelFPGA/20.1/modelsim_ase/win32aloem'];
-const folder = PLACES.find(place => place && fs.existsSync(path.join(place, 'vsim.exe'))) || '';
-const tool   = name => folder ? path.join(folder, name + '.exe') : name;
-
-// The free edition needs no licence. A licence variable of another tool only confuses it.
-const env = {...process.env};
-if (folder.includes('modelsim_ase')) { delete env.LM_LICENSE_FILE; delete env.MGLS_LICENSE_FILE; }
-
-function must(program, args) {
-  const result = spawnSync(program, args, {env, encoding: 'utf8', maxBuffer: 1 << 28});
-  const output = (result.stdout || '') + (result.stderr || '');
-  if (result.error || result.status !== 0) {
-    console.log(result.error ? String(result.error) : output);
-    console.log('STOPPED: this did not work: ' + [path.basename(program), ...args].join(' ').slice(0, 200));
-    process.exit(1);
-  }
-  return output;
-}
 
 // -----------------------------------------------------------------------------
 // The tests:  name, testbench, how to make its input, options for the simulator
@@ -97,17 +72,6 @@ const TESTS = own ? [core('own_program', [own])] : [
 // Compile
 // -----------------------------------------------------------------------------
 
-const BENCHES = [
-  'tb/id/riscv_opcodes_pkg.sv', 'tb/id/id_ref_pkg.sv', 'tb/id/id_stage_sva.sv',
-  'tb/id/tb_id_golden.sv', 'tb/id/tb_id_stage.sv', 'tb/id/tb_id_decoder.sv',
-  'tb/common/tb_ecc.sv', 'tb/common/tb_pmp.sv', 'tb/if/tb_if_rvc.sv', 'tb/if/tb_if_icache.sv',
-  'tb/ex/tb_ex_fpu.sv', 'tb/ex/tb_ex_muldiv.sv', 'tb/bus/tb_obi_to_ahb.sv', 'tb/irq/tb_clic.sv',
-  'tb/core/rv_rt_sva.sv', 'tb/core/tb_bus_model.sv', 'tb/core/tb_core_golden.sv', 'tb/core/tb_boot.sv'];
-
-if (!fs.existsSync('rtl/rv_rt.f')) {
-  console.log('STOPPED: start this from the top folder of the repository');
-  process.exit(1);
-}
 fs.mkdirSync(OUT, {recursive: true});
 if (!fs.existsSync(LIB)) must(tool('vlib'), [LIB]);
 must(tool('vlog'), ['-sv', '-quiet', '-work', LIB, '-f', 'rtl/rv_rt.f', ...BENCHES]);
@@ -117,20 +81,7 @@ console.log(`compiled, now running ${TESTS.length} tests`);
 // Run
 // -----------------------------------------------------------------------------
 
-const JOBS   = Math.max(1, Math.min(6, os.cpus().length - 2));
-const queue  = TESTS.slice();
 const failed = [];
-
-function run(program, options) {
-  return new Promise(done => {
-    let output = '';
-    const child = spawn(program, options.map(String), {env});
-    child.stdout.on('data', text => { output += text; });
-    child.stderr.on('data', text => { output += text; });
-    child.on('error', error => done({ok: false, output: String(error)}));
-    child.on('close', code => done({ok: code === 0, output}));
-  });
-}
 
 async function runTest([name, bench, input, options]) {
   const begin = Date.now();
@@ -139,13 +90,11 @@ async function runTest([name, bench, input, options]) {
 
   let result = input ? await run(process.execPath, input) : {ok: true};
   if (result.ok) {
-    result = await run(tool('vsim'), ['-c', '-quiet', '-lib', LIB, '-wlf', `${OUT}/${name}.wlf`, '-l', log, ...options, bench,
-                                      '-do', 'onbreak {resume}; run -all; quit -f']);
+    result = await run(tool('vsim'), ['-c', '-quiet', '-lib', LIB, '-wlf', `${OUT}/${name}.wlf`, '-l', log, ...options, bench, ...UNTIL_END]);
   }
 
-  // A test only passes if it says so in its last line
   const text  = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : result.output;
-  const ok    = text.includes(`${bench}: PASSED`) && !/\*\* (Error|Fatal)/.test(text);
+  const ok    = passed(bench, text);
   const about = (text.match(new RegExp(`# ${bench}: (?!PASSED|FAILED)(.*)`)) || ['', ''])[1].trim();
 
   console.log(`${ok ? 'PASSED' : 'FAILED'}  ${name.padEnd(24)} ${String(Math.round((Date.now() - begin) / 1000)).padStart(4)} s   ${about}`);
@@ -155,11 +104,7 @@ async function runTest([name, bench, input, options]) {
   }
 }
 
-async function worker() {
-  while (queue.length > 0) await runTest(queue.shift());
-}
-
-Promise.all(range(JOBS).map(worker)).then(() => {
+forAll(TESTS, 6, runTest).then(() => {
   console.log(failed.length === 0 ? `ALL ${TESTS.length} TESTS PASSED` : `${failed.length} OF ${TESTS.length} TESTS FAILED: ${failed.join(', ')}`);
   process.exit(failed.length);
 });

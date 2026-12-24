@@ -12,6 +12,7 @@ node tb/run.js
 | `node tb/run.js full` | The same with many more random programs, and all instruction words |
 | `node tb/run.js my.s` | Only your own program, on the RTL and on the HTML page |
 | `node tb/run.js fpu clic` | Only the tests with these words in their name |
+| `node tb/planted_bugs.js` | Tests the tests: puts 89 bugs into copies of the design, one at a time. About 25 minutes |
 | `node tb/core/latency.js` | No test: measures how long an interrupt takes |
 
 You need [Node.js](https://nodejs.org) and ModelSim or Questa. The free ModelSim Starter Edition is enough. If the script

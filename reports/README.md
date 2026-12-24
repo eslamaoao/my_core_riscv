@@ -6,12 +6,12 @@ Version 0.1, 24 December 2026.
 
 | | |
 |---|---|
-| Does the RTL do the same as the golden model? | Yes. @CYCLES@ clock cycles compared, 136 signals in each, no difference |
-| Do all tests pass? | Yes, all @TESTS@ |
+| Does the RTL do the same as the golden model? | Yes. More than 3 million clock cycles compared, 136 signals in each, no difference |
+| Do all tests pass? | Yes, all 28 |
 | Would the tests find a bug? | 81 of 89 planted bugs were found. The other 8 cannot change anything |
 | From an interrupt line to its handler | 9 cycles normally, 42 at most in the measurements. The limit is 100 |
-| Size on an FPGA | @SIZE@ |
-| Clock on that FPGA | @CLOCK@ |
+| Size on an FPGA | 12,800 LUTs, 3,800 flip-flops, 69 block RAMs, 6 DSPs. That is 20 % of the LUTs of an Artix-7 100T |
+| Clock on that FPGA | 28 MHz with the cycle counts of the specs, 57 MHz with more pipeline registers. The goal is 100 MHz |
 | Has it run on a board? | Not yet |
 
 ## Tests
@@ -23,7 +23,7 @@ Version 0.1, 24 December 2026.
 | `core_page` | The whole core with the 26 programs of the page | 7,389 cycles |
 | `core_corner_cases` | Cases that random programs almost never hit | 3,265 cycles |
 | `core_hello`, `core_filter`, `core_interrupt` | The example programs | 597 cycles |
-| `core_random_1` to `6` | 72 random programs, with interrupts and bit errors at any time | @RANDOM@ cycles |
+| `core_random_1` to `6` | 72 random programs, with interrupts and bit errors at any time | 128,871 cycles |
 | `core_more_registers_1`, `2` | 20 random programs on a core with other cycle counts | 24,540 cycles |
 | `boot` | From reset: the boot ROM copies a program from the flash and starts it | 1 program |
 | `id_golden`, `id_stage`, `id_decoder` | The decode stage alone | 121,299 cycles, 193,444 instructions |
@@ -37,13 +37,13 @@ Version 0.1, 24 December 2026.
 | `clic` | Interrupt controller with random settings | 60,000 cycles |
 
 `node tb/run.js full` has ten times as many random programs. The random part of it ran once for this version:
-@LONG@ clock cycles, no difference.
+3,088,923 clock cycles, no difference.
 
 ### Planted bugs
 
-A test that never fails proves nothing. So a script changed one line of the design at a time, for example `>` into `>=`, and
-ran the tests again. Some bugs were not found at first. They showed which tests were missing, and these were added. Now the
-tests find 81 of 89 bugs.
+A test that never fails proves nothing. So `node tb/planted_bugs.js` changes one line of the design at a time, for example `>`
+into `>=`, and runs the tests again. Some bugs were not found at first. They showed which tests were missing, and these were
+added. Now the tests find 81 of 89 bugs.
 
 The other 8 lines are second safety nets. Another rule stops the same problem earlier, or it cannot happen with the
 memories of this design, so changing them has no effect. An example: a fetch may not go to the ITCM while an answer from the
@@ -72,11 +72,51 @@ REQ-IRQ-002. *Return* is from MRET in EX to the next instruction of the program 
 
 ## Size
 
-@AREA@
+`rv_rt_top` on an Artix-7 100T (`xc7a100tcsg324-1`), Vivado 2018.2, default settings, after place and route:
+
+| | Used | Of the FPGA |
+|---|---|---|
+| LUTs | 12,793 | 20 % |
+| Flip-flops | 3,825 | 3 % |
+| Block RAMs of 36 Kbit | 68.5 | 51 % |
+| DSPs | 6 | 3 % |
+
+The size of each block, from a synthesis that keeps the blocks apart (`FLATTEN none`):
+
+| Block | LUTs | Flip-flops | Block RAMs (36 Kbit) | DSPs |
+|---|---|---|---|---|
+| **Everything** | 13,117 | 3,762 | 68.5 | 6 |
+| Core | 9,548 | 2,465 | 2 | 6 |
+| - IF, with the instruction cache | 1,939 | 604 | 2 | 0 |
+| - ID | 824 | 293 | 0 | 0 |
+| - EX | 4,229 | 591 | 0 | 6 |
+| - of that, the floating-point unit | 3,026 | 372 | 0 | 2 |
+| - MEM | 1,439 | 258 | 0 | 0 |
+| - WB, with the CSRs | 970 | 684 | 0 | 0 |
+| - Pipeline controller | 147 | 35 | 0 | 0 |
+| Interrupt controller, 64 sources | 2,901 | 1,054 | 0 | 0 |
+| Timer | 210 | 129 | 0 | 0 |
+| ITCM (128 KB) and boot ROM | 183 | 21 | 47 | 0 |
+| DTCM (64 KB) | 138 | 18 | 19.5 | 0 |
+| Bus bridge | 59 | 75 | 0 | 0 |
 
 ## Clock
 
-@TIMING@
+After place and route, on the slowest version of this FPGA (speed grade -1):
+
+| Settings | Clock | What limits it |
+|---|---|---|
+| Default: the cycle counts of the specs | 28 MHz | Floating-point multiply-add in 2 cycles |
+| `MUL_LAT` 2, `FPU_ADDMUL_LAT` 5 | 57 MHz | Three paths of almost the same length: reading `mnxti` (the search through all 64 interrupt sources), writing one byte into a memory with error correction, and the protection check of a load |
+
+- The goal of 100 MHz (REQ-PPA-003) is not reached on this FPGA. How fast a chip would be is not known yet. That needs a
+  synthesis for the open PDK.
+- The specs put much work into one cycle. A load, for example, adds the address, checks the memory protection, asks the
+  memory, and stops the whole pipeline if the memory is busy. To get much faster, the specs have to allow one more cycle in
+  such places. That is a decision for the whole team.
+- Floating-point add and multiply need 6 cycles in the fast version, not 2. The EX spec leaves this open until after
+  synthesis.
+- Paths to and from the pins of the block are not counted.
 
 ## Where the RTL and the documents differ
 
@@ -89,7 +129,7 @@ REQ-IRQ-002. *Return* is from MRET in EX to the next instruction of the program 
 | A store across two words, and the bus reports an error for the second one | The first word is already written | Nothing can take it back. The trap tells software about it |
 | A load from the flash over the bus | Fails with the limit of 16 waiting cycles | The flash needs about 48 cycles. The MEM spec has to allow more for the flash, or `BUS_TIMEOUT` has to be larger |
 | ITCM and DTCM after power-up | Must be written once before they are read | Their check bits are random at first. The boot program does it |
-| Inside of some blocks | IF checks two addresses at the same time, the interrupt controller searches one cycle ahead, and `itcm_kill` is not connected | Shorter paths. What the blocks do in each cycle is the same |
+| Inside of IF | Checks two addresses at the same time, not one after the choice. `itcm_kill` is not connected | Shorter paths. What IF does in each cycle is the same |
 | Interrupt controller | Has the registers of the old CLIC draft, as in the WB spec and the page | The RISC-V group has replaced this draft with ACLIC, which is not ratified yet |
 
 ## What is not done yet
@@ -108,6 +148,7 @@ REQ-IRQ-002. *Return* is from MRET in EX to the next instruction of the program 
 
 ```powershell
 node tb/run.js
+node tb/planted_bugs.js
 node tb/core/latency.js
 vivado -mode batch -source scripts/fpga/build.tcl
 vivado -mode batch -source scripts/fpga/build.tcl -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 5 OUT build/fpga_more
