@@ -75,7 +75,8 @@ The packages `if_pkg`, `id_pkg`, `fpu_pkg` and `wb_pkg` have the types and const
 | `BUS_TIMEOUT` | 16 | Waiting cycles before the bridge gives up on a device |
 | `ROM_FILE` | `fw/boot/boot_rom.hex` | Program in the boot ROM |
 
-The defaults are the numbers of the specs and of the core explorer.
+The defaults are the numbers of the specs and of the core explorer. For a fast clock on an FPGA use `MUL_LAT` 2 and
+`FPU_ADDMUL_LAT` 5.
 
 ## Rules of the code
 

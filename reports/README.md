@@ -1,0 +1,93 @@
+# Results
+
+Version 0.1, 24 December 2026.
+
+## In short
+
+| | |
+|---|---|
+| Does the RTL do the same as the golden model? | Yes. @CYCLES@ clock cycles compared, 136 signals in each, no difference |
+| Do all tests pass? | Yes, all @TESTS@ |
+| Would the tests find a bug? | @FOUND@ of @PLANTED@ planted bugs were found. The other @MISSED@ cannot change anything |
+| From an interrupt line to its handler | 9 cycles normally, 42 at most in the measurements. The limit is 100 |
+| Size on an FPGA | @SIZE@ |
+| Clock on that FPGA | @CLOCK@ |
+| Has it run on a board? | Not yet |
+
+## Tests
+
+`node tb/run.js` compiles everything and runs all tests.
+
+@TESTTABLE@
+
+### Planted bugs
+
+A test that never fails proves nothing. So a script changed one line of the design at a time, for example `>` into `>=`, and
+ran the tests again. The tests found @FOUND@ of @PLANTED@ bugs.
+
+The other @MISSED@ are second safety nets. Another rule stops the same problem before they are needed, so removing one of them
+changes nothing. An example: a fetch may not go to the ITCM while an answer from the flash is still open. The program can only
+get from one memory to the other with a jump, and a jump already forgets all open answers.
+
+## Interrupts
+
+`node tb/core/latency.js` raises an interrupt line in 200 different cycles of a loop.
+
+| While the core runs | Entry | Return |
+|---|---|---|
+| Calculations, a divide, or loads and stores in the DTCM | 9 | 6 |
+| Loads and stores in the SRAM | 9 to 11 | 6 |
+| The same, but the bus waits 8 cycles | 9 to 17 | 6 |
+| A load across two words, and the bus waits 16 cycles for each | 9 to 42 | 6 |
+| The program is in the flash | 9 | 6 to 157 |
+| The handler is in the flash | 171 | 6 |
+
+All numbers are clock cycles. *Entry* is from the line going up to the first instruction of the handler in EX, as in
+REQ-IRQ-002. *Return* is from MRET in EX to the next instruction of the program in EX.
+
+- Entry meets REQ-IRQ-002 (at most 100) and REQ-IRQ-003 (typically at most 20), as long as the handler is in the ITCM.
+- These are measurements, not a proof of the worst case.
+- The hardware saves no registers. A handler that uses 16 of them needs 17 more cycles to save them.
+
+## Size
+
+@AREA@
+
+## Clock
+
+@TIMING@
+
+## Where the RTL and the documents differ
+
+| Topic | What the RTL does | Why |
+|---|---|---|
+| Floating-point results | Always exact | The page calculates with JavaScript. A few of its results have a wrong last bit or a wrong flag |
+| PMP region of 4 bytes above 4 GB | Never matches | The page ignores the two highest address bits. The IF spec does not |
+| `mnxti` | Can be read. Writing it does nothing | The page does the same |
+| `minstret` read in the middle of a program | Up to 2 too small | Instructions in MEM and WB are not counted yet. The page does the same |
+| A store across two words, and the bus reports an error for the second one | The first word is already written | Nothing can take it back. The trap tells software about it |
+| A load from the flash over the bus | Fails with the limit of 16 waiting cycles | The flash needs about 48 cycles. The MEM spec has to allow more for the flash, or `BUS_TIMEOUT` has to be larger |
+| ITCM and DTCM after power-up | Must be written once before they are read | Their check bits are random at first. The boot program does it |
+| Inside of some blocks | IF checks two addresses at the same time, the interrupt controller searches one cycle ahead, and `itcm_kill` is not connected | Shorter paths. What the blocks do in each cycle is the same |
+| Interrupt controller | Has the registers of the old CLIC draft, as in the WB spec and the page | The RISC-V group has replaced this draft with ACLIC, which is not ratified yet |
+
+## What is not done yet
+
+- The official RISC-V tests. They need the RISC-V compiler, which is not installed yet.
+- A board. The clock and size numbers come from Vivado, not from a running FPGA.
+- FreeRTOS, CoreMark, and start code for C programs.
+- The chip around the core: SRAM, flash controller, peripherals, watchdog, SHA-256 and AES.
+- Secure boot. The boot program checks only that there is an image, not who made it.
+- Debug over JTAG.
+- A clock gate for sleep. The core tells when it sleeps, but its clock keeps running.
+- The chip layout with an open PDK: area in mm², power, and speed in the slowest corner.
+- A proof of the worst-case execution time.
+
+## Make these numbers again
+
+```powershell
+node tb/run.js
+node tb/core/latency.js
+vivado -mode batch -source scripts/fpga/build.tcl
+vivado -mode batch -source scripts/fpga/build.tcl -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 5 OUT build/fpga_more
+```

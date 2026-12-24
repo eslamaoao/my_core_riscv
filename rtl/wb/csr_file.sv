@@ -88,6 +88,7 @@ logic [2:0]  mcounteren;
 // Memory protection
 pmp_t        pmp;
 
+logic [31:0] old_value;                // of every register except mnxti
 logic [31:0] new_value;
 logic        we;
 logic [11:0] addr;
@@ -127,46 +128,49 @@ assign mnxti_value     = (i_irq.valid && !i_irq.shv && (i_irq.level > mnxti_thre
 always_comb
  begin
   unique case (addr)
-   CSR_FFLAGS                 : o_rdata = {27'd0, fflags};
-   CSR_FRM                    : o_rdata = {29'd0, frm};
-   CSR_FCSR                   : o_rdata = {24'd0, frm, fflags};
+   CSR_FFLAGS                 : old_value = {27'd0, fflags};
+   CSR_FRM                    : old_value = {29'd0, frm};
+   CSR_FCSR                   : old_value = {24'd0, frm, fflags};
 
-   CSR_MSTATUS                : o_rdata = mstatus_value;
-   CSR_MISA                   : o_rdata = 32'h4010_1105;                     // RV32 A C I M U
-   CSR_MTVEC                  : o_rdata = {mtvec, 6'b000011};                // CLIC mode
-   CSR_MTVT                   : o_rdata = {mtvt,  6'b000000};
-   CSR_MCOUNTEREN             : o_rdata = {29'd0, mcounteren};
-   CSR_MCOUNTINHIBIT          : o_rdata = {28'd0, mcountinhibit};
-   CSR_MSCRATCH               : o_rdata = mscratch;
-   CSR_MEPC                   : o_rdata = {mepc, 1'b0};
-   CSR_MCAUSE                 : o_rdata = mcause_value;
-   CSR_MTVAL                  : o_rdata = mtval;
-   CSR_MNXTI                  : o_rdata = mnxti_value;
-   CSR_MINTTHRESH             : o_rdata = {24'd0, mintthresh};
-   CSR_MINTSTATUS             : o_rdata = {active_level, 24'd0};
+   CSR_MSTATUS                : old_value = mstatus_value;
+   CSR_MISA                   : old_value = 32'h4010_1105;                     // RV32 A C I M U
+   CSR_MTVEC                  : old_value = {mtvec, 6'b000011};                // CLIC mode
+   CSR_MTVT                   : old_value = {mtvt,  6'b000000};
+   CSR_MCOUNTEREN             : old_value = {29'd0, mcounteren};
+   CSR_MCOUNTINHIBIT          : old_value = {28'd0, mcountinhibit};
+   CSR_MSCRATCH               : old_value = mscratch;
+   CSR_MEPC                   : old_value = {mepc, 1'b0};
+   CSR_MCAUSE                 : old_value = mcause_value;
+   CSR_MTVAL                  : old_value = mtval;
+   CSR_MINTTHRESH             : old_value = {24'd0, mintthresh};
+   CSR_MINTSTATUS             : old_value = {active_level, 24'd0};
 
-   CSR_MCYCLE,    CSR_CYCLE    : o_rdata = mcycle[31:0];
-   CSR_MCYCLEH,   CSR_CYCLEH   : o_rdata = mcycle[63:32];
-   CSR_MINSTRET,  CSR_INSTRET  : o_rdata = minstret[31:0];
-   CSR_MINSTRETH, CSR_INSTRETH : o_rdata = minstret[63:32];
+   CSR_MCYCLE,    CSR_CYCLE    : old_value = mcycle[31:0];
+   CSR_MCYCLEH,   CSR_CYCLEH   : old_value = mcycle[63:32];
+   CSR_MINSTRET,  CSR_INSTRET  : old_value = minstret[31:0];
+   CSR_MINSTRETH, CSR_INSTRETH : old_value = minstret[63:32];
 
-   CSR_PMPCFG0                : o_rdata = pmp.cfg[3:0];
-   CSR_PMPCFG1                : o_rdata = pmp.cfg[7:4];
-   CSR_PMPADDR0               : o_rdata = pmp.addr[0];
-   CSR_PMPADDR1               : o_rdata = pmp.addr[1];
-   CSR_PMPADDR2               : o_rdata = pmp.addr[2];
-   CSR_PMPADDR3               : o_rdata = pmp.addr[3];
-   CSR_PMPADDR4               : o_rdata = pmp.addr[4];
-   CSR_PMPADDR5               : o_rdata = pmp.addr[5];
-   CSR_PMPADDR6               : o_rdata = pmp.addr[6];
-   CSR_PMPADDR7               : o_rdata = pmp.addr[7];
+   CSR_PMPCFG0                : old_value = pmp.cfg[3:0];
+   CSR_PMPCFG1                : old_value = pmp.cfg[7:4];
+   CSR_PMPADDR0               : old_value = pmp.addr[0];
+   CSR_PMPADDR1               : old_value = pmp.addr[1];
+   CSR_PMPADDR2               : old_value = pmp.addr[2];
+   CSR_PMPADDR3               : old_value = pmp.addr[3];
+   CSR_PMPADDR4               : old_value = pmp.addr[4];
+   CSR_PMPADDR5               : old_value = pmp.addr[5];
+   CSR_PMPADDR6               : old_value = pmp.addr[6];
+   CSR_PMPADDR7               : old_value = pmp.addr[7];
 
-   CSR_MHARTID                : o_rdata = i_hart_id;
+   CSR_MHARTID                : old_value = i_hart_id;
 
    // mie and mip are empty in CLIC mode. The ID registers are not assigned yet.
-   default                    : o_rdata = 32'd0;
+   default                    : old_value = 32'd0;
   endcase
  end
+
+// mnxti comes much later in the cycle than the others: it waits for the whole search in the
+// interrupt controller. It joins at the end, and no new value depends on it.
+assign o_rdata = (addr == CSR_MNXTI) ? mnxti_value : old_value;
 
 // =============================================================================
 // 2. New value
@@ -175,8 +179,8 @@ always_comb
 always_comb
  begin
   unique case (i_req.op)
-   CSR_OP_SET   : new_value = o_rdata |  i_req.wdata;
-   CSR_OP_CLEAR : new_value = o_rdata & ~i_req.wdata;
+   CSR_OP_SET   : new_value = old_value |  i_req.wdata;
+   CSR_OP_CLEAR : new_value = old_value & ~i_req.wdata;
    default      : new_value = i_req.wdata;
   endcase
  end

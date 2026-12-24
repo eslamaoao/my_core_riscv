@@ -9,10 +9,10 @@
 #   vivado -mode batch -source scripts/fpga/build.tcl -tclargs <part> <settings> ...
 #
 # Example with more pipeline registers, and another folder for the reports:
-#   ... -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 3 OUT build/fpga_more
+#   ... -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 5 OUT build/fpga_more
 #
-# FLATTEN none keeps all module boundaries. This is faster and the reports are easier to
-# read, but Vivado can not optimize from one module into the next.
+# It takes about 40 minutes. FLATTEN none keeps all module boundaries: this takes half of
+# that, but the result is slower, because Vivado can not optimize across modules.
 #
 # rv_rt_top is a block inside a chip, so it is built "out of context": without pins.
 # The reports are in build/fpga.

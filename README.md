@@ -10,6 +10,7 @@
 | [tb/](./tb/README.md) | The tests. One command runs all of them: `node tb/run.js` |
 | [fw/](./fw/README.md) | Boot ROM, example programs, assembler |
 | [reports/](./reports/README.md) | Results: tests, area, clock speed, and what is still open |
+| [Integration guide](./docs/06-integration-bringup/README.md) | How to put the core into a chip |
 | [Core explorer](./docs/04-microarchitecture-design/core-explorer/rv-rt-core-explorer.html) | The core as an interactive page. It is the golden model of the RTL. Download it and open it in a browser |
 
 ## 1. Overview
@@ -289,7 +290,7 @@ RV-RT shall be considered successful when it:
 - [Architecture Specification](./docs/03-top-level-architecture/)
 - [Microarchitecture](./docs/04-microarchitecture-design/)
 - [Verification Plan](./docs/05-verification-validation/)
-- [Integration Guide](./docs/06-integration-bringup/)
+- [Integration Guide](./docs/06-integration-bringup/README.md)
 - [Release Package](./docs/07-release-package/)
 
 ## 14. License

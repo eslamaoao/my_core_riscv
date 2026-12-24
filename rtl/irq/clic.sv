@@ -16,12 +16,7 @@
 // The highest level wins. If two are equal, the higher number wins.
 //
 // The interrupt lines come from outside and do not know our clock, so they pass two
-// flip-flops first. Source 7 is the timer. It uses our clock.
-//
-// Looking through 64 sources takes longer than the rest of the core has time for. So the
-// first half of the search works one cycle ahead, with the values that all registers will
-// have in the next cycle (names with _next). Its winners are stored, and the second half
-// finishes the search. So no interrupt comes later because of this.
+// flip-flops first. Source 7 is the timer. It uses our clock and comes in directly.
 //
 // This is the register layout of the core explorer. The team has not chosen a CLIC
 // version yet (WB spec, open decision 1).
@@ -35,7 +30,7 @@ module clic
 
   // Interrupt lines
   input  logic [63:0]        i_lines,      // line 7 is not used
-  input  logic               i_timer_next, // the timer, one cycle ahead
+  input  logic               i_timer,
 
   // Trap unit
   input  logic [7:0]         i_threshold,  // only higher levels may interrupt now
@@ -67,18 +62,50 @@ typedef struct packed
 } settings_t;
 
 settings_t [63:0] settings;
-settings_t [63:0] settings_next;
-logic      [63:0] sync_1;
-logic      [63:0] sync_2;              // safe to use
-logic      [63:0] rising;              // the line was low one cycle ago
-logic      [63:0] rising_next;
+settings_t [63:0] settings_next;       // after a write in this cycle
+
+(* ASYNC_REG = "TRUE" *) logic [63:0] sync_1;    // not safe yet, only sync_2 may use it
+(* ASYNC_REG = "TRUE" *) logic [63:0] sync_2;    // safe to use
+
+logic      [63:0] sync_old;            // one cycle older, to see an edge
+logic      [63:0] rising;
 logic      [63:0] waiting;             // edge-triggered ones that are not taken yet
-logic      [63:0] waiting_next;
 logic      [63:0] pending;
-logic      [63:0] pending_next;
 
 // -----------------------------------------------------------------------------
-// 1. The registers
+// 1. Which interrupts wait?
+// -----------------------------------------------------------------------------
+
+always_ff @(posedge i_clk or negedge i_rst_n)
+ begin
+  if (!i_rst_n)
+   begin
+    sync_1   <= '0;
+    sync_2   <= '0;
+    sync_old <= '0;
+   end
+  else
+   begin
+    sync_1   <= i_lines;
+    sync_2   <= sync_1;
+    sync_old <= sync_2;
+   end
+ end
+
+assign rising = sync_2 & ~sync_old;
+
+always_comb
+ begin
+  for (int i = 0; i < 64; i++)
+   begin
+    pending[i] = settings[i].edge_triggered ? (waiting[i] || rising[i]) : sync_2[i];
+   end
+
+  pending[TIMER_ID] = i_timer;
+ end
+
+// -----------------------------------------------------------------------------
+// 2. The registers
 // -----------------------------------------------------------------------------
 
 logic        write;
@@ -122,55 +149,35 @@ always_comb
    end
  end
 
-assign o_prdata = register;
-assign o_pready = 1'b1;
-
-// -----------------------------------------------------------------------------
-// 2. Which interrupts wait in the next cycle?
-// -----------------------------------------------------------------------------
-
-assign rising_next = sync_1 & ~sync_2;
-
-always_comb
+always_ff @(posedge i_clk or negedge i_rst_n)
  begin
-  waiting_next = waiting | rising;
-
-  if (write && i_pstrb[0]) waiting_next[id]       = i_pwdata[0];
-  if (i_ack)               waiting_next[i_ack_id] = 1'b0;
- end
-
-always_comb
- begin
-  for (int i = 0; i < 64; i++)
+  if (!i_rst_n)
    begin
-    pending_next[i] = settings_next[i].edge_triggered ? (waiting_next[i] || rising_next[i])
-                                                      : sync_1[i];
+    settings <= '0;
    end
-
-  pending_next[TIMER_ID] = i_timer_next;
+  else
+   begin
+    settings <= settings_next;
+   end
  end
 
 always_ff @(posedge i_clk or negedge i_rst_n)
  begin
   if (!i_rst_n)
    begin
-    settings <= '0;
-    sync_1   <= '0;
-    sync_2   <= '0;
-    rising   <= '0;
-    waiting  <= '0;
-    pending  <= '0;
+    waiting <= '0;
    end
   else
    begin
-    settings <= settings_next;
-    sync_1   <= i_lines;
-    sync_2   <= sync_1;
-    rising   <= rising_next;
-    waiting  <= waiting_next;
-    pending  <= pending_next;
+    waiting <= waiting | rising;
+
+    if (write && i_pstrb[0]) waiting[id]       <= i_pwdata[0];
+    if (i_ack)               waiting[i_ack_id] <= 1'b0;
    end
  end
+
+assign o_prdata = register;
+assign o_pready = 1'b1;
 
 // -----------------------------------------------------------------------------
 // 3. The most urgent one
@@ -179,9 +186,12 @@ always_ff @(posedge i_clk or negedge i_rst_n)
 // 4 groups, and the last 4 for the title. All compares of a round happen at the same
 // time, so this is much faster than looking at one source after the other.
 //
-// A source that does not wait, or is switched off, plays with the strength 0.
+// Only sources that wait and are switched on play. If nobody plays in a group, its winner
+// has the strength 0.
 //
-// Rounds 1 and 2 are the half that works one cycle ahead.
+// In round 1 every source plays with the level in its register. These compares are made
+// when software writes the register, and round 1 only uses their results. That matters,
+// because this path is long: software can read the winner in the same cycle (mnxti).
 
 typedef struct packed
 {
@@ -212,60 +222,94 @@ function automatic player_t best_of_4
   else             best_of_4 = p0;
 endfunction
 
-player_t [63:0] round_1;
-player_t [15:0] round_2;
-player_t [3:0]  finalists_next;
-player_t [3:0]  finalists;
-player_t        winner;
-
-always_comb
- begin
-  for (int i = 0; i < 64; i++)
-   begin
-    round_1[i].strength = (pending_next[i] && settings_next[i].ie) ? settings_next[i].level : 8'd0;
-    round_1[i].id       = 6'(i);
-    round_1[i].shv      = settings_next[i].shv;
-   end
-
-  for (int g = 0; g < 16; g++)
-   begin
-    round_2[g] = best_of_4(round_1[4*g], round_1[4*g+1], round_1[4*g+2], round_1[4*g+3]);
-   end
-
-  for (int g = 0; g < 4; g++)
-   begin
-    finalists_next[g] = best_of_4(round_2[4*g], round_2[4*g+1], round_2[4*g+2], round_2[4*g+3]);
-   end
- end
+// beats[g][a][b]: in group g, source a is at least as strong as source b
+logic [15:0] [3:0] [3:0] beats;
 
 always_ff @(posedge i_clk or negedge i_rst_n)
  begin
   if (!i_rst_n)
    begin
-    finalists <= '0;
+    beats <= '0;
    end
   else
    begin
-    finalists <= finalists_next;
+    for (int g = 0; g < 16; g++)
+     begin
+      for (int a = 0; a < 4; a++)
+       begin
+        for (int b = 0; b < 4; b++)
+         begin
+          beats[g][a][b] <= (settings_next[4*g+a].level >= settings_next[4*g+b].level);
+         end
+       end
+     end
    end
  end
 
-assign winner      = best_of_4(finalists[0], finalists[1], finalists[2], finalists[3]);
+// Round 1: the best of four sources. p = who plays, w = who wins against whom
+function automatic logic [1:0] first_round (input logic [3:0] p, input logic [3:0] [3:0] w);
+  if (p[3] && (!p[2] || w[3][2]) && (!p[1] || w[3][1]) && (!p[0] || w[3][0]))
+   begin
+    first_round = 2'd3;
+   end
+  else if (p[2] && (!p[1] || w[2][1]) && (!p[0] || w[2][0]))
+   begin
+    first_round = 2'd2;
+   end
+  else if (p[1] && (!p[0] || w[1][0]))
+   begin
+    first_round = 2'd1;
+   end
+  else
+   begin
+    first_round = 2'd0;
+   end
+endfunction
+
+logic    [63:0]       plays;
+logic    [15:0] [1:0] best;            // who wins in each group of round 1
+player_t [15:0]       round_2;
+player_t [3:0]        round_3;
+player_t              winner;
+
+always_comb
+ begin
+  for (int i = 0; i < 64; i++)
+   begin
+    plays[i] = pending[i] && settings[i].ie;
+   end
+
+  for (int g = 0; g < 16; g++)
+   begin
+    best[g]             = first_round(plays[4*g +: 4], beats[g]);
+    round_2[g].strength = (plays[4*g +: 4] != 4'd0) ? settings[4*g + best[g]].level : 8'd0;
+    round_2[g].id       = {4'(g), best[g]};
+    round_2[g].shv      = settings[4*g + best[g]].shv;
+   end
+
+  for (int g = 0; g < 4; g++)
+   begin
+    round_3[g] = best_of_4(round_2[4*g], round_2[4*g+1], round_2[4*g+2], round_2[4*g+3]);
+   end
+
+  winner = best_of_4(round_3[0], round_3[1], round_3[2], round_3[3]);
+ end
 
 assign o_irq.valid = (winner.strength != 8'd0);
 assign o_irq.level = winner.strength;
 assign o_irq.id    = winner.id;
 assign o_irq.shv   = winner.shv;
 
-// Is it urgent enough? The answer decides in the same cycle what the whole pipeline does.
-// So it does not wait for the final: all four are compared with the threshold.
-logic [3:0] above;
+// Is it urgent enough? The answer is the same as "strength of the winner > threshold",
+// but it does not have to wait for the end of the tournament. It decides in the same
+// cycle what the whole pipeline does.
+logic [63:0] above;
 
 always_comb
  begin
-  for (int g = 0; g < 4; g++)
+  for (int i = 0; i < 64; i++)
    begin
-    above[g] = (finalists[g].strength > i_threshold);
+    above[i] = plays[i] && (settings[i].level > i_threshold);
    end
  end
 

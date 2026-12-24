@@ -117,7 +117,7 @@ logic        irq_above;
 irq_t        irq;
 logic        irq_ack;
 logic [5:0]  irq_id;
-logic        timer_irq_next;
+logic        timer_irq;
 logic [31:0] clic_prdata;
 logic        clic_pready;
 logic [31:0] timer_prdata;
@@ -241,38 +241,38 @@ obi_to_ahb #(.TIMEOUT(BUS_TIMEOUT)) u_bridge
 
 clic u_clic
 (
-  .i_clk        (i_clk),
-  .i_rst_n      (i_rst_n),
-  .i_lines      (i_irq_lines),
-  .i_timer_next (timer_irq_next),
-  .i_threshold  (threshold),
-  .o_above      (irq_above),
-  .o_irq        (irq),
-  .i_ack        (irq_ack),
-  .i_ack_id     (irq_id),
-  .i_psel       (i_psel_clic),
-  .i_penable    (i_penable),
-  .i_pwrite     (i_pwrite),
-  .i_paddr      (i_paddr),
-  .i_pstrb      (i_pstrb),
-  .i_pwdata     (i_pwdata),
-  .o_prdata     (clic_prdata),
-  .o_pready     (clic_pready)
+  .i_clk       (i_clk),
+  .i_rst_n     (i_rst_n),
+  .i_lines     (i_irq_lines),
+  .i_timer     (timer_irq),
+  .i_threshold (threshold),
+  .o_above     (irq_above),
+  .o_irq       (irq),
+  .i_ack       (irq_ack),
+  .i_ack_id    (irq_id),
+  .i_psel      (i_psel_clic),
+  .i_penable   (i_penable),
+  .i_pwrite    (i_pwrite),
+  .i_paddr     (i_paddr),
+  .i_pstrb     (i_pstrb),
+  .i_pwdata    (i_pwdata),
+  .o_prdata    (clic_prdata),
+  .o_pready    (clic_pready)
 );
 
 mtimer u_mtimer
 (
-  .i_clk      (i_clk),
-  .i_rst_n    (i_rst_n),
-  .o_irq_next (timer_irq_next),
-  .i_psel     (i_psel_timer),
-  .i_penable  (i_penable),
-  .i_pwrite   (i_pwrite),
-  .i_paddr    (i_paddr[3:0]),
-  .i_pstrb    (i_pstrb),
-  .i_pwdata   (i_pwdata),
-  .o_prdata   (timer_prdata),
-  .o_pready   (timer_pready)
+  .i_clk     (i_clk),
+  .i_rst_n   (i_rst_n),
+  .o_irq     (timer_irq),
+  .i_psel    (i_psel_timer),
+  .i_penable (i_penable),
+  .i_pwrite  (i_pwrite),
+  .i_paddr   (i_paddr[3:0]),
+  .i_pstrb   (i_pstrb),
+  .i_pwdata  (i_pwdata),
+  .o_prdata  (timer_prdata),
+  .o_pready  (timer_pready)
 );
 
 assign o_prdata = i_psel_timer ? timer_prdata : clic_prdata;
