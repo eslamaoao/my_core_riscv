@@ -12,7 +12,8 @@
 // the design still prevents the problem. The list says why. Every other bug must be found.
 // If one is not, a test is missing.
 //
-// The files of the design are not changed. The copies are in build/bugs.
+// The files of the design are not changed. The copies are in build/bugs, and are deleted
+// afterwards.
 // -----------------------------------------------------------------------------
 
 const fs   = require('fs');
@@ -21,7 +22,7 @@ const path = require('path');
 const {BENCHES, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
 
 const full = name => path.resolve(name).replace(/\\/g, '/');
-const OUT  = full('build/bugs');
+const OUT  = full(`build/bugs/${process.pid}`);                    // a new folder for every run
 const MADE = full('build/sim');
 
 // -----------------------------------------------------------------------------
@@ -177,13 +178,22 @@ must(process.execPath, ['tb/ex/fpu_ref.js', `${OUT}/ex_fpu.txt`, 6000, 5].map(St
 const missed = [];
 let   found  = 0;
 
+// Windows sometimes keeps a folder busy after the program in it has ended. That is no
+// reason to stop.
+function clear(folder) {
+  try {
+    fs.rmSync(folder, {recursive: true, force: true, maxRetries: 5, retryDelay: 200});
+  } catch (error) {
+    console.log(`could not delete ${folder}`);
+  }
+}
+
 async function plant(number) {
   const [file, text, bug, block, harmless] = BUGS[number];
   const folder = `${OUT}/${number}`;
   const target = `${folder}/rtl/${file}.sv`;
   const report = result => console.log(`${String(number).padStart(3)}  ${file.padEnd(24)} ${result}`);
 
-  fs.rmSync(folder, {recursive: true, force: true});
   fs.cpSync('rtl', `${folder}/rtl`, {recursive: true});
 
   const design = fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n');
@@ -207,7 +217,7 @@ async function plant(number) {
     const {output} = await run(tool('vsim'), ['-c', '-quiet', '-lib', 'work', ...options, bench, ...UNTIL_END], folder);
     if (!passed(bench, output)) { winner = name; break; }
   }
-  fs.rmSync(folder, {recursive: true, force: true});
+  clear(folder);
 
   if (winner) {
     found++;
@@ -226,6 +236,7 @@ const wanted  = process.argv.slice(2).map(Number);
 const numbers = wanted.length > 0 ? wanted : BUGS.map((_, number) => number);
 
 forAll(numbers, 4, plant).then(() => {
+  clear(OUT);
   console.log(`${found} of ${numbers.length} bugs found, ${numbers.length - found - missed.length} harmless, ${missed.length} missed ${missed.join(' ')}`);
   process.exit(missed.length);
 });
