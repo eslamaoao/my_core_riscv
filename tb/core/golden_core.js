@@ -308,16 +308,22 @@ function runProgram(title, sim, maxCycles) {
   }
 }
 
-// Reads a program that is written in the assembler of the page. A comment line like
-// "# irq 16 at 90" raises interrupt line 16 in the cycle that the page calls 90.
+// Reads a program that is written in the assembler of the page. Two kinds of comment lines
+// make something happen in the cycle that the page calls 90:
+//
+//   # irq 16 at 90                         interrupt line 16 goes up
+//   # flip 2 bits of 0x10001000 at 90      a word in the ITCM or DTCM gets wrong bits
 function readSource(title, source, cfg = {}, moreEvents = []) {
   const program = CORE.assembleProgram(source);
   if (program.errors.length > 0) {
     const {line, msg} = program.errors[0];
     throw new Error(`${title}, line ${line + 1}: ${msg}`);
   }
-  const events = [...source.matchAll(/^# irq (\d+) at (\d+)/gm)].map(([, id, cycle]) => ({t: 'irq', id: +id, c: cycle - 1}));
-  return new CORE.Sim(program, cfg, [...events, ...moreEvents]);
+  const irqs  = [...source.matchAll(/^# irq (\d+) at (\d+)/gm)]
+    .map(([, id, cycle]) => ({t: 'irq', id: +id, c: cycle - 1}));
+  const flips = [...source.matchAll(/^# flip ([12]) bits? of (0x[0-9a-fA-F]+) at (\d+)/gm)]
+    .map(([, bits, address, cycle]) => ({t: 'ecc', n: +bits, a: +address, c: cycle - 1}));
+  return new CORE.Sim(program, cfg, [...irqs, ...flips, ...moreEvents]);
 }
 
 // =============================================================================

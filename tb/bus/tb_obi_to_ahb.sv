@@ -109,6 +109,7 @@ always @(posedge clk)
      begin
       check((haddr % (1 << hsize)) == 0, "a transfer starts at a multiple of its size");
       check((hsize <= 3'b010) && (hburst == 3'b000) && hprot[0], "size, burst and protection");
+      check({hwrite, hmastlock, hprot[1]} == {req.we, req.lock, req.machine}, "direction, lock and mode");
       a    <= haddr;
       s    <= hsize;
       w    <= hwrite;

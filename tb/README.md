@@ -31,7 +31,7 @@ The random programs jump into nothing, use atomics on the wrong memory, cross th
 time. Bits in the memories flip while they run. `random_programs.js` lists all the pieces they are made of.
 
 `core/corner_cases` has short programs for cases that random programs almost never hit: two interrupts close together,
-`MPRV`, locked memory regions, and interrupts in user mode.
+`MPRV`, locked memory regions, interrupts in user mode, and bit errors in ITCM data.
 
 If something differs, the message tells where to look. Open the program in the page and go to that cycle:
 
@@ -42,7 +42,8 @@ MISMATCH  "A load across two words", cycle 12
 ```
 
 To check your own program, write it in the page ("Your turn"), save the text as `my.s` and run `node tb/run.js my.s`. A
-comment like `# irq 16 at 120` raises interrupt line 16 in cycle 120. There are examples in [`fw/examples`](../fw/examples).
+comment like `# irq 16 at 120` raises interrupt line 16 in cycle 120, and `# flip 2 bits of 0x20000004 at 50` damages a
+word in the ITCM or DTCM. There are examples in [`fw/examples`](../fw/examples).
 
 **One exception:** the page calculates floating-point numbers with JavaScript. A few results have a wrong last bit or a
 wrong flag. There the exact arithmetic of `ex/fpu_ref.js` counts, and the script says how often that happened.

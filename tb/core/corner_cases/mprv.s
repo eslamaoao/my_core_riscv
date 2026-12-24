@@ -21,6 +21,7 @@
   csrw  pmpcfg0, t2
   li    t1, 0x20000
   csrs  mstatus, t1
+  lw    a5, 4(a0)                   # user rights again, and now it is open
   la    t0, user
   csrw  mepc, t0
   mret                              # MPRV must be 0 after this
