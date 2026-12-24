@@ -7,6 +7,12 @@
 
 package if_pkg;
 
+// A redirect is known very late in the cycle. So the request side of IF works out two
+// cases at the same time, and the redirect only chooses. These are the places of the two
+// cases in a 2-bit vector, so vector[i_redirect_valid] is the right one.
+localparam int unsigned NEXT   = 0;  // no redirect: the next word, or an interrupt handler
+localparam int unsigned TARGET = 1;  // a redirect: its target
+
 // Why a fetch failed (IF spec 16). For debug only: software always sees the same
 // exception, an instruction access fault.
 typedef enum logic [1:0]

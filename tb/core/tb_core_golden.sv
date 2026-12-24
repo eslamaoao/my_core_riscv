@@ -261,11 +261,11 @@ endfunction
  `USE("open",                `IF.u_request_ctrl.open) \
  `USE("stopped",             `IF.u_request_ctrl.stopped) \
  `USE("waits_for_table",     `IF.u_next_addr.waits_for_table) \
- `USE("handler_valid",       `IF.handler_valid) \
+ `USE("handler_valid",       (`IF.handler_ready && !`IF.i_redirect_valid)) \
  `USE("itcm_req",            `CORE.o_itcm_req) \
  `USE("cache_req",           `IF.cache_req) \
  `USE("accepted",            `IF.accepted) \
- `USE("new_fault",           `IF.u_request_ctrl.new_fault) \
+ `USE("new_fault",           `IF.new_fault) \
  `USE("cache_state",         `IF.u_icache.current_state) \
  `USE("instr_valid",         `IF.instr_valid) \
  `USE("if_idle",             `CORE.if_idle) \

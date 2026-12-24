@@ -212,8 +212,7 @@ initial
     was_open = (open.size() > 0);
     if (kill)
      begin
-      check(!rvalid, "no answer in the cycle of a kill");
-      open.delete();
+      open.delete();                   // an answer in this cycle does not count
      end
     else if (rvalid)
      begin

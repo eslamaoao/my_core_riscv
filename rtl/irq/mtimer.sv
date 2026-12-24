@@ -19,7 +19,7 @@ module mtimer
   input  logic        i_clk,           // not gated while the core sleeps
   input  logic        i_rst_n,
 
-  output logic        o_irq,
+  output logic        o_irq_next,      // mtime reaches mtimecmp in the next cycle
 
   // Registers, over APB
   input  logic        i_psel,
@@ -60,21 +60,20 @@ always_comb
 
 assign mtime_next = mtime_now + 64'd1;
 
-// The compare uses the values of the next cycle. So the interrupt comes straight out of
-// a flip-flop, and still in the cycle in which mtime reaches mtimecmp.
+// The interrupt controller works one cycle ahead, see clic.sv.
+assign o_irq_next = (mtime_next >= mtimecmp_now);
+
 always_ff @(posedge i_clk or negedge i_rst_n)
  begin
   if (!i_rst_n)
    begin
     mtime    <= 64'd0;
     mtimecmp <= 64'h0000_0000_FFFF_FFFF;
-    o_irq    <= 1'b0;
    end
   else
    begin
     mtime    <= mtime_next;
     mtimecmp <= mtimecmp_now;
-    o_irq    <= (mtime_next >= mtimecmp_now);
    end
  end
 

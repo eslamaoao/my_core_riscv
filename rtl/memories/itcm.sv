@@ -9,6 +9,9 @@
 //
 // The load/store unit needs the port to copy a program into the ITCM and to read
 // constants from it.
+//
+// There is no kill input. The answer comes one cycle after the request, so only the answer
+// of the same cycle could be dropped, and IF ignores that one anyway.
 // -----------------------------------------------------------------------------
 
 module itcm
@@ -24,7 +27,6 @@ module itcm
   input  logic        i_if_req,
   input  logic        i_if_rom_sel,    // 1 = boot ROM, 0 = ITCM
   input  logic [31:0] i_if_addr,
-  input  logic        i_if_kill,       // drop the open answer
   output logic        o_if_gnt,
   output logic        o_if_rvalid,
   output logic [31:0] o_if_rdata,
@@ -129,7 +131,7 @@ assign o_lsu_rsp.rvalid = for_lsu;
 assign o_lsu_rsp.rdata  = from_rom ? rom_rdata : ram_rdata;
 assign o_lsu_rsp.err    = ram_err && !from_rom;
 
-assign o_if_rvalid      = for_if && !i_if_kill;
+assign o_if_rvalid      = for_if;
 assign o_if_rdata       = from_rom ? rom_rdata : ram_rdata;
 assign o_if_err         = ram_err && !from_rom;
 

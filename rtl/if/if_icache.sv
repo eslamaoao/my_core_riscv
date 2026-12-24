@@ -29,7 +29,8 @@ module if_icache
   // Request controller (B4)
   input  logic        i_req,
   input  logic [31:0] i_addr,
-  input  logic        i_kill,          // drop the open answer
+  input  logic        i_kill,          // drop the open answer. IF ignores an answer that
+                                       // comes in this cycle
   output logic        o_gnt,
   output logic        o_rvalid,
   output logic [31:0] o_rdata,
@@ -215,7 +216,7 @@ always_comb
    LOOKUP :
     begin
      o_gnt        = hit;                                   // the next one can follow
-     o_rvalid     = hit && !killed && !i_kill;
+     o_rvalid     = hit && !killed;
     end
    REFILL_REQ :
     begin
@@ -229,7 +230,7 @@ always_comb
    RESPOND :
     begin
      o_busy       = 1'b1;
-     o_rvalid     = !killed && !i_kill;
+     o_rvalid     = !killed;
      o_rdata      = wanted_word;
      o_err        = line_error;
     end

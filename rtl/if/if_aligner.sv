@@ -31,7 +31,7 @@ module if_aligner
   // Jumps
   input  logic         i_redirect_valid,
   input  logic [31:0]  i_redirect_pc,
-  input  logic         i_handler_valid,
+  input  logic         i_handler_ready,
   input  logic [31:0]  i_handler_pc,
 
   input  logic         i_stall,         // ID cannot take an instruction
@@ -68,7 +68,7 @@ logic        fault_second;
 logic        uses_up;
 logic        advance;
 
-assign jump         = i_redirect_valid || i_handler_valid;
+assign jump         = i_redirect_valid || i_handler_ready;
 
 // -----------------------------------------------------------------------------
 // 1. Find the instruction
@@ -129,7 +129,7 @@ always_ff @(posedge i_clk)
    begin
     pc <= i_redirect_pc;
    end
-  else if (i_handler_valid)
+  else if (i_handler_ready)
    begin
     pc <= i_handler_pc;
    end

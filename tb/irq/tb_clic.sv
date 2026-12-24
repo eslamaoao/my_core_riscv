@@ -5,7 +5,7 @@
 // Spec   : WB stage specification, section 2.3
 // -----------------------------------------------------------------------------
 // A simple model in the testbench looks at all 64 sources one after the other. The
-// tournament in the RTL must find the same interrupt in every cycle.
+// tournament in the RTL must find the same interrupt in every cycle, not one cycle later.
 // -----------------------------------------------------------------------------
 
 `timescale 1ns/1ps
@@ -17,7 +17,8 @@ import wb_pkg::*;
 logic        clk     = 1'b0;
 logic        rst_n   = 1'b0;
 logic [63:0] lines   = '0;
-logic        timer   = 1'b0;
+logic        timer      = 1'b0;        // in this cycle
+logic        timer_next = 1'b0;        // in the next one
 logic [7:0]  threshold = '0;
 logic        above;
 irq_t        irq;
@@ -36,23 +37,23 @@ always #5 clk = !clk;
 
 clic dut
 (
-  .i_clk       (clk),
-  .i_rst_n     (rst_n),
-  .i_lines     (lines),
-  .i_timer     (timer),
-  .i_threshold (threshold),
-  .o_above     (above),
-  .o_irq       (irq),
-  .i_ack       (ack),
-  .i_ack_id    (ack_id),
-  .i_psel      (psel),
-  .i_penable   (penable),
-  .i_pwrite    (pwrite),
-  .i_paddr     (paddr),
-  .i_pstrb     (pstrb),
-  .i_pwdata    (pwdata),
-  .o_prdata    (prdata),
-  .o_pready    (pready)
+  .i_clk        (clk),
+  .i_rst_n      (rst_n),
+  .i_lines      (lines),
+  .i_timer_next (timer_next),
+  .i_threshold  (threshold),
+  .o_above      (above),
+  .o_irq        (irq),
+  .i_ack        (ack),
+  .i_ack_id     (ack_id),
+  .i_psel       (psel),
+  .i_penable    (penable),
+  .i_pwrite     (pwrite),
+  .i_paddr      (paddr),
+  .i_pstrb      (pstrb),
+  .i_pwdata     (pwdata),
+  .o_prdata     (prdata),
+  .o_pready     (pready)
 );
 
 // The model
@@ -104,7 +105,8 @@ initial
    begin
     // Something new in every cycle
     if ($urandom_range(3) == 0) lines[$urandom_range(63)] ^= 1'b1;
-    if ($urandom_range(9) == 0) timer = $urandom_range(1);
+    timer = timer_next;
+    if ($urandom_range(9) == 0) timer_next = $urandom_range(1);
 
     psel    = ($urandom_range(1) == 0);
     penable = psel;

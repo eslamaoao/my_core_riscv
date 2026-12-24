@@ -28,7 +28,7 @@
 //
 // LAT is the number of pipeline registers. The instruction needs LAT + 1 cycles.
 //   1 = after step 1,   2 = also after step 2,   3 = also after step 3,
-//   4 = also in the middle of step 4
+//   4 = also in the middle of step 4,   5 = also in the middle of step 1
 // -----------------------------------------------------------------------------
 
 module fpu_mul_add
@@ -55,6 +55,13 @@ typedef struct packed
   logic [31:0] result;
   logic        invalid;                // the NV flag
 } special_t;
+
+typedef struct packed
+{
+  fp_num_t           x;
+  fp_num_t           y;
+  fp_num_t           z;
+} operands_t;
 
 typedef struct packed
 {
@@ -95,6 +102,7 @@ logic              negate_product;
 logic              negate_addend;
 logic [31:0]       y_float;
 logic [31:0]       z_float;
+operands_t         operands;
 fp_num_t           x;
 fp_num_t           y;
 fp_num_t           z;
@@ -128,9 +136,16 @@ always_comb
    end
  end
 
-fpu_unpack u_unpack_x (.i_float (i_a),     .o_num (x));
-fpu_unpack u_unpack_y (.i_float (y_float), .o_num (y));
-fpu_unpack u_unpack_z (.i_float (z_float), .o_num (z));
+fpu_unpack u_unpack_x (.i_float (i_a),     .o_num (operands.x));
+fpu_unpack u_unpack_y (.i_float (y_float), .o_num (operands.y));
+fpu_unpack u_unpack_z (.i_float (z_float), .o_num (operands.z));
+
+fpu_pipe #(.WIDTH($bits(operands_t)), .ENABLE(LAT >= 5)) u_pipe_0
+(
+  .i_clk  (i_clk),
+  .i_data (operands),
+  .o_data ({x, y, z})
+);
 
 assign product_inf    = x.is_inf  || y.is_inf;
 assign product_zero   = x.is_zero || y.is_zero;

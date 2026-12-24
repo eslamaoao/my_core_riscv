@@ -25,14 +25,14 @@ module if_next_addr
 
   // From the request controller (B4)
   input  logic        i_accepted,           // the request for this word was taken
+  input  logic        i_new_fault,          // this word cannot be fetched
   input  logic        i_table_word_valid,   // the table entry is here
   input  logic [31:0] i_table_word,
-  input  logic        i_table_fault,        // the table entry cannot be read
 
   output logic [31:0] o_fetch_addr,         // the word to fetch now
   output logic [31:0] o_next_addr,          // the same, if there were no redirect
-  output logic        o_reads_table,        // it is an entry of the handler table
-  output logic        o_handler_valid,      // jump to the interrupt handler now
+  output logic        o_waits_for_table,    // o_next_addr is an entry of the handler table
+  output logic        o_handler_ready,      // without a redirect, jump to the handler now
   output logic [31:0] o_handler_pc
 );
 
@@ -45,12 +45,12 @@ logic [31:1] handler;
 // The address of this cycle
 // -----------------------------------------------------------------------------
 
-assign o_next_addr     = {handler_ready    ? handler[31:2]       : next_word,         2'b00};
-assign o_fetch_addr    = {i_redirect_valid ? i_redirect_pc[31:2] : o_next_addr[31:2], 2'b00};
+assign o_next_addr       = {handler_ready    ? handler[31:2]       : next_word,         2'b00};
+assign o_fetch_addr      = {i_redirect_valid ? i_redirect_pc[31:2] : o_next_addr[31:2], 2'b00};
 
-assign o_reads_table   = i_redirect_valid ? i_redirect_vec : waits_for_table;
-assign o_handler_valid = handler_ready && !i_redirect_valid;
-assign o_handler_pc    = {handler, 1'b0};
+assign o_waits_for_table = waits_for_table;
+assign o_handler_ready   = handler_ready;
+assign o_handler_pc      = {handler, 1'b0};
 
 // -----------------------------------------------------------------------------
 // The address of the next cycle
@@ -97,7 +97,7 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
   else if (i_redirect_valid)
    begin
-    waits_for_table <= i_redirect_vec && !i_table_fault;
+    waits_for_table <= i_redirect_vec && !i_new_fault;
     handler_ready   <= 1'b0;
    end
   else if (i_table_word_valid)
@@ -108,7 +108,7 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    end
   else
    begin
-    if (i_table_fault) waits_for_table <= 1'b0;
+    if (i_new_fault) waits_for_table <= 1'b0;
     handler_ready   <= 1'b0;
    end
  end

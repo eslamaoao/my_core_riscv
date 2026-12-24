@@ -30,7 +30,7 @@ module ex_stage
   import core_pkg::*;
 #(
   parameter int unsigned MUL_LAT            = 1,     // multiply: 1 or 2 cycles
-  parameter int unsigned FPU_ADDMUL_LAT     = 1,     // FP add, multiply: 1 to 4 registers
+  parameter int unsigned FPU_ADDMUL_LAT     = 1,     // FP add, multiply: 1 to 5 registers
   parameter int unsigned FPU_OTHERS_LAT     = 1,     // FP compare, convert: 1 or more
   parameter int unsigned FPU_DIVSQRT_CYCLES = 19     // FP divide, root: 17 cycles or more
 )

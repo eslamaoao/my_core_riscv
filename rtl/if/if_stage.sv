@@ -70,25 +70,26 @@ module if_stage
 // B1
 logic [31:0]  fetch_addr;
 logic [31:0]  next_addr;               // the same, if there were no redirect
-logic         reads_table;
-logic         handler_valid;
+logic         waits_for_table;
+logic         handler_ready;
 logic [31:0]  handler_pc;
 
-// B2, B3
-logic         in_rom;
-logic         in_itcm;
-logic         in_flash;
-logic         redirect_allowed;
-logic         next_allowed;
-logic         allowed;
+// B2, B3: for both cases, NEXT and TARGET
+logic [1:0] [31:0] check_addr;
+logic [1:0]   in_rom;
+logic [1:0]   in_itcm;
+logic [1:0]   in_flash;
+logic [1:0]   allowed;
 
 // B4
 logic         accepted;
+logic         new_fault;
 logic         table_word_valid;
-logic         table_fault;
 logic         kill;
 logic         push;
 fetch_word_t  push_word;
+logic         target_fault;
+fetch_word_t  target_word;
 
 // B6
 logic         cache_req;
@@ -133,50 +134,45 @@ if_next_addr u_next_addr                                   // B1
   .i_redirect_pc      (i_redirect_pc),
   .i_redirect_vec     (i_redirect_vec),
   .i_accepted         (accepted),
+  .i_new_fault        (new_fault),
   .i_table_word_valid (table_word_valid),
   .i_table_word       (push_word.data),
-  .i_table_fault      (table_fault),
   .o_fetch_addr       (fetch_addr),
   .o_next_addr        (next_addr),
-  .o_reads_table      (reads_table),
-  .o_handler_valid    (handler_valid),
+  .o_waits_for_table  (waits_for_table),
+  .o_handler_ready    (handler_ready),
   .o_handler_pc       (handler_pc)
 );
 
-if_addr_decoder u_addr_decoder                             // B2
-(
-  .i_addr     (fetch_addr),
-  .o_in_rom   (in_rom),
-  .o_in_itcm  (in_itcm),
-  .o_in_flash (in_flash)
-);
-
-// B3 is here twice. A redirect comes very late in the cycle, so both possible addresses
-// are checked before it is known, and it only has to choose. One checker behind the
+// B2 and B3 are here twice, because a redirect comes very late in the cycle. Both possible
+// addresses are checked before it is known, and it only has to choose. One check behind the
 // choice gives the same answer, but it would be in the slowest path of the whole core.
-pmp_checker u_pmp_redirect                                 // B3
-(
-  .i_addr      (i_redirect_pc),
-  .i_priv_mode (i_priv_mode),
-  .i_pmp       (i_pmp),
-  .i_read      (1'b0),
-  .i_write     (1'b0),
-  .i_exec      (1'b1),
-  .o_allow     (redirect_allowed)
-);
+assign check_addr[NEXT]   = next_addr;
+assign check_addr[TARGET] = i_redirect_pc;
 
-pmp_checker u_pmp_next                                     // B3
-(
-  .i_addr      (next_addr),
-  .i_priv_mode (i_priv_mode),
-  .i_pmp       (i_pmp),
-  .i_read      (1'b0),
-  .i_write     (1'b0),
-  .i_exec      (1'b1),
-  .o_allow     (next_allowed)
-);
+generate
+  for (genvar c = 0; c < 2; c++)
+   begin : g_check
+    if_addr_decoder u_addr_decoder                         // B2
+    (
+      .i_addr     (check_addr[c]),
+      .o_in_rom   (in_rom[c]),
+      .o_in_itcm  (in_itcm[c]),
+      .o_in_flash (in_flash[c])
+    );
 
-assign allowed = i_redirect_valid ? redirect_allowed : next_allowed;
+    pmp_checker u_pmp                                      // B3
+    (
+      .i_addr      (check_addr[c]),
+      .i_priv_mode (i_priv_mode),
+      .i_pmp       (i_pmp),
+      .i_read      (1'b0),
+      .i_write     (1'b0),
+      .i_exec      (1'b1),
+      .o_allow     (allowed[c])
+    );
+   end
+endgenerate
 
 if_request_ctrl u_request_ctrl                             // B4
 (
@@ -184,12 +180,13 @@ if_request_ctrl u_request_ctrl                             // B4
   .i_rst_n            (i_rst_n),
   .i_fetch_enable     (i_fetch_enable),
   .i_redirect_valid   (i_redirect_valid),
+  .i_redirect_vec     (i_redirect_vec),
   .o_idle             (o_if_idle),
-  .i_reads_table      (reads_table),
-  .i_handler_valid    (handler_valid),
+  .i_waits_for_table  (waits_for_table),
+  .i_handler_ready    (handler_ready),
   .o_accepted         (accepted),
+  .o_new_fault        (new_fault),
   .o_table_word_valid (table_word_valid),
-  .o_table_fault      (table_fault),
   .i_in_rom           (in_rom),
   .i_in_itcm          (in_itcm),
   .i_in_flash         (in_flash),
@@ -208,11 +205,13 @@ if_request_ctrl u_request_ctrl                             // B4
   .o_kill             (kill),
   .i_fifo_count       (fifo_count),
   .o_push             (push),
-  .o_push_word        (push_word)
+  .o_push_word        (push_word),
+  .o_target_fault     (target_fault),
+  .o_target_word      (target_word)
 );
 
 assign o_itcm_addr    = fetch_addr;                        // B5
-assign o_itcm_rom_sel = in_rom;
+assign o_itcm_rom_sel = in_rom[i_redirect_valid];
 assign o_itcm_kill    = kill;
 
 if_icache u_icache                                         // B6
@@ -245,6 +244,8 @@ if_prefetch_fifo u_prefetch_fifo                           // B7
   .i_clk          (i_clk),
   .i_rst_n        (i_rst_n),
   .i_clear        (i_redirect_valid),
+  .i_target_fault (target_fault),
+  .i_target_word  (target_word),
   .i_push         (push),
   .i_push_word    (push_word),
   .i_pop          (pop),
@@ -262,7 +263,7 @@ if_aligner u_aligner                                       // B8
   .i_boot_addr      (i_boot_addr),
   .i_redirect_valid (i_redirect_valid),
   .i_redirect_pc    (i_redirect_pc),
-  .i_handler_valid  (handler_valid),
+  .i_handler_ready  (handler_ready),
   .i_handler_pc     (handler_pc),
   .i_stall          (i_if_stall),
   .i_first_valid    (first_valid),
@@ -303,7 +304,7 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    begin
     if_id <= '0;
    end
-  else if (i_redirect_valid || handler_valid)
+  else if (i_redirect_valid || handler_ready)
    begin
     if_id.valid <= 1'b0;
    end

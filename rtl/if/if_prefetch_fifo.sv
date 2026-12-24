@@ -18,8 +18,14 @@ module if_prefetch_fifo
 (
   input  logic        i_clk,
   input  logic        i_rst_n,
-  input  logic        i_clear,         // a redirect: forget the stored words
 
+  // A redirect: forget the stored words. If the target cannot be fetched, start again
+  // with its fault entry.
+  input  logic        i_clear,
+  input  logic        i_target_fault,
+  input  fetch_word_t i_target_word,
+
+  // Without a redirect
   input  logic        i_push,
   input  fetch_word_t i_push_word,
   input  logic        i_pop,           // the oldest word is used up
@@ -34,12 +40,10 @@ module if_prefetch_fifo
 fetch_word_t word      [0:2];          // word[0] is the oldest
 fetch_word_t word_next [0:2];
 logic [1:0]  count;
-logic [1:0]  count_now;                // after a redirect in this cycle
 logic [1:0]  place;                    // where the arriving word goes
 logic [1:0]  count_next;
 
-assign count_now = i_clear ? 2'd0 : count;
-assign o_count   = count;
+assign o_count = count;
 
 // -----------------------------------------------------------------------------
 // What the aligner sees
@@ -57,8 +61,8 @@ assign o_second       = (count >= 2'd2) ? word[1] : i_push_word;
 // The next cycle: everybody moves up if the oldest word leaves
 // -----------------------------------------------------------------------------
 
-assign count_next = count_now + {1'b0, i_push} - {1'b0, i_pop};
-assign place      = count_now - {1'b0, i_pop};
+assign count_next = count + {1'b0, i_push} - {1'b0, i_pop};
+assign place      = count - {1'b0, i_pop};
 
 always_comb
  begin
@@ -80,6 +84,10 @@ always_ff @(posedge i_clk or negedge i_rst_n)
    begin
     count <= 2'd0;
    end
+  else if (i_clear)
+   begin
+    count <= {1'b0, i_target_fault};
+   end
   else
    begin
     count <= count_next;
@@ -89,6 +97,8 @@ always_ff @(posedge i_clk or negedge i_rst_n)
 always_ff @(posedge i_clk)
  begin
   word <= word_next;
+
+  if (i_clear) word[0] <= i_target_word;
  end
 
 endmodule
