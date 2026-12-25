@@ -1,6 +1,6 @@
 # Results
 
-Version 0.1, 24 December 2026.
+Version 0.1, 25 December 2026.
 
 ## In short
 
@@ -9,6 +9,7 @@ Version 0.1, 24 December 2026.
 | Does the RTL do the same as the golden model? | Yes. More than 3 million clock cycles compared, 136 signals in each, no difference |
 | Do all tests pass? | Yes, all 28 |
 | Would the tests find a bug? | 81 of 89 planted bugs were found. The other 8 cannot change anything |
+| Is there a UVM environment? | Yes, see [`dv/`](../dv/README.md). 21 tests, 452 of 452 coverage bins, no difference. It finds 78 of the bugs by itself |
 | From an interrupt line to its handler | 9 cycles normally, 42 at most in the measurements. The limit is 100 |
 | Size on an FPGA | 12,800 LUTs, 3,800 flip-flops, 69 block RAMs, 6 DSPs. That is 20 % of the LUTs of an Artix-7 100T |
 | Clock on that FPGA | 28 MHz with the cycle counts of the specs, 57 MHz with more pipeline registers. The goal is 100 MHz |
@@ -23,8 +24,8 @@ Version 0.1, 24 December 2026.
 | `core_page` | The whole core with the 26 programs of the page | 7,389 cycles |
 | `core_corner_cases` | Cases that random programs almost never hit | 3,265 cycles |
 | `core_hello`, `core_filter`, `core_interrupt` | The example programs | 597 cycles |
-| `core_random_1` to `6` | 72 random programs, with interrupts and bit errors at any time | 128,871 cycles |
-| `core_more_registers_1`, `2` | 20 random programs on a core with other cycle counts | 24,540 cycles |
+| `core_random_1` to `6` | 72 random programs, with interrupts and bit errors at any time | 115,898 cycles |
+| `core_more_registers_1`, `2` | 20 random programs on a core with other cycle counts | 27,480 cycles |
 | `boot` | From reset: the boot ROM copies a program from the flash and starts it | 1 program |
 | `id_golden`, `id_stage`, `id_decoder` | The decode stage alone | 121,299 cycles, 193,444 instructions |
 | `ex_fpu_1` to `3` | Floating point against exact arithmetic, all rounding modes and flags | 60,000 calculations |
@@ -36,8 +37,8 @@ Version 0.1, 24 December 2026.
 | `bus_bridge` | Bus with waiting cycles, errors and devices that never answer | 30,000 requests |
 | `clic` | Interrupt controller with random settings | 60,000 cycles |
 
-`node tb/run.js full` has ten times as many random programs. The random part of it ran once for this version:
-3,088,923 clock cycles, no difference.
+`node tb/run.js full` has ten times as many random programs. The random part of it ran once for this RTL:
+3,088,923 clock cycles, no difference. (Since then the programs have changed a little. They get stuck less often.)
 
 ### Planted bugs
 
@@ -49,6 +50,25 @@ The other 8 lines are second safety nets. Another rule stops the same problem ea
 memories of this design, so changing them has no effect. An example: a fetch may not go to the ITCM while an answer from the
 flash is still open. A program can only get from one memory to the other with a jump, and a jump already forgets all open
 answers.
+
+### UVM
+
+`node dv/run.js` runs the UVM environment, about 5 minutes. Its scoreboard is the HTML page, running live next to the RTL:
+136 signals in every clock cycle, every bus transfer, and the memory at the end.
+
+| | |
+|---|---|
+| Tests | 21, all passed |
+| Compared with the page | 159 programs, 89,896 clock cycles, 25,343 instructions |
+| Coverage | 452 of 452 bins in 26 questions, see the [verification plan](../docs/05-verification-validation/README.md) |
+| Planted bugs | 78 of 89 found, 8 are harmless. The other 3 are errors that the page does not know. The tests of the single blocks find them |
+| Simulator | ModelSim Starter 10.1d. The environment also compiles and elaborates in Questa Starter 2024.3, but it has not run there yet: the licence file is missing |
+
+What it has found so far:
+
+- No bug in the RTL.
+- One limit of the page: it keeps `mcycle` and `minstret` as JavaScript numbers. Above 2^53 they lose their lowest digits. The
+  RTL counts right.
 
 ## Interrupts
 
@@ -123,6 +143,7 @@ After place and route, on the slowest version of this FPGA (speed grade -1):
 | Topic | What the RTL does | Why |
 |---|---|---|
 | Floating-point results | Always exact | The page calculates with JavaScript. A few of its results have a wrong last bit or a wrong flag |
+| `mcycle` and `minstret` above 2^53 | Exact, 64 bits | The page uses JavaScript numbers, and they are exact only up to 2^53 |
 | PMP region of 4 bytes above 4 GB | Never matches | The page ignores the two highest address bits. The IF spec does not |
 | `mnxti` | Can be read. Writing it does nothing | The page does the same |
 | `minstret` read in the middle of a program | Up to 2 too small | Instructions in MEM and WB are not counted yet. The page does the same |
@@ -150,6 +171,8 @@ After place and route, on the slowest version of this FPGA (speed grade -1):
 node tb/run.js
 node tb/planted_bugs.js
 node tb/core/latency.js
+node dv/run.js
+node dv/planted_bugs.js
 vivado -mode batch -source scripts/fpga/build.tcl
 vivado -mode batch -source scripts/fpga/build.tcl -tclargs xc7a100tcsg324-1 MUL_LAT 2 FPU_ADDMUL_LAT 5 OUT build/fpga_more
 ```

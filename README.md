@@ -7,7 +7,8 @@
 | Start here | What you find |
 |---|---|
 | [rtl/](./rtl/README.md) | The design: all modules, and in which order to read them |
-| [tb/](./tb/README.md) | The tests. One command runs all of them: `node tb/run.js` |
+| [tb/](./tb/README.md) | The tests of the core and of its blocks. One command runs all of them: `node tb/run.js` |
+| [dv/](./dv/README.md) | The UVM environment. Its scoreboard is the HTML page, running live next to the RTL: `node dv/run.js` |
 | [fw/](./fw/README.md) | Boot ROM, example programs, assembler |
 | [reports/](./reports/README.md) | Results: tests, area, clock speed, and what is still open |
 | [Integration guide](./docs/06-integration-bringup/README.md) | How to put the core into a chip |
@@ -274,7 +275,7 @@ RV-RT shall be considered successful when it:
     ├── README.md
     ├── docs/           requirements, stage specs, core explorer
     ├── rtl/            the design
-    ├── dv/             (empty)
+    ├── dv/             UVM environment, live view of the RTL in the browser
     ├── tb/             testbenches and golden models
     ├── fw/             boot ROM and programs
     ├── scripts/        FPGA build
