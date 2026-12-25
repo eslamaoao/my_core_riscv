@@ -24,6 +24,7 @@
 // -----------------------------------------------------------------------------
 
 const fs      = require('fs');
+const net     = require('net');
 const {spawn} = require('child_process');
 const {Simulator, OUT} = require('./simulators.js');
 const {writeReport}    = require('./report.js');
@@ -43,6 +44,10 @@ const own  = words.filter(word => word.endsWith('.s'));
 const full = words.includes('full');
 const live = words.includes('live');
 const only = words.filter(word => !['full', 'list', 'live'].includes(word) && !own.includes(word));
+
+// Each test has a folder in here. A live view has a place of its own, so you can run tests, or
+// watch another one, at the same time.
+const PLACE = live ? `${OUT}/live/${process.pid}` : `${OUT}/tests`;
 
 // =============================================================================
 // 2. The tests:  name, UVM test, its options, settings of the core
@@ -76,8 +81,8 @@ if (own.length > 0) {
 
 // The programs of a test, one name in every line
 function list(name, files) {
-  fs.mkdirSync(`${OUT}/tests/${name}`, {recursive: true});
-  const file = `${OUT}/tests/${name}/programs.txt`;
+  fs.mkdirSync(`${PLACE}/${name}`, {recursive: true});
+  const file = `${PLACE}/${name}/programs.txt`;
   fs.writeFileSync(file, files.map(f => f.replace(/\\/g, '/')).join('\n') + '\n');
   return file;
 }
@@ -104,7 +109,11 @@ async function main() {
   const start     = Date.now();
   const seconds   = () => Math.round((Date.now() - start) / 1000);
 
-  if (live) simulator.useFolder(`${OUT}/live`);                     // so other tests can run meanwhile
+  if (live) {
+    deleteOldViews();
+    simulator.useFolder(PLACE);
+    settings.port = await freePort(settings.port);
+  }
   await simulator.compile(designs);
   console.log(`${simulator.name}: compiled in ${seconds()} s, now running ${chosen.length} tests`);
 
@@ -113,7 +122,7 @@ async function main() {
   const worker = async () => { while (queue.length > 0) await runTest(simulator, queue.shift()); };
   await Promise.all(Array.from({length: settings.jobs}, worker));
 
-  if (live) return;
+  if (live) process.exit(0);
   const failed = chosen.filter(test => !test.passed);
   const report = writeReport({tests: chosen, simulator: simulator.name, seed: settings.seed, seconds: seconds()});
   console.log(`\ncoverage: ${report.covered} of ${report.possible} bins, ${(100 * report.covered / report.possible).toFixed(1)} %`);
@@ -123,13 +132,8 @@ async function main() {
   process.exit(failed.length === 0 ? 0 : 1);
 }
 
-function openBrowser(address) {
-  console.log(`the simulator waits for you in the browser: ${address}\nclose the tab to end it`);
-  if (settings.open === 'yes') spawn('cmd', ['/c', 'start', '', address], {stdio: 'ignore', detached: true}).unref();
-}
-
 async function runTest(simulator, test) {
-  const folder = `${OUT}/tests/${test.name}`;
+  const folder = `${PLACE}/${test.name}`;
   const start  = Date.now();
   fs.mkdirSync(folder, {recursive: true});
   for (const file of ['coverage.txt', 'vsim.log']) fs.rmSync(`${folder}/${file}`, {force: true});
@@ -142,6 +146,7 @@ async function runTest(simulator, test) {
     log:     `${folder}/vsim.log`,
     limit:   live ? 1e6 : 600,
     live,
+    until:   live ? pageIsClosed() : null,
   });
 
   if (live) return console.log('the live view was closed');
@@ -159,6 +164,45 @@ async function runTest(simulator, test) {
   test.instructions = +numbers[3];
   console.log(`${test.passed ? 'passed' : 'FAILED'}  ${test.name.padEnd(16)} ${String(test.seconds).padStart(4)} s  ${test.programs} programs, ${test.cycles} clock cycles`);
   if (!test.passed) console.log('        ' + (test.errors[0] || 'no result in the log').slice(0, 300) + `\n        ${folder}/vsim.log`);
+}
+
+// =============================================================================
+// 4. The live view
+// =============================================================================
+
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+function openBrowser(address) {
+  console.log(`the simulator waits for you in the browser: ${address}\nclose the tab to end it`);
+  if (settings.open === 'yes') spawn('cmd', ['/c', 'start', '', address], {stdio: 'ignore', detached: true}).unref();
+}
+
+// The folders of views that somebody has closed. The name of a folder is the number of its process.
+function deleteOldViews() {
+  const all     = `${OUT}/live`;
+  const running = pid => { try { process.kill(pid, 0); return true; } catch (error) { return false; } };
+
+  if (!fs.existsSync(all)) return;
+  for (const old of fs.readdirSync(all).filter(name => !running(+name))) {
+    try { fs.rmSync(`${all}/${old}`, {recursive: true, force: true}); } catch (error) { /* its simulator still ends */ }
+  }
+}
+
+function freePort(port) {
+  return new Promise(done => {
+    const test = net.createServer();
+    test.once('error', () => done(freePort(port + 1)));
+    test.listen(port, '127.0.0.1', () => test.close(() => done(port)));
+  });
+}
+
+// ModelSim can need minutes to end after somebody has closed the browser. So run() stops it when
+// the page does not answer any more.
+async function pageIsClosed() {
+  const answers = () => fetch(`http://127.0.0.1:${settings.port}/adapter.js`).then(() => true, () => false);
+
+  while (!await answers()) await wait(500);                         // the simulator starts
+  while (await answers())  await wait(1000);
 }
 
 main();

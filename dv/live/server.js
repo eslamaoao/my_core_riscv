@@ -17,8 +17,8 @@
 //
 //   GET  /            the live view
 //   GET  /events      everything that happens, as server-sent events
-//   POST /more?n=5    the simulator may do 5 more cycles
-//   POST /irq?line=16 the UVM environment raises an interrupt line
+//   POST /more?n=5    the simulator may do 5 more cycles. 0 stops it
+//   POST /irq?line=16 the UVM environment raises an interrupt line. With &at=299 in this cycle
 //   POST /next        the user has seen enough of this program
 // -----------------------------------------------------------------------------
 
@@ -47,7 +47,7 @@ exports.start = function (port) {
                                        // simulator has already loaded it
   let number     = 0;                  // of the last program
   let test       = [];                 // the name of the test
-  let raised     = [];                 // interrupt lines that the user wants to raise
+  let raised     = [];                 // {line, at}: interrupt lines that the user wants to raise
   let ended      = false;
 
   const write  = (browser, message) => browser.write(`data: ${JSON.stringify(message)}\n\n`);
@@ -63,7 +63,7 @@ exports.start = function (port) {
   // What the browser wants
   const ORDERS = {
     '/more': query => { allowed = Math.max(0, Math.min(5000, +query.get('n') || 0)); wake(); },
-    '/irq':  query => { const line = +query.get('line'); if (line >= 0 && line < 64) raised.push(line); },
+    '/irq':  query => { const line = +query.get('line'); if (line >= 0 && line < 64) raised.push({line, at: +query.get('at') || 0}); },
     '/next': ()    => { if (programs.length > 1) programs.shift(); },
   };
 
@@ -98,6 +98,7 @@ exports.start = function (port) {
     load(title, source, cfg) {
       programs.push({type: 'load', number: ++number, title, source, cfg, inputs: [], messages: test.slice()});
       allowed = 0;                     // the rest was meant for the program before
+      raised  = [];
       send(newest());
     },
 
@@ -125,11 +126,13 @@ exports.start = function (port) {
       send({type: 'say', text});
     },
 
-    // Interrupt lines that the user has raised since the last call, as two 32-bit numbers
+    // Which interrupt lines must go up now? The answer is two 32-bit numbers. The testbench needs
+    // two cycles until a line is really up.
     raised() {
+      const next  = newest().inputs.length + 1;
       const lines = [0, 0];
-      for (const line of raised) lines[line >> 5] |= 1 << (line & 31);
-      raised = [];
+      for (const {line, at} of raised) if (at <= next) lines[line >> 5] |= 1 << (line & 31);
+      raised = raised.filter(({at}) => at > next);
       return lines.map(word => word >>> 0);
     },
 

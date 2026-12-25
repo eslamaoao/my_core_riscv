@@ -3,14 +3,17 @@
 // Owner  : Eslam Ashraf
 // Brief  : Lets the HTML core explorer follow the RTL simulation
 // -----------------------------------------------------------------------------
-// The live view (index.html) loads this file into the explorer page. Normally the page runs its
-// own model ahead and then plays it. Here the cycles come from the UVM environment, one after
-// the other. So a few functions of the page get a new meaning:
+// The live view (index.html) loads this file into the explorer page. Normally the page makes new
+// clock cycles with its own model. Here they come from the UVM environment, one after the other.
+// So a few functions of the page get a new meaning:
 //
-//   record, extend   take the cycles that have arrived, and never invent new ones
-//   beat, step       at the newest cycle they ask the simulator for the next one
-//   runTo            the simulator runs until it happens
-//   inject           the UVM environment raises an interrupt in the RTL
+//   record, extend   take the cycles that have arrived, and never make new ones
+//   step, beat       "Next" and "Play": at the newest cycle they wait for the next one
+//   forward          runs until something happens. Jump to, breakpoints and the console use it
+//   inject           the UVM environment raises an interrupt line in the RTL
+//   load, runText, change, openEditor    are refused: the program belongs to the test
+//
+// All of them wait in the same way: more(n) asks the simulator for n cycles.
 //
 // Everything else of the page works as usual: the picture, the waves, the registers, and going
 // back in time.
@@ -21,11 +24,11 @@
 
   let stepper = null;                  // does the cycles of the RTL in the model of the page
   let program = null;
-  let queue   = [];                    // cycles that have arrived and are not in the trace yet
-  let waiting = null;                  // {n, then}: we have asked for n cycles
+  let queue   = [];                    // cycles that have arrived and are not in the page yet
+  let waiting = null;                  // {n, done}: somebody waits for n cycles
   let opening = false;                 // a new program waits for its first cycle
   let andPlay = false;                 // press Play as soon as it is open
-  let search  = 0;                     // number of the last "jump to"
+  let over    = false;                 // no more cycles will come for this program
 
   const live = globalThis.live = {
     // The live view puts its functions here.
@@ -34,39 +37,61 @@
     // A new program, with the cycles that were already simulated
     open({title, source, cfg, inputs}) {
       play(false);
-      search++;
+      endJob('gone');
+      if (waiting) waiting.done('gone');
+      program = {id: 'live', t: title, src: source, cfg, n: 1};
+      queue   = inputs.slice();
       waiting = null;
       opening = true;
       andPlay = false;
-      queue   = inputs.slice();
-      program = {id: 'live', t: title, src: source, cfg, n: 1};
+      over    = false;
       live.mark([]);
-      if (queue.length > 0) begin();
-      else                  ask(1, begin);
+      if (queue.length === 0) live.hooks.ask(1);
+      look();
     },
 
     // One more cycle has arrived.
     cycle(input) {
       queue.push(input);
-      if (waiting && queue.length >= waiting.n) finish();
+      look();
     },
 
     // The connection was lost for a moment. "inputs" has all cycles of the program.
     again(inputs) {
-      const known = opening ? 0 : sim.trace.length;
-      inputs.slice(known + queue.length).forEach(live.cycle);
+      const known = (opening ? 0 : sim.trace.length) + queue.length;
+      queue.push(...inputs.slice(known));
+      look();
+      if (opening) live.hooks.ask(1);
       if (waiting) live.hooks.ask(waiting.n - queue.length);
     },
 
     // No more cycles will come for this program.
     stop() {
-      if (waiting) finish();
+      const follows = playing && v >= newest();
+      over = true;
+      look();
       play(false);
+      if (follows) goto(newest(), 0);
     },
 
-    show:   c  => { play(false); goto(c, 0); },
-    run:    on => { if (opening) andPlay = on; else play(on); },
-    newest: () => newest(),
+    // Goes to a cycle. Infinity is the newest one.
+    show(c) {
+      play(false);
+      endJob('gone');
+      take(Infinity);
+      goto(c, 0);
+    },
+
+    // RTL and page differ in cycle c. Whoever follows the simulation goes there at once.
+    differs(c) {
+      if (playing || job.now || v >= newest()) live.show(c);
+    },
+
+    run: on => { if (opening) andPlay = on; else play(on); },
+
+    // A line in the console of the page. {41} in the text is a link to cycle 42, because the page
+    // counts from 1.
+    print: (text, kind) => print(text, kind),
 
     // Paints parts of the picture red: names of blocks, or "pr:ID/EX" for a pipeline register
     mark(places) {
@@ -84,37 +109,53 @@
   // 1. Cycles come in
   // ===========================================================================
 
-  const newest = () => sim.trace.length - 1;
+  const AT_ONCE = 50;                                               // cycles in one request to the simulator
+  const newest  = () => sim.trace.length - 1;
+
+  // Waits until n more cycles are here. The answer is one of these words:
+  //   here   there are new cycles. When the program is over, it can be fewer than n
+  //   end    the program is over, and there are no new cycles
+  //   gone   somebody else waits now
+  function more(n) {
+    if (opening) return 'gone';
+    if (waiting) waiting.done('gone');
+    return new Promise(done => {
+      waiting = {n, done};
+      if (queue.length < n && !over) live.hooks.ask(n - queue.length);
+      look();
+    });
+  }
+
+  // Something has arrived. Is it enough for the one who waits?
+  function look() {
+    if (opening) {
+      if (queue.length > 0) begin();
+    } else if (waiting && (queue.length >= waiting.n || over)) {
+      const {done} = waiting;
+      waiting = null;
+      done(take(Infinity) > 0 ? 'here' : 'end');
+    }
+  }
 
   function begin() {
     opening = false;
     if (!start(program, 0, [])) return;                             // start() calls record()
-    $('#scenbtn b').textContent = program.t;
+    nameIt(program);
     goto(newest(), 0);
     if (andPlay) play(true);
   }
 
+  // Puts cycles from the queue into the page
   function take(n) {
     if (!stepper || stepper.sim !== sim) stepper = new Stepper(sim);
-    for (; n > 0 && queue.length > 0; n--) {
+    let taken = 0;
+    for (; taken < n && queue.length > 0; taken++) {
       const input = queue.shift();
       const x     = stepper.step(input);
       index(x);
       live.hooks.cycle(x, input);
     }
-  }
-
-  function ask(n, then) {
-    waiting = {n, then};
-    if (queue.length >= n) setTimeout(() => { if (waiting) finish(); }, 0);
-    else                   live.hooks.ask(n - queue.length);
-  }
-
-  function finish() {
-    const {then} = waiting;
-    waiting = null;
-    if (then !== begin) take(Infinity);
-    then();
+    return taken;
   }
 
   // ===========================================================================
@@ -128,65 +169,103 @@
   const pageGoto = goto;
   goto = (c, T) => { if (sim.trace.length > 0) pageGoto(Math.min(c, newest()), T); };
 
-  // The next beat while it plays
-  beat = () => {
-    if (!playing) return;
-    if (v < newest())  advance();                                   // in the past: just go on
-    else if (waiting)  play.t = setTimeout(beat, 50);               // the last "Next" is not here yet
-    else               ask(Math.max(1, Math.round(.032 * mult / CYCLE)), () => { if (playing) advance(); else goto(newest(), 0); });
-  };
+  const itIsOver = () => { play(false); toast('The program is over'); };
 
-  function advance() {
-    const seconds = CYCLE / mult;
-    if (seconds < .05) {                                            // too fast to see every one
-      goto(newest(), 0);
-      play.t = setTimeout(beat, 16);
-      return;
-    }
-    const before = v;
-    v = before + 1;
-    const time = Math.max(.05, seconds * (mult >= 8 ? 1 : pace())); // the page looks at cycle v
-    v = before;
-    goto(before + 1, Math.min(.95, time * .62));
-    play.t = setTimeout(beat, time * 1000);
-  }
-
+  // Next, and the arrow keys
   const pageStep = step;
-  step = n => {
-    const missing = v + n - newest();
-    if (missing <= 0) return pageStep(n);
-    if (waiting)      return;                                       // it is already coming
-    const c = v + n;
+  step = async n => {
+    const from = v;
+    const to   = v + n;
+    if (to <= newest())           return pageStep(n);
+    if (to - newest() > AT_ONCE)  return arrive(await forward({to, stops: false}));
     play(false);
-    ask(missing, () => goto(c, n > 1 ? 0 : .75));
+    endJob('gone');
+    const answer = await more(to - newest());
+    if (answer === 'end')                 itIsOver();
+    if (answer === 'here' && v === from)  goto(to, n > 1 ? 0 : .75);
   };
 
-  runTo = async k => {
-    const [, , wanted] = RUNTO.find(row => row[1] === k) || [];
-    const happens = c => {
-      const x = sim.trace[c], y = sim.trace[c - 1];
-      if (k === 'b') { const old = v; v = c; const stop = stopAt(); v = old; return stop; }
-      return k === 'f' || k === 'm' ? wanted(x) : wanted(x) && !wanted(y);
-    };
-
-    play(false);
-    if (k === 'b' && !bps.size)  return toast('No breakpoint yet. Click left of a line in the program to set one.');
-    if (k !== 'b' && !wanted)    return toast('This works only with the programs of the page');
-    if (waiting)                 return;
-
-    const job = ++search;
-    for (let c = v + 1; c < v + 5000; c++) {
-      if (c > newest()) await new Promise(done => ask(20, done));
-      if (job !== search)  return;                                  // the user wants something else
-      if (c > newest())    break;                                   // the program is over
-      if (happens(c))      return goto(c, 0);
+  // While it plays: one cycle, or many when nobody could see every single one
+  beat = async () => {
+    const seconds = CYCLE / mult;                                   // for one cycle
+    const fast    = seconds < .05;
+    if (v >= newest()) {
+      const answer = await more(fast ? Math.ceil(.032 / seconds) : 1);
+      if (answer === 'end')   return itIsOver();
+      if (answer === 'gone')  return;
     }
-    toast('It did not happen in this program');
+    if (!playing) return;
+
+    const from = v;
+    let   c    = v;
+    let   hit  = null;                                              // a breakpoint
+    do { c++; hit = hitAt(c); } while (fast && !hit && c < newest());
+
+    v = c;
+    const time = fast ? .016 : Math.max(.05, seconds * (mult >= 8 ? 1 : pace())); // pace() looks at cycle v
+    v = from;
+    goto(c, fast ? 0 : Math.min(.95, time * .62));
+    clearTimeout(play.t);
+    play.t = setTimeout(beat, time * 1000);
+    if (hit) { play(false); stopped(hit); }
   };
 
-  inject = event => {
-    if (event.t === 'irq') live.hooks.irq(event.id);
-    else                   setTimeout(() => toast('Only interrupts can be sent to the RTL'), 0);
+  // Runs until something happens. The page says what the arguments and the answer mean.
+  forward = async ({to = Infinity, test = null, stops = true, what = 'Running'} = {}) => {
+    play(false);
+    endJob('gone');
+
+    const from = v;
+    let   c    = v;
+    let   why  = '';
+    let   hit  = null;
+
+    // The Stop button and Esc write the reason into job.now.stop.
+    let   tell;
+    const button = new Promise(done => { tell = done; });
+    const mine   = job.now = {set stop(reason) { tell(reason); }};
+    const bar    = setInterval(() => showJob((c - from) / (to - from), `${what}: RTL cycle ${num(c + 1)}`), 200);
+
+    try {
+      while (!why) {
+        if (c >= to) {
+          why = 'there';
+        } else if (c < newest()) {
+          c++;
+          hit = stops && hitAt(c);
+          if (hit)                  why = 'stop';
+          else if (test && test(c)) why = 'test';
+        } else {
+          const answer = await Promise.race([button, more(Math.min(to - c, AT_ONCE))]);
+          if (answer !== 'here') why = answer;
+        }
+      }
+    } finally {
+      clearInterval(bar);
+      if (job.now === mine) job.now = null;
+      if (!job.now)         showJob();
+    }
+    if (why === 'user') live.hooks.ask(0);                          // the simulator stops too
+    return {why, c, hit, moved: v !== from};
+  };
+
+  // The program belongs to the test, and what the RTL has done cannot be done again in another way.
+  const NO = 'The live view shows only the running simulation';
+  load       = ()   => toast(NO);
+  openEditor = open => { if (open) throw NO; };
+  runText    = ()   => { throw NO; };
+  change     = ()   => { throw 'The RTL has already done it. This cannot be taken back'; };
+
+  // ===========================================================================
+  // 3. Interrupts
+  // ===========================================================================
+
+  // As soon as possible, or in cycle c. The testbench needs two cycles to raise a line.
+  inject = ({t, id, c}) => {
+    const first = newest() + queue.length + 3;
+    if (t !== 'irq')                      throw 'Only interrupts can be sent to the RTL';
+    if (c !== undefined && c < first)     throw `This is too late. The first cycle that still works is ${num(first + 1)}`;
+    live.hooks.irq(id, c);
   };
 
   buildInject = () => {
@@ -197,14 +276,16 @@
     $('#injpop').onclick = click => {
       const button = click.target.closest('button');
       if (!button) return;
-      inject({t: 'irq', id: +button.dataset.irq});
+      const line = +button.dataset.irq;
+      inject({t: 'irq', id: line});
+      did('force irq ' + line);
       closeMenus();
-      toast(`Line ${button.dataset.irq} goes up in the next cycles. Press Play or Next.`);
+      toast(`Line ${line} goes up in the next cycles. Press Play or Next.`);
     };
   };
 
   // ===========================================================================
-  // 3. The controls
+  // 4. The controls
   // ===========================================================================
 
   // The picture gets as much room as possible. So the live view leaves out what does not belong to
@@ -212,12 +293,11 @@
   $('#spd').insertAdjacentHTML('beforeend', '<option value="4000">max speed</option>');
   $('#injm > button').textContent = 'Interrupt \u25be';
   $('#bar').append($('#fitb'), $('#dockb'));
-  load = () => toast('The live view shows only the running simulation');
 
   document.head.insertAdjacentHTML('beforeend', `<style>
     #scenbtn { pointer-events: none; }
     #scenbtn span, #editb, #setm, #keyb, #look, [data-v="arch"], [data-v="check"], [data-v="notes"], [data-choice] { display: none !important; }
-    #spd { width: 88px; } #cyc { min-width: 100px; }
+    #spd { width: 100px; } #cyc { min-width: 100px; }
     @media (max-width: 900px) {
       .tabs { order: 0; flex-basis: auto; } #ribwrap { flex: 1 1 240px; } #fitb, #dockb { order: 10; } #panel { height: 30vh; }
     }

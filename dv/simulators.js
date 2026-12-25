@@ -151,8 +151,9 @@ class Simulator {
   settings(design)  { return Object.entries(design).map(([name, value]) => `-g${name}=${value}`); }
   optimized(design) { return ['optimized', ...Object.values(design)].join('_'); }
 
-  // Starts one test. The answer comes when it is over: {ended, log}
-  run(test, {design = {}, seed = 1, options = [], log, limit = 600, live = false}) {
+  // Starts one test. The answer comes when it is over: {ended, log}. "limit" is the longest time in
+  // seconds. "until" is a promise: the simulator is not needed any more.
+  run(test, {design = {}, seed = 1, options = [], log, limit = 600, live = false, until = null}) {
     const what = this.optimize ? [this.optimized(design)] : [...this.settings(design), TOP];
     const args = ['-c', '-quiet', '-l', log, '-lib', this.library, '-L', this.uvmLibrary, '-sv_lib', this.out + '/html_model',
       ...this.start, '-sv_seed', String(seed), ...what, `+UVM_TESTNAME=${test}`, ...options,
@@ -160,7 +161,9 @@ class Simulator {
 
     return new Promise(done => {
       const child = spawn(this.tool('vsim'), args, {env, stdio: 'ignore'});
-      const timer = setTimeout(() => spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)]), limit * 1000);
+      const stop  = () => spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)]);
+      const timer = setTimeout(stop, limit * 1000);
+      if (until) until.then(stop);
       child.on('close', code => {
         clearTimeout(timer);
         done({ended: code === 0, log: fs.existsSync(log) ? fs.readFileSync(log, 'latin1') : ''});

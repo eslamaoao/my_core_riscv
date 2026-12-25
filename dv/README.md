@@ -30,16 +30,27 @@ node dv/run.js live page=21
 ```
 
 The page opens in the browser, but now it shows the **real RTL simulation**. Play, Next and the speed control the simulator:
-when you press Pause, ModelSim stops too. "Jump to: next interrupt" lets the RTL run until it happens. "Try something" makes
-UVM raise an interrupt in the RTL. You can always go back and look at every cycle that has happened.
+when you press Pause, ModelSim stops too. You can always go back and look at every cycle that has happened.
 
-On the right you see what the scoreboard says. If RTL and page differ, the simulation stops there, the signals are listed
-with both values, and the place is red. Here somebody has put a wrong bit into the XOR of the ALU:
+The page is also a debugger for the RTL. The console, the breakpoints and the menus work as usual, but the RTL makes the
+cycles:
+
+| You want | Menu or console |
+|---|---|
+| Run until something happens | "Jump to", or `run`, `goto loop`, `find x5 3` |
+| Stop at a line, a register, a signal, a condition | Click left of a line, or `bp loop if x11 == 4`, `watch mstatus`, `when ex_busy == 1` |
+| Go on by one instruction, or by a whole function | The buttons in the view Trace, or `step -into`, `step -over`, `step -out` |
+| An interrupt in the RTL | "Interrupt", or `force irq 16`. In a cycle that you choose: `force irq 16 -at 300` |
+
+Only the program and the machine cannot change: they belong to the test. The Stop button or Esc ends a long run.
+
+On the right you see what the scoreboard says. If RTL and page differ, the simulation stops there, the page goes to this
+cycle, the signals are listed with both values, and the place is red. Here somebody has put a wrong bit into the XOR of the ALU:
 
 ![The live view stops at a wrong XOR result](live/live-view.png)
 
 `live` works with every test (`live hazard_1`), with your own program (`live my.s`) and with each program of the page
-(`live page=0` to `page=25`). Close the tab to end the simulation.
+(`live page=0` to `page=25`). You can watch several at the same time. Close the tab to end the simulation.
 
 ## How it works
 

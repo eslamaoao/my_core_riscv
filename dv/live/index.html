@@ -94,7 +94,19 @@
 const $ = id => document.getElementById(id);
 const hex  = value => '0x' + (value >>> 0).toString(16).toUpperCase().padStart(8, '0');
 const safe = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const post = path => fetch(path, {method: 'POST'});
+
+// Sends a wish to the simulator. A request can get lost, for example when the laptop changes its
+// network. Then it is sent again.
+async function post(path) {
+  for (const pause of [100, 300, 1000, 3000]) {
+    try { return await fetch(path, {method: 'POST'}); }
+    catch (error) { await new Promise(done => setTimeout(done, pause)); }
+  }
+  noConnection();
+}
+function noConnection() {
+  if (!over && !difference) setState('waits', 'No connection', 'the simulator has stopped');
+}
 
 let live       = null;                 // functions of adapter.js in the explorer
 let program    = null;                 // the one that we see now
@@ -129,7 +141,7 @@ $('page').addEventListener('load', async () => {
 
   live = page.live;
   live.hooks.ask   = n => post('/more?n=' + n);
-  live.hooks.irq   = line => post('/irq?line=' + line);
+  live.hooks.irq   = (line, cycle) => post(`/irq?line=${line}` + (cycle === undefined ? '' : `&at=${cycle}`));
   live.hooks.cycle = newCycle;
 
   const events = new EventSource('/events');
@@ -140,7 +152,7 @@ $('page').addEventListener('load', async () => {
     if (message.type === 'say')   following ? following.messages.push(message.text) : say(message.text);
     if (message.type === 'end')   theEnd();
   };
-  events.onerror = () => { if (!over && !difference) setState('waits', 'No connection', 'the simulator has stopped'); };
+  events.onerror = noConnection;
 });
 
 // =============================================================================
@@ -174,11 +186,13 @@ function open(message) {
   setState('waits', 'Ready', 'press Play, or Next for one cycle');
   numbers();
   live.open(message);
+  live.print(`UVM has loaded ${message.title}. The RTL waits for you: Play, Next, or run.`, 'note');
   message.messages.forEach(say);
 }
 
 function programIsOver() {
   if (difference) return;
+  live.print('The program is over. RTL and page were the same in every cycle, and at the end.', 'good');
   details(true);
   $('next').classList.add('on');
   $('next').innerHTML = `<p><b>The program is over.</b> Every cycle was the same, and so were the registers and the memory at the end.</p><button class="main" id="go">Next program</button>`;
@@ -196,6 +210,7 @@ function theEnd() {
   over = true;
   live.stop();
   if (difference) return;
+  live.print('The simulation is over. RTL and page were the same in every cycle, and at the end.', 'good');
   details(true);
   $('next').classList.add('on');
   $('next').innerHTML = '<p><b>The simulation is over.</b> You can still go back and look at every cycle. Close this tab when you are done.</p>';
@@ -271,8 +286,17 @@ $('line').onclick = () => details(!$('side').classList.contains('open'));
 function say(text) {
   const [word, ...rest] = text.split(' ');
   if (word === 'test')       $('test').textContent = rest.join(' ');
-  if (word === 'difference') { difference = {cycle: +rest[0], text: rest.slice(1).join(' '), signals: []}; showDifference(); }
-  if (word === 'signal')     { difference.signals.push(rest); showDifference(); }
+  if (word === 'difference') {
+    difference = {cycle: +rest[0], text: rest.slice(1).join(' '), signals: []};
+    live.print(`RTL and page differ ${difference.cycle > 0 ? `in {${difference.cycle - 1}}` : 'after the program'}: ${difference.text}`, 'err');
+    live.differs(difference.cycle > 0 ? difference.cycle - 1 : Infinity);
+    showDifference();
+  }
+  if (word === 'signal') {
+    difference.signals.push(rest);
+    live.print(`${rest[0]} is ${rest[2]} in the RTL, and ${rest[1]} in the page`, 'err');
+    showDifference();
+  }
 }
 
 // In which part of the picture is a signal?
@@ -296,7 +320,7 @@ function showDifference() {
   $('next').innerHTML = (signals.length ? `<table><tr><th>signal</th><th>page</th><th>RTL</th></tr>${signals.map(([name, page, rtl]) =>
       `<tr><td><code>${safe(name)}</code></td><td class="mono">${safe(page)}</td><td class="mono" style="color:var(--red)">${safe(rtl)}</td></tr>`).join('')}</table>` : '') +
     `<button class="main" id="where">Show the place</button> <button id="go">Next program</button>`;
-  $('where').onclick = () => { live.show(cycle > 0 ? cycle - 1 : live.newest()); if (places.length > 0) live.explain(places[0]); };
+  $('where').onclick = () => { live.show(cycle > 0 ? cycle - 1 : Infinity); if (places.length > 0) live.explain(places[0]); };
   $('go').onclick    = nextProgram;
 }
 

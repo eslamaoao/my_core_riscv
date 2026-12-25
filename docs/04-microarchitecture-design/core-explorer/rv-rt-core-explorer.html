@@ -3274,7 +3274,8 @@ function extend(n){for(let i=0;i<n;i++)tick();}
 function atEnd(){const n=sim.trace.length;return n>8&&!!rec(n-1).ended&&!!rec(n-6).ended&&!more();}
 function record(n){while(sim.trace.length<n){tick();if(atEnd())break;}}
 /* A program from outside can feed the cycles, for example those of the RTL simulation. It then replaces
-   some functions of this page: record, extend, atEnd, goto, beat, step, runTo, inject, buildInject, load. */
+   some functions of this page. dv/live/adapter.js in the repository of the RTL shows which ones.
+   Whatever runs until something happens uses forward(), so it works there too: run, goto, find, next, over, out. */
 const OWN={extend},fed=()=>extend!==OWN.extend;
 
 function start(q,at=0,events){
@@ -3721,7 +3722,6 @@ const isCall=r=>!!r&&/^jalr? x[15],/.test(r.dis);
 const STEPS={into:'Next instruction',over:'Over: a call is one step',out:'Out of this function'};
 /* how: into = the next instruction. over = the same, but a call is one step. out = until this function is over */
 async function stepCode(how){
-  if(fed())return toast('The cycles come from outside. Use Next, or set a breakpoint');
   const r=inEx(v),over=f=>c=>{readCalls();return f.e>=0&&f.e<c&&newInEx(c);};let test=newInEx,what='Running';
   if(how==='over'&&isCall(r)&&!valAt('ex_kill',v)&&!valAt('ex_flush',v)){
     let f=null;what='Runs the function';               // first the frame that this call makes, then its end
@@ -6548,13 +6548,12 @@ function arrive(r,limit){
   print(...(say[r.why]||say.there));}
 async function runFor(n){
   const all=n===Infinity;
-  if(fed()){if(all)play(true);else step(n);return'The cycles come from outside. I asked for them.';}
   const before=sim.trace.length,t=performance.now(),r=await forward({to:v+(all?longest:n)});
   arrive(r,all?longest:0);
   const s=(performance.now()-t)/1000,done=sim.trace.length-before;
   if(s>1&&done>1000&&r.why!=='gone')print(`${num(done)} new cycles in ${s.toFixed(1)} s, ${num(Math.round(done/s))} cycles per second.`,'note');}
 function stepBy(n){
-  if(n>1000&&!fed())return forward({to:v+n,stops:false}).then(r=>arrive(r));
+  if(n>1000)return forward({to:v+n,stops:false}).then(r=>arrive(r));
   step(n);}
 /* where to go: a number, start, end, key, a marker, or a label */
 function goWhere(t){
@@ -6568,7 +6567,7 @@ function goWhere(t){
 async function goCycle(c){
   if(c<0)throw'The first cycle is 1';
   if(c>=MOST)throw`The page keeps at most ${num(MOST)} cycles`;
-  if(c<sim.trace.length||fed())return goto(c,0);
+  if(c<sim.trace.length)return goto(c,0);
   const r=await forward({to:c,stops:false,what:'Running'});if(r.why!=='end')return arrive(r);
   goto(r.c,0);print(`The program is already over in {${r.c}}, so I went there.`,'note');}
 /* the next time that this instruction is in EX */
@@ -6659,7 +6658,7 @@ async function doFind(a){
   const s=needSignal(a[0]),w=a.slice(1).join(' '),is=matcher(s,w),c=findValue(s,is,back?-1:1);
   const found=c=>{goto(c,0);print(`${s.n} gets ${w} in {${c}}.`);};
   if(c>=0)return found(c);
-  if(!back&&!atEnd()&&!fed()){                         // not yet, so run on until it comes
+  if(!back&&!atEnd()){                                 // not yet, so run on until it comes
     const t=run.tracks[s.i],test=c=>t===run.tracks[s.i]&&t.t[t.find(c)]===c&&is(t.at(c));
     const r=await forward({to:v+longest,stops:false,what:'Searching',test});
     if(r.why==='test')return found(r.c);
@@ -7306,6 +7305,7 @@ function relayout(slide){
     Object.assign(e.style,b.row?{left:b.x-3+'px',top:b.y+'px',width:'7px',height:b.len+'px'}:{left:b.x+'px',top:b.y-3+'px',width:b.len+'px',height:'7px'});});
   bars.slice(lines.length).forEach(e=>e.remove());
 
+  if(shown.has('con')&&!seen.has('con'))$('#cout').scrollTop=1e9;      // a hidden console cannot scroll to its newest line
   const same=shown.size===seen.size&&[...shown].every(n=>seen.has(n));seen=shown;
   document.body.classList.toggle('arch',view==='arch');
   for(const b of $$('.tabs [data-v]')){
