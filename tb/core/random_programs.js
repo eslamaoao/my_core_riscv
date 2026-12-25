@@ -129,11 +129,17 @@ function program(length) {
 
   const body = [];
   for (let n = 0; n < length; n++) {
-    if (n % 8 === 0) body.push(`  la x31, L${n + 8}`);
-    body.push(`L${n}: ${piece(n)}`);
+    // x31 is set behind the label. So a jump to this place always leads to a later one.
+    const exit = n % 8 === 0 ? `la x31, L${n + 8}\n  ` : '';
+    body.push(`L${n}: ${exit}${piece(n)}`);
   }
 
-  return `${irqs.join('\n')}
+  return irqs.join('\n') + frame(body.join('\n'), length, place, user);
+}
+
+// Everything around the pieces: start values, trap handlers and data
+function frame(body, length, place, user) {
+  return `
 .clic 16, 10, 1
 .clic 17, 20, 1
 .clic 18, 5, 0
@@ -155,7 +161,7 @@ ${chance(60) ? '  csrwi mcountinhibit, 0' : ''}
 ${chance(40) ? `  li x12, 0x40002000\n  li x1, ${200 + random(1500)}\n  sw x1, 8(x12)` : ''}
   csrsi mstatus, 8
 ${user ? userMode() : ''}
-${body.join('\n')}
+${body}
 ${Array.from({length: 9}, (_, i) => `L${length + i}: nop`).join('\n')}
 done: j done
 ${HANDLERS}
@@ -253,9 +259,25 @@ timer:
   mret
 `.replace('sw    x15, -0x6F8 + 0x2000(x25)', 'li    x14, 0x40002000\n  sw    x15, 8(x14)');
 
-exports.run = function (CORE, seed, count, emit) {
+function begin(seed) {
   state = (seed * 2654435761) >>> 0 || 1;
   for (let i = 0; i < 10; i++) next();
+}
+
+// Only the program. The UVM environment chooses itself when interrupts come.
+exports.source = function (seed) {
+  begin(seed);
+  return program(60 + random(60)).replace(/^# irq.*\n/gm, '');
+};
+
+// The usual frame around pieces that somebody else has made, with the labels L0, L1, ...
+exports.around = function (pieces, seed) {
+  begin(seed);
+  return frame(pieces, pieces.match(/^L\d+:/gm).length, pick(['ITCM', 'ITCM', 'ITCM', 'FLASH']), chance(40));
+};
+
+exports.run = function (CORE, seed, count, emit) {
+  begin(seed);
 
   for (let n = 0; n < count; n++) {
     const source = program(60 + random(60));

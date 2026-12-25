@@ -19,7 +19,7 @@
 // -----------------------------------------------------------------------------
 
 const fs = require('fs');
-const {BENCHES, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
+const {BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
 
 const OUT = 'build/sim';
 const LIB = OUT + '/work';
@@ -74,7 +74,7 @@ const TESTS = own ? [core('own_program', [own])] : [
 
 fs.mkdirSync(OUT, {recursive: true});
 if (!fs.existsSync(LIB)) must(tool('vlib'), [LIB]);
-must(tool('vlog'), ['-sv', '-quiet', '-work', LIB, '-f', 'rtl/rv_rt.f', ...BENCHES]);
+must(tool('vlog'), [...COMPILE, '-work', LIB, '-f', 'rtl/rv_rt.f', ...BENCHES]);
 console.log(`compiled, now running ${TESTS.length} tests`);
 
 // -----------------------------------------------------------------------------

@@ -61,10 +61,13 @@ async function forAll(items, jobs, work) {
   await Promise.all(Array.from({length: Math.max(1, Math.min(jobs, os.cpus().length - 2))}, worker));
 }
 
+// Options for the compiler. Files are included with their path from the top folder.
+const COMPILE = ['-sv', '-quiet', '+incdir+' + path.resolve('.').replace(/\\/g, '/')];
+
 // The simulator runs until the end of the test and then stops
 const UNTIL_END = ['-do', 'onbreak {resume}; run -all; quit -f'];
 
 // A test only passes if it says so in its last line
 const passed = (bench, text) => text.includes(`${bench}: PASSED`) && !/\*\* (Error|Fatal)/.test(text);
 
-module.exports = {BENCHES, UNTIL_END, tool, must, run, forAll, passed};
+module.exports = {BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed};

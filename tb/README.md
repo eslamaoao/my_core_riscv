@@ -15,6 +15,9 @@ node tb/run.js
 | `node tb/planted_bugs.js` | Tests the tests: puts 89 bugs into copies of the design, one at a time. About 25 minutes |
 | `node tb/core/latency.js` | No test: measures how long an interrupt takes |
 
+There is also a [UVM environment](../dv/README.md) in `dv/`. It tests the whole core with random interrupts, bus errors and
+bit errors, and measures the coverage. The tests here are faster, and they also test the single blocks.
+
 You need [Node.js](https://nodejs.org) and ModelSim or Questa. The free ModelSim Starter Edition is enough. If the script
 does not find it, set its folder first:
 
