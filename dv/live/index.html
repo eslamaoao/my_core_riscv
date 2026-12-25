@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<!-- ---------------------------------------------------------------------------
+  File   : index.html
+  Owner  : Eslam Ashraf
+  Brief  : Live view: the RTL simulation in the HTML core explorer, with the UVM scoreboard
+  ------------------------------------------------------------------------------
+  The left side is the explorer page itself. It gets every clock cycle from the UVM environment
+  (server.js and adapter.js explain how). The right side shows what the scoreboard says.
+---------------------------------------------------------------------------- -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RV-RT live: RTL against the HTML model</title>
+<style>
+  :root { --blue: #2f62c8; --green: #1e8449; --green-l: #e6f5ec; --red: #c0392b; --red-l: #fdecea; --orange: #8a5600; --orange-l: #fff4e0;
+          --purple: #7a3fb0; --purple-l: #f2eafa; --line: #e1e4e9; --soft: #5b6470; --back: #f6f7f9; --text: #1b1f24; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 316px; font: 13px/1.45 "Segoe UI", Arial, sans-serif; color: var(--text); overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--back); }
+  h1 { font-size: 15px; margin: 0; } h2 { font-size: 12px; margin: 0; color: var(--soft); font-weight: 600; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }
+  button { font: inherit; color: inherit; border: 1px solid #c9ccd2; background: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  button:hover { border-color: var(--blue); } button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+  .top { padding: 9px 14px 11px; border-bottom: 1px solid var(--line); background: #fff; }
+  .top .test { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .state { margin-top: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid; min-height: 58px; }
+  .state b { display: block; font-size: 15px; }
+  .state.same    { background: var(--green-l);  border-color: #9ed3b2; } .state.same b    { color: var(--green); }
+  .state.differs { background: var(--red-l);    border-color: #e6a59d; } .state.differs b { color: var(--red); }
+  .state.waits   { background: #fff;            border-color: var(--line); } .state.waits b { color: var(--soft); }
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 9px; }
+  .numbers div { color: var(--soft); font-size: 11.5px; } .numbers b { display: block; font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .next { padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fff; display: none; } .next.on { display: block; }
+  .next p { margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 9px; } td, th { text-align: left; padding: 2px 6px 2px 0; } th { color: var(--soft); font-weight: 600; }
+
+  .head { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 6px; }
+  .head label { color: var(--soft); display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  ol { list-style: none; margin: 0; padding: 0 8px 10px; overflow-y: auto; flex: 1; min-height: 0; }
+  li button { display: grid; grid-template-columns: 40px 14px minmax(0, 1fr); gap: 5px; width: 100%; text-align: left; border: 0; border-radius: 5px; background: none; padding: 2.5px 6px; }
+  li button:hover { background: #e9eef7; } li .c { color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+  li .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } li .t small { color: var(--soft); font-size: 11.5px; }
+  li .i { text-align: center; } .ok .i { color: var(--green); } .irq { color: var(--purple); } .trap, .flip { color: var(--orange); } .bad { color: var(--red); font-weight: 600; }
+  body.hide-instructions li.ok { display: none; }
+
+  .feed { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+  /* In a smaller window the scoreboard is one line. A click opens the rest. */
+  .line { display: none; }
+  @media (max-width: 1400px) {
+    body { grid-template-columns: none; grid-template-rows: minmax(0, 1fr) auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+    aside.open { height: min(320px, 46vh); }
+    aside:not(.open) > :not(.line) { display: none !important; }
+    .line { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; height: 38px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; text-align: left; white-space: nowrap; }
+    aside.open .line { border-bottom: 1px solid var(--line); } .line:hover { background: var(--back); }
+    .line .badge { padding: 2px 10px; border-radius: 20px; font-weight: 600; } .line .count { color: var(--soft); font-variant-numeric: tabular-nums; }
+    .line .last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--soft); } .line .more { color: var(--blue); }
+    .badge.same { background: var(--green-l); color: var(--green); } .badge.differs { background: var(--red-l); color: var(--red); } .badge.waits { background: var(--back); color: var(--soft); }
+    .top { grid-row: 2 / 4; border-bottom: 0; border-right: 1px solid var(--line); overflow: auto; }
+    .next { grid-row: 2; grid-column: 2; } .feed { grid-row: 3; grid-column: 2; }
+  }
+  @media (max-width: 620px) { .line .last { display: none; } .line { gap: 9px; justify-content: space-between; } aside { grid-template-columns: 190px minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<iframe id="page" title="Core explorer" src="/explorer#nohelp"></iframe>
+<aside id="side">
+  <button class="line" id="line" aria-expanded="false">
+    <span class="badge waits" id="l-state">Waiting</span><span class="count" id="l-count"></span><span class="last" id="l-last"></span><span class="more" id="l-more">Details &#9652;</span>
+  </button>
+  <div class="top">
+    <h1>UVM scoreboard</h1>
+    <div class="test" id="test">connecting to the simulator</div>
+    <div class="state waits" id="state" role="status"><b>Waiting</b><span>for the first clock cycle</span></div>
+    <div class="numbers">
+      <div><b id="n-cycles">0</b>cycles</div><div><b id="n-instructions">0</b>instructions</div><div><b id="n-programs">0</b>programs</div>
+    </div>
+  </div>
+  <div class="next" id="next"></div>
+  <div class="feed">
+    <div class="head"><h2>What has happened, newest first</h2><label><input type="checkbox" id="all" checked> instructions</label></div>
+    <ol id="feed"></ol>
+  </div>
+</aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const hex  = value => '0x' + (value >>> 0).toString(16).toUpperCase().padStart(8, '0');
+const safe = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const post = path => fetch(path, {method: 'POST'});
+
+let live       = null;                 // functions of adapter.js in the explorer
+let program    = null;                 // the one that we see now
+let following  = null;                 // the next one has already come
+let difference = null;                 // {cycle, text, signals}
+let before     = {cycles: 0, instructions: 0, programs: 0};         // of the programs until now
+let current    = {cycles: 0, instructions: 0};
+let over       = false;
+
+// =============================================================================
+// 1. Put the adapter into the explorer, then listen to the simulator
+// =============================================================================
+
+$('page').addEventListener('load', async () => {
+  const page = $('page').contentWindow;
+  const add  = src => new Promise(done => {
+    const script = page.document.createElement('script');
+    script.src = src;
+    script.onload = done;
+    page.document.body.append(script);
+  });
+
+  // The page calculates floating point with JavaScript numbers, and is sometimes wrong in the
+  // last bit. The scoreboard uses exact results, so the live view does the same.
+  const module = {exports: {}};
+  new Function('module', 'exports', 'require', await (await fetch('/fpu_ref.js')).text())(module, module.exports, () => ({}));
+  page.exactFpu = (op, rm, a, b, c) => module.exports.fpu(op, rm, a >>> 0, b >>> 0, c >>> 0);
+
+  await add('/stepper.js');
+  await add('/adapter.js');
+  page.eval('fpu = exactFpu');
+
+  live = page.live;
+  live.hooks.ask   = n => post('/more?n=' + n);
+  live.hooks.irq   = line => post('/irq?line=' + line);
+  live.hooks.cycle = newCycle;
+
+  const events = new EventSource('/events');
+  events.onmessage = ({data}) => {
+    const message = JSON.parse(data);
+    if (message.type === 'load')  newProgram(message);
+    if (message.type === 'cycle') following ? following.inputs.push(message.input)  : live.cycle(message.input);
+    if (message.type === 'say')   following ? following.messages.push(message.text) : say(message.text);
+    if (message.type === 'end')   theEnd();
+  };
+  events.onerror = () => { if (!over && !difference) setState('waits', 'No connection', 'the simulator has stopped'); };
+});
+
+// =============================================================================
+// 2. A program
+// =============================================================================
+
+function newProgram(message) {
+  if (program && message.number === program.number) return live.again(message.inputs);
+  if (program && !over) {              // look at the old one until the user has seen enough
+    following = message;
+    live.stop();
+    programIsOver();
+    return;
+  }
+  open(message);
+}
+
+function open(message) {
+  if (program) {
+    before.cycles       += current.cycles;
+    before.instructions += current.instructions;
+    before.programs     += 1;
+  }
+  program    = message;
+  following  = null;
+  difference = null;
+  current    = {cycles: 0, instructions: 0};
+  $('feed').innerHTML = '';
+  $('next').classList.remove('on');
+  details(false);
+  setState('waits', 'Ready', 'press Play, or Next for one cycle');
+  numbers();
+  live.open(message);
+  message.messages.forEach(say);
+}
+
+function programIsOver() {
+  if (difference) return;
+  details(true);
+  $('next').classList.add('on');
+  $('next').innerHTML = `<p><b>The program is over.</b> Every cycle was the same, and so were the registers and the memory at the end.</p><button class="main" id="go">Next program</button>`;
+  $('go').onclick = nextProgram;
+}
+
+function nextProgram() {
+  if (!following) return;
+  post('/next');
+  open(following);
+  live.run(true);
+}
+
+function theEnd() {
+  over = true;
+  live.stop();
+  if (difference) return;
+  details(true);
+  $('next').classList.add('on');
+  $('next').innerHTML = '<p><b>The simulation is over.</b> You can still go back and look at every cycle. Close this tab when you are done.</p>';
+}
+
+// =============================================================================
+// 3. A clock cycle: x is what the page knows, input is what happened outside the core
+// =============================================================================
+
+// When a cycle comes, the scoreboard has already compared the one before.
+function newCycle(x, input) {
+  for (const line of input.irq)          item(x.c, 'irq', '&#9889;', `interrupt line ${line} goes up`);
+  if (input.flip)                        item(x.c, 'flip', '&#9889;', `${input.flip.bits} wrong bit${input.flip.bits > 1 ? 's' : ''} in ${hex(input.flip.address)}`);
+  if (input.waits >= 0 && input.error)   item(x.c, 'trap', '!', 'the bus answers with an error');
+  else if (input.waits > 16)             item(x.c, 'trap', '!', 'the device on the bus does not answer');
+  else if (input.waits > 3)              item(x.c, 'bus', '&middot;', `slow device: ${input.waits} waiting cycles`);
+
+  const done = x.MEMWB;
+  if (done.valid) {
+    current.instructions++;
+    if (x.wb_trap_valid) item(x.c, 'trap', '!', `trap in <code>${safe(done.dis)}</code>`);
+    else                 item(x.c, 'ok', '&#10003;', `<code>${safe(done.dis)}</code>${x.wb_we && done.rd ? ` <small>x${done.rd} = ${hex(x.wb_data)}</small>` : ''}`);
+  }
+  if (x.irq_accept) item(x.c, 'irq', '&#9889;', 'the core accepts an interrupt');
+
+  current.cycles = x.c + 1;
+  if (!difference) setState('same', 'RTL = page', `136 signals are the same in ${current.cycles.toLocaleString('en-US')} cycle${current.cycles > 1 ? 's' : ''}`);
+  numbers();
+}
+
+function item(c, kind, icon, html) {
+  const row = document.createElement('li');
+  row.className = kind;
+  row.innerHTML = `<button title="Go to this cycle"><span class="c">${c + 1}</span><span class="i">${icon}</span><span class="t">${html}</span></button>`;
+  row.firstChild.onclick = () => live.show(c);
+  $('feed').prepend(row);
+  $('l-last').innerHTML = `${icon} ${html}`;
+  while ($('feed').childElementCount > 400) $('feed').lastChild.remove();
+}
+
+function setState(kind, title, text) {
+  const state = $('state');
+  if (state.dataset.now === kind + title + text) return;
+  state.dataset.now = kind + title + text;
+  state.className   = 'state ' + kind;
+  state.innerHTML   = `<b>${title}</b><span>${text}</span>`;
+  $('l-state').className   = 'badge ' + kind;
+  $('l-state').textContent = title;
+}
+
+function numbers() {
+  $('n-cycles').textContent       = (before.cycles + current.cycles).toLocaleString('en-US');
+  $('n-instructions').textContent = (before.instructions + current.instructions).toLocaleString('en-US');
+  $('n-programs').textContent     = before.programs + (program ? 1 : 0);
+  $('l-count').textContent        = `${current.cycles.toLocaleString('en-US')} cycles, ${current.instructions.toLocaleString('en-US')} instructions`;
+}
+
+// The slim bar in a smaller window
+function details(on) {
+  $('side').classList.toggle('open', on);
+  $('line').setAttribute('aria-expanded', on);
+  $('l-more').innerHTML = on ? 'Close &#9662;' : 'Details &#9652;';
+}
+$('line').onclick = () => details(!$('side').classList.contains('open'));
+
+// =============================================================================
+// 4. The scoreboard says something
+// =============================================================================
+//   test <name>                      name of the UVM test
+//   difference <cycle> <text>        RTL and page are not the same. The page counts from 1.
+//   signal <name> <page> <RTL>       one of the signals that differ
+
+function say(text) {
+  const [word, ...rest] = text.split(' ');
+  if (word === 'test')       $('test').textContent = rest.join(' ');
+  if (word === 'difference') { difference = {cycle: +rest[0], text: rest.slice(1).join(' '), signals: []}; showDifference(); }
+  if (word === 'signal')     { difference.signals.push(rest); showDifference(); }
+}
+
+// In which part of the picture is a signal?
+const PLACES = [
+  [/^if_id\./, 'pr:IF/ID'], [/^id_ex\./, 'pr:ID/EX'], [/^ex_mem\./, 'pr:EX/MEM'], [/^mem_wb\./, 'pr:MEM/WB'],
+  [/^(if_pc|next_word|fetch_addr|waits_for_table)$/, 'nxt'], [/^(open|stopped|accepted|if_idle|itcm_req|cache_req)$/, 'req'],
+  [/^new_fault$/, 'chk'], [/^fifo_count$/, 'fifo'], [/^(instr_valid|handler_valid)$/, 'aln'], [/^cache_state$/, 'ic'],
+  [/^id_(stall|flush|halt)$/, 'haz'], [/^ex_result$/, 'res'], [/^ex_busy$/, 'md'], [/^ex_redirect/, 'br'], [/^(csr_|fflags)/, 'csrx'],
+  [/^(lsu_|data_|reserved)/, 'lsu'], [/^mem_/, 'mres'], [/^rf_/, 'wbm'], [/^(trap_|mret_|wfi_)/, 'trap'], [/^irq\./, 'clic'],
+  [/^(irq_|ctrl_|saved_|redirect|fetch_enable|core_sleep|if_stall|id_ex_|ex_mem_|mem_wb_|ex_)/, 'ctrl'], [/^mtime$/, 'per'], [/./, 'csr'],
+];
+const placeOf = signal => PLACES.find(([name]) => name.test(signal))[1];
+
+function showDifference() {
+  const {cycle, text, signals} = difference;
+  const places = [...new Set(signals.map(([name]) => placeOf(name)))];
+  live.mark(places);
+  details(true);
+  setState('differs', 'RTL and page differ', `${cycle > 0 ? `cycle ${cycle}: ` : 'after the program: '}${safe(text)}`);
+  $('next').classList.add('on');
+  $('next').innerHTML = (signals.length ? `<table><tr><th>signal</th><th>page</th><th>RTL</th></tr>${signals.map(([name, page, rtl]) =>
+      `<tr><td><code>${safe(name)}</code></td><td class="mono">${safe(page)}</td><td class="mono" style="color:var(--red)">${safe(rtl)}</td></tr>`).join('')}</table>` : '') +
+    `<button class="main" id="where">Show the place</button> <button id="go">Next program</button>`;
+  $('where').onclick = () => { live.show(cycle > 0 ? cycle - 1 : live.newest()); if (places.length > 0) live.explain(places[0]); };
+  $('go').onclick    = nextProgram;
+}
+
+$('all').onchange = change => document.body.classList.toggle('hide-instructions', !change.target.checked);
+</script>
+</body>
+</html>
