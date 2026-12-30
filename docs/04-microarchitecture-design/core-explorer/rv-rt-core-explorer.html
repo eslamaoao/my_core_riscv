@@ -186,8 +186,15 @@ main.slide>*{transition:left .26s var(--ease),top .26s var(--ease),width .26s va
 .chain{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.chain>div{position:relative;border:1px solid var(--g2);border-radius:9px;padding:10px 14px;background:var(--bg)}.chain>div:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}.chain p{margin:3px 0 0 !important}
 .adec{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:26px}.alist h4{margin:10px 0 3px !important}.alist h4:first-child{margin-top:0 !important}.alist button{display:flex;gap:6px;width:100%;text-align:left;border:0;background:none;padding:4px 7px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.35}.alist button:hover{background:var(--g1)}.alist button.on{background:var(--pur-l);color:var(--pur);font-weight:600}.alist button span{flex:none;width:12px;color:var(--grn)}
 .aopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.aopts.n4{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.aopt{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:var(--bg);text-align:left;font-size:13.5px;line-height:1.45}button.aopt{cursor:pointer;transition:border-color .15s,background .15s}button.aopt:hover{border-color:var(--pur);background:var(--pur-l)}.aopt.ours{border:2px solid var(--grn);padding:9px 12px}.aopt p{margin:5px 0 0 !important;display:flex;gap:6px}.aopt p>*:not(:first-child){flex:initial}.aopt em{font-style:normal;font-size:11.5px;font-weight:600;background:var(--grn-l);color:var(--grn);border-radius:4px;padding:0 6px;margin-left:7px;white-space:nowrap}.aopt em.you{background:var(--pur-l);color:var(--pur)}.plus,.minus{font-weight:700;flex:none;width:11px}.plus{color:var(--grn)}.minus{color:var(--red)}
-#spb{font-size:14px;line-height:1.5}#spb>*{max-width:1060px}#spb h2{font-size:17px;margin:20px 0 6px}#spb .note{font-size:13px}#spq{width:min(330px,46vw);padding:4px 9px}.spec{border:1px solid var(--g2);border-radius:8px;margin:0 0 6px;background:var(--bg)}.spec[open]{border-color:var(--line)}.spec summary{cursor:pointer;padding:8px 13px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;list-style:none;border-radius:8px}.spec summary::-webkit-details-marker{display:none}.spec summary::before{content:"▸";color:var(--dim);width:10px;margin-right:-6px}.spec[open] summary::before{content:"▾"}.spec summary:hover{background:var(--g1)}.spec summary b{font-weight:600}.spec summary span{color:var(--dim);font-size:13px;flex:1 1 260px}.spec summary em{font-style:normal;font-size:12px;color:var(--ora);background:var(--ora-l);border-radius:4px;padding:0 7px}
-.sbody{padding:2px 14px 12px 30px}.sbody p{margin:0 0 8px}.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin:4px 0 10px}.sgrid>div{background:var(--g1);border-radius:8px;padding:8px 13px}.sgrid h4{margin:0 0 2px;font-size:13px;color:var(--head)}.sgrid p{margin:0}.sgrid .why{background:var(--grn-l)}.sgrid .why h4{color:var(--grn)}.sgrid .cost{background:var(--red-l)}.sgrid .cost h4{color:var(--red)}.sgrid .open{background:var(--ora-l)}.sgrid .open h4{color:var(--ora)}.sfrom{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}.sreq i{font-style:normal;color:var(--dim)}.sbody .b{font-size:13px;padding:3px 10px}@media (max-width:900px){.sbody{padding-left:14px}}
+#spw{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,430px)}#spq{width:min(290px,46vw);padding:4px 9px}#spb{font-size:14px;line-height:1.45}#spb h2{font-size:17px;margin:22px 0 8px}#spb section>h2{color:var(--c)}
+#v-specs .c0{--c:var(--blue)}#v-specs .c1{--c:var(--pur)}#v-specs .c2{--c:var(--grn)}#v-specs .c3{--c:var(--red)}#v-specs .c4{--c:var(--ora)}#v-specs .c5{--c:var(--blue)}#v-specs .c6{--c:var(--pur)}
+.shero h2{font-size:30px !important;line-height:1.1;margin:4px 0 6px !important;letter-spacing:-.5px}.shero p{margin:0 0 10px;max-width:680px;font-size:15px}.shero .note{font-size:12.5px;margin:8px 0 0}.sfil{display:flex;flex-wrap:wrap;gap:6px}.sfil .b{padding:3px 11px;border-radius:20px}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:9px}.spec{display:flex;flex-direction:column;text-align:left;border:1px solid var(--g2);border-radius:10px;padding:10px 13px 11px;background:var(--bg);cursor:pointer;font-size:13px;line-height:1.35;transition:border-color .15s,background .15s}.spec[hidden]{display:none}.spec:hover{border-color:var(--c);background:var(--g0)}.spec.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.spec>i{font-style:normal;font-weight:700;font-size:26px;line-height:1.15;color:var(--c);letter-spacing:-.5px}.spec>b{font-size:14px;font-weight:600;margin:2px 0 7px}
+.quiz .get,.quiz .pay{visibility:hidden}.get,.pay{display:flex;gap:6px;color:var(--soft)}.get::before,.pay::before{font-weight:700;flex:none;width:9px}.get::before{content:"+";color:var(--grn)}.pay{margin-top:2px}.pay::before{content:"−";color:var(--red)}
+#spx{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid var(--g2);background:var(--g0)}.xtop{display:flex;align-items:center;gap:6px;padding:7px 14px;border-bottom:1px solid var(--g2);flex:none}.xtop>b{margin-right:auto}.xtop .b{padding:3px 10px}.xtop .b.sq{width:29px;padding:3px 0}#spx [data-do=close]{display:none}.xbody{overflow:auto;flex:1;min-height:0;padding:14px 18px 20px;font-size:14px;line-height:1.5;outline-offset:-2px}.xbody p{margin:0 0 9px}.xbody>h4{margin:15px 0 4px;font-size:13px;color:var(--head)}.xbody .note{font-size:12.5px}.xbody .b{font-size:13px;padding:4px 11px}
+.xhead{display:flex;gap:14px;align-items:center;margin-bottom:11px}.xhead>i{font-style:normal;font-weight:700;font-size:32px;line-height:1;color:var(--c);letter-spacing:-1px;white-space:nowrap}.xhead h3{margin:0;font-size:16px;line-height:1.25}.xhead p{margin:2px 0 0;color:var(--soft);font-size:13px}.xask{font-size:17px;line-height:1.4;margin:18px 0 8px !important}
+.xbox{border-radius:9px;padding:9px 13px;margin:0 0 8px}.xbox h4{margin:0 0 2px;font-size:13px}.xbox p{margin:0}.xbox.why{background:var(--grn-l)}.why h4{color:var(--grn)}.xbox.cost{background:var(--red-l)}.cost h4{color:var(--red)}.xbox.dec{background:var(--blue-l);margin-top:14px}.dec h4{color:var(--blue);display:flex;justify-content:space-between;gap:10px}.dec h4 em{font-style:normal;font-weight:400;font-size:12px}.xbody .ab{grid-template-columns:minmax(90px,150px) 1fr 76px}.sfrom{font-size:12.5px;display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:14px !important}.sreq i{font-style:normal;color:var(--dim)}
+@container (max-width:800px){#spw{grid-template-columns:minmax(0,1fr)}#spx{display:none;border:0}#spw.one #spb{display:none}#spw.one #spx{display:flex}#spx [data-do=close]{display:block}}
 .awhy{background:var(--grn-l);border-radius:9px;padding:9px 14px;margin-top:14px}.awhy h4{margin:0 0 2px !important;color:var(--grn) !important}.awhy p{margin:0 !important}
 .ab{display:grid;grid-template-columns:minmax(120px,270px) 1fr 86px;gap:10px;align-items:center;margin:5px 0;font-size:13px}.ab .bg{height:16px;background:var(--g1);border-radius:3px;overflow:hidden;border:0;padding:0}.ab .fg{height:100%;width:0;background:var(--btn);border-radius:3px;transition:width .6s var(--ease)}.ab.over .fg{background:var(--red)}.ab.over b{color:var(--red)}.ab b i{font-style:normal;font-weight:400;color:var(--dim);font-size:12px}
 .abud{display:flex;gap:4px;margin-bottom:8px}.abud button{min-width:0;border:1px solid;border-radius:7px;padding:6px 4px;text-align:center;cursor:pointer;overflow:hidden}.abud button:hover{filter:brightness(.95)}.abud b{display:block;font-size:18px;line-height:1.2}.abud span{font-size:12px;line-height:1.2;display:block}
@@ -2913,14 +2920,14 @@ const DEC=[
  w:'Each block has one job, so each one can be tested alone. CV32E40P and Ibex use the same idea.',r:'MEM 2.5',m:()=>({t:'What one load costs in the pipeline',b:[bar('DTCM, direct',loadCost('DTCM')),bar('SRAM, over the bridge',loadCost('SRAM'))]}),go:['bus','ahb']},
 {id:'timeout',a:'Safety',t:'What if a device never answers?',p:'A broken device could hold the core forever. A frozen core cannot even report the fault.',
  o:[['Wait as long as it takes','Slow devices always work.','One dead device stops the whole car controller.'],['Give up after 16 cycles','The core always continues, and software learns about the fault.','A device that is honestly slower than 16 cycles looks broken.',1],['Give up after a much longer time','Slow devices work too.','Interrupts must wait longer in the worst case.']],
- w:'A safe system needs a limit. But look at "Open problems": this limit is too short for flash.',r:'MEM 2.4',go:['buserr','trk']}];
+ w:'A safe system needs a limit. Flash is slower, so it gets a longer one. See "Hard problems".',r:'MEM 2.4',go:['buserr','trk']}];
 DEC.sort((a,b)=>['Memory','Pipeline','Calculating','Safety'].indexOf(a.a)-['Memory','Pipeline','Calculating','Safety'].indexOf(b.a));
 const OPEN=[
 {t:'Loads from flash hit the bus limit',s:'Two good decisions that do not fit together',p:'The bridge gives up after 16 wait cycles. One word from flash needs about 48. We calculated this from the IF spec: 8 clocks for the data and 16 for the command and address, at half the speed of the core. So a load from flash fails. But the requirements say that boot code copies the program from flash into ITCM with such loads. Each spec is fine alone. The problem is between them.',flash:1,
- o:[['Raise the limit for everybody','One number to change.','Interrupts wait longer in the worst case. See the measurement.'],['Raise the limit only for flash','Other devices keep the short limit.','Interrupts can still be late during a flash load, unless urgent code never runs at the same time.'],['Let flash work on its own: software asks, then checks if the word is ready','The bus is never blocked for long.','Boot code gets a little longer, and the flash controller needs registers.'],['Let loads read flash through the cache of IF','8 words arrive at once, so copying is faster.','IF and the LSU now share a port, and that must be controlled.']],r:'MEM 2.4',who:'MEM, IF and bus owners'},
-{t:'A dead device still holds the bus',s:'The core escapes, but the bus does not',p:'After 16 cycles the bridge tells the core about the error. But on the bus the old transfer is still open, so the next access hangs too.',o:[['A limit inside the bus itself','Solves it for every device.','One more block to design.'],['A reset for the one dead device','The rest goes on.','Each device needs its own reset, and software must handle it.']],r:'REQ-BUS-004',who:'bus owner'},
-{t:'Should a repaired bit be written back?',s:'A small error today can become a big one tomorrow',p:'ECC repairs 1 wrong bit on the way to the core, but memory keeps the wrong bit. If a second bit in the same word flips later, it cannot be repaired any more.',o:[['Write it back in hardware','Automatic.','An extra write, and it must not change the timing of the program.'],['Let software clean the memory now and then','No hardware.','It takes time from the program, and somebody must not forget it.'],['Accept the risk','Free.','You need numbers that show the risk is small enough.']],r:'REQ-SAF-009',who:'safety owner'},
-{t:'Will the longest path fit into 10 ns?',s:'Many good decisions meet in one cycle',p:'Forwarding from EX, the same-cycle jump and the early memory request all save cycles, and all make one long path longer. Nobody knows the real time before the first synthesis.',o:[['Jump through a register','A shorter path.','1 more cycle for each taken branch.'],['Wait 2 cycles after a load','A shorter path.','1 more cycle for each load-use.'],['Accept a slower clock','Nothing to change.','Every instruction gets slower, not only some.']],r:'CTRL 10',who:'everybody, after synthesis',clk:1}];
+ o:[['Raise the limit for everybody','One number to change.','Interrupts wait longer in the worst case. See the measurement.'],['Raise it only for flash, and lock flash after the start','Boot code works as it is. Later no load can touch flash, so interrupts stay fast.','The lock needs one of the 8 PMP regions. Constants must be copied to fast memory.',1],['Let flash work on its own: software asks, then checks if the word is ready','The bus is never blocked for long.','Boot code gets a little longer, and the flash controller needs registers.'],['Let loads read flash through the cache of IF','8 words arrive at once, so copying is faster.','IF and the LSU now share a port, and that must be controlled.']],r:'MEM 2.4',d:'The limit is 16 cycles for every device and 64 for flash. Only the boot code loads from flash, and interrupts are off then. After that it locks flash: code may run from it, but a load traps before it reaches the bus. We tried this lock in the simulator, and it works.'},
+{t:'A dead device still holds the bus',s:'The core escapes, but the bus does not',p:'After 16 cycles the bridge tells the core about the error. But on the bus the old transfer is still running, so the next access hangs too.',o:[['A limit inside the bus itself','Solves it for every device.','One more block to design.',1],['A reset for the one dead device','The rest goes on.','Each device needs its own reset, and software must handle it.']],r:'REQ-BUS-004',d:'The bus ends the transfer itself and answers with an error. The limit in the bridge stays as a second safety net.'},
+{t:'Should a repaired bit be written back?',s:'A small error today can become a big one tomorrow',p:'ECC repairs 1 wrong bit on the way to the core, but memory keeps the wrong bit. If a second bit in the same word flips later, it cannot be repaired any more.',o:[['Write it back in hardware','Automatic.','An extra write, and it must not change the timing of the program.'],['Let software clean the memory now and then','No hardware.','It takes time from the program, and somebody must not forget it.',1],['Accept the risk','Free.','You need numbers that show the risk is small enough.']],r:'REQ-SAF-009',d:'A small task cleans 16 words every millisecond. That takes about 100 cycles, 0.1% of the time, and all fast memory is clean after about 3 seconds. Writes made by hardware would come at moments that nobody can plan.'},
+{t:'Will the longest path fit into 10 ns?',s:'Many good decisions meet in one cycle',p:'Forwarding from EX, the same-cycle jump and the early memory request all save cycles, and all make one long path longer. On our FPGA the design reaches 28 MHz with the cycle counts of the specs. The goal is 100 MHz.',o:[['Slow down floating point and multiply first','Jumps and loads keep their time. The FPGA goes from 28 to 57 MHz.','An FP add takes 6 cycles, not 2. A multiply takes 2, not 1.',1],['Jump through a register','A shorter path.','1 more cycle for each taken branch.'],['Wait 2 cycles after a load','A shorter path.','1 more cycle for each load-use.'],['Accept a slower clock','Nothing to change.','Every instruction gets slower, not only some.']],r:'CTRL 10',d:'We give away cycles where it hurts least: floating point, multiply, interrupt search, loads, and jumps last. The board runs at 50 MHz. The chip keeps the goal of 100 MHz, and only its first synthesis can tell if it gets there.',clk:1}];
 const GOALS=[
  ['REQ-CORE-003','A taken branch costs 2 cycles',()=>count('beq x0,x0,A')-1,v=>v===2,'2','branch','br'],
  ['REQ-CORE-004','A load and its use: 1 lost cycle',()=>{const s=simRun('la x5,DTCM\nnop\nnop\nnop\nB: nop\nlw x1,0(x5)\nadd x2,x1,x1\nA: nop\nE: j E');return retC(s,'A')-retC(s,'B')-3;},v=>v===1,'1','loaduse','haz'],
@@ -2933,7 +2940,7 @@ const GOALS=[
 
 /* ===================== Architecture view ===================== */
 const AR={tab:'goal',dec:0,open:0,seen:new Set(),irq:null,ladder:null,goals:null,lim:null,job:0};
-const ATABS=[['goal','The goal'],['dec','Our choices'],['mem','Memory'],['irq','Interrupt budget'],['open','Open problems']];
+const ATABS=[['goal','The goal'],['dec','Our choices'],['mem','Memory'],['irq','Interrupt budget'],['open','Hard problems']];
 function toCore(id,blk){load(id);const i=cur.go?keyMoment():-1;show('core');if(i>0)goto(i,0);sel=null;pick(blk);}
 /* small jobs, so the page never freezes. A new visit to the view stops the old job. */
 function jobs(list,done){const id=++AR.job;(function go(){if(id!==AR.job||view!=='arch')return;const t=performance.now();while(list.length&&performance.now()-t<9)list.shift()();done(list.length);if(list.length)setTimeout(go,8);})();}
@@ -2970,9 +2977,9 @@ const LADDER=[['DTCM','Stack, control data','private'],['ITCM','Urgent code, int
 const SIZ=n=>n>=1<<20?n/(1<<20)+' MB':n/1024+' KB';
 function aMem(e){const mx=Math.max(...LADDER.map(l=>loadCost(l[0]))),a=firRun(),b=firRun({},'FLASH'),c=firRun({},'ITCM','SRAM'),q=[bar('Code in ITCM, data in DTCM',a.total),bar('Code in ITCM, data in SRAM',c.total),bar('Code in flash, data in DTCM',b.total)];
   e.innerHTML=`<h2>Fast memory is small, big memory is slow</h2><p>No memory is fast, big and cheap at the same time. So a system has several, and the architect decides what goes where.</p>
-  <h4>What one load costs in the pipeline</h4><div class="abars">${LADDER.map(l=>barRow(bar(`${MAP[l[0]].name}, ${SIZ(MAP[l[0]].size)}, ${l[2]}`,loadCost(l[0])),mx)).join('')}</div><p class="note">Measured with the wait cycles of this model: SRAM and peripherals 2, flash 12. The real flash is much slower. See <button class="b" data-at="open">Open problems</button></p>
+  <h4>What one load costs in the pipeline</h4><div class="abars">${LADDER.map(l=>barRow(bar(`${MAP[l[0]].name}, ${SIZ(MAP[l[0]].size)}, ${l[2]}`,loadCost(l[0])),mx)).join('')}</div><p class="note">Measured with the wait cycles of this model: SRAM and peripherals 2, flash 12. The real flash is much slower. See <button class="b" data-at="open">Hard problems</button></p>
   <h4>The same program in three places</h4><div class="abars">${q.map(x=>barRow(x,b.total)).join('')}</div><p class="note">A small filter: 32 multiplies, 2 runs. Nothing changed in the program. Only the place changed.</p>
-  <h4>What belongs where</h4><table class="t"><thead><tr><th>memory</th><th>address</th><th>size</th><th>code can run</th><th>good for</th></tr></thead><tbody>${[['ROM','The first code after reset'],...LADDER].map(l=>`<tr><td><b>${MAP[l[0]].name}</b></td><td class="v">${H(MAP[l[0]].base)}</td><td>${SIZ(MAP[l[0]].size)}</td><td>${['ROM','ITCM','FLASH'].includes(l[0])?'yes':'no'}</td><td>${l[1]}</td></tr>`).join('')}</tbody></table><p class="note">The memory map is still open. The IF spec proposes the ROM, ITCM and flash addresses. The others are assumed here.</p>
+  <h4>What belongs where</h4><table class="t"><thead><tr><th>memory</th><th>address</th><th>size</th><th>code can run</th><th>good for</th></tr></thead><tbody>${[['ROM','The first code after reset'],...LADDER].map(l=>`<tr><td><b>${MAP[l[0]].name}</b></td><td class="v">${H(MAP[l[0]].base)}</td><td>${SIZ(MAP[l[0]].size)}</td><td>${['ROM','ITCM','FLASH'].includes(l[0])?'yes':'no'}</td><td>${l[1]}</td></tr>`).join('')}</tbody></table><p class="note">This memory map was fixed on 30 December 2026. The RTL uses it too.</p>
   <p class="alinks"><button class="b" data-choice="code">Why ITCM?</button><button class="b" data-choice="data">Why a private DTCM?</button><button class="b" data-choice="bus">Why a bridge?</button></p>`;grow(e);}
 
 /* 4. interrupts: where every cycle goes, and the worst case */
@@ -2989,344 +2996,499 @@ function aIrq(e){const S=irqSteps(),tot=S[5][1]-S[0][1];e.innerHTML=`<h2>Who spe
 
 /* 5. open problems */
 let flw=48;const flashTry=w=>{const s=simRun('la x5, FLASH\nlw x1, 0(x5)\nE: j E\n.align 6\ntrap_handler: j trap_handler',{flashDataWait:w},[],110);return!s.trace.some(x=>x.wb_trap_valid);};
-function aOpen(e){const o=OPEN[AR.open];e.innerHTML=`<div class="adec"><div class="alist"><h4>Not decided yet</h4>${OPEN.map((q,i)=>`<button class="${i===AR.open?'on':''}" data-op="${i}"><span></span>${q.t}</button>`).join('')}</div><div class="acard"><h2>${o.t}</h2><p><b>${o.s}.</b> ${o.p} ${ref(o.r)}</p>
+function aOpen(e){const o=OPEN[AR.open];e.innerHTML=`<div class="adec"><div class="alist"><h4>Solved on 30 December</h4>${OPEN.map((q,i)=>`<button class="${i===AR.open?'on':''}" data-op="${i}"><span></span>${q.t}</button>`).join('')}</div><div class="acard"><h2>${o.t}</h2><p><b>${o.s}.</b> ${o.p} ${ref(o.r)}</p>
   ${o.flash?`<div class="atry"><label for="flr">Flash needs <b id="flv"></b> wait cycles</label><input type="range" id="flr" min="4" max="60" value="${flw}"><div id="flo" role="status"></div></div>`:''}
-  <h4>Ideas to discuss</h4><p class="note">These are ideas from this page. Nothing here is decided by the team.</p><div class="aopts n${o.o.length}">${o.o.map(q=>`<div class="aopt"><b>${q[0]}</b><p><span class="plus">+</span> ${q[1]}</p><p><span class="minus">−</span> ${q[2]}</p></div>`).join('')}</div>
+  <h4>The options</h4><div class="aopts n${o.o.length}">${o.o.map(q=>`<div class="aopt${q[3]?' ours':''}"><b>${q[0]}</b>${q[3]?'<em>Our choice</em>':''}<p><span class="plus">+</span> ${q[1]}</p><p><span class="minus">−</span> ${q[2]}</p></div>`).join('')}</div>
+  <div class="awhy"><h4>What we do</h4><p>${gloss(o.d)}</p></div>
   ${o.flash?`<h4>Why not simply raise the limit?</h4><p>We tried it. The worst interrupt grows with the limit, because a started load must finish, and a load over two words waits two times:</p><div id="alim" class="abars">${TIMEOUTS.map((t,i)=>`<div id="lm${i}">${barRow({t:`Limit of ${t} cycles`,n:0},1)}</div>`).join('')}</div><p class="note" id="limn">Measuring…</p>`:''}
   ${o.clk?`<h4>What plan B costs in cycles, for the filter program</h4><div class="abars">${(()=>{const q=[bar('Today',firRun().total),bar('Jump through a register',firRun({regRedirect:1}).total),bar('Wait 2 cycles after a load',firRun({loadUse2:1}).total),bar('Both',firRun({regRedirect:1,loadUse2:1}).total)];return q.map(b=>barRow(b,q[3].n)).join('')+`</div><p class="note">With both, the clock must be more than ${((q[3].n/q[0].n-1)*100).toFixed(0)}% faster to win anything.</p>`;})()}`:''}
-  <p class="note">Who should decide: ${o.who}.</p></div></div>`;grow(e);
+  </div></div>`;grow(e);
   if(o.flash){const f=$('#flr'),up=()=>{flw=+f.value;const ok=flashTry(flw);$('#flv').textContent=flw;$('#flo').innerHTML=ok?`<span class="ok">It works.</span> The word arrives before the limit of 16.`:`<span class="no">Load access fault.</span> The bridge gave up after 16 cycles, but the word needs ${flw}.`;};f.oninput=up;up();
     const put=(i,n)=>{const b=$('#lm'+i);if(!b)return;b.innerHTML=barRow({t:`Limit of ${TIMEOUTS[i]} cycles`,n},140,n>100?'over':'');grow(b);};const fin=r=>{const i=TIMEOUTS.indexOf(48);$('#limn').innerHTML=`With a limit of 48, the worst interrupt needs ${r[i]} cycles. <b>${r[i]>100?'That breaks the goal of 100.':'That is still inside the goal of 100.'}</b> One small change in the memory part can break a promise of the interrupt part. This is what system architecture is about.`;};
     if(AR.lim){AR.lim.forEach((n,i)=>put(i,n));return fin(AR.lim);}const r=TIMEOUTS.map(()=>0),L=[],src=IRQP('lw x8, 2(x22)\nadd x9, x9, x8');TIMEOUTS.forEach((t,i)=>{const N=2*t+14;for(let k=0;k<N;k++)L.push(()=>{r[i]=Math.max(r[i],irqOnce(src,{busTimeout:t,flashDataWait:t},70+k).n);if(k===N-1)put(i,r[i]);});});jobs(L,l=>{if(!l){AR.lim=r;fin(r);}});}}
 
 /* ===================== the specs: every requirement, why it is there and what it costs ===================== */
-/* t title, v the spec in short, m what it means, w why, o what else was possible, c the cost, u what is still open
+/* t title, n the big figure on the card, v the spec in short, g what we get and p what we pay (both for the card)
+   m what it means, w why, o what else was possible, c the cost
+   d what was decided on 30 December 2026, when the open points were closed, and st where that stands:
+     ok: the design already does it, todo: still to build, me: only a measurement can tell
    q requirements ('' behind a number: Must, s: Should, c: Could), r places in the stage specs
    own: what the specs do NOT say, so it is explained here in general words: w = the reason, c = the cost, wc = both
    go [program, block] shows it in the core, dec opens the choice with its measurement in Architecture */
 const SPECS=[
 ['The pipeline',[
-{t:'Five stages, in order',v:'IF, ID, EX, MEM, WB. One instruction starts per cycle',
+{t:'Five stages, in order',n:'5',v:'IF, ID, EX, MEM, WB. One instruction starts per cycle',
+ g:'Every instruction takes the same steps',p:'Never more than 1 instruction per cycle',
  m:'An instruction goes through five steps: get it, decode it, calculate, use memory, write the result. They start and finish in the order of the program.',
  w:'In-order execution is predictable and small, so the longest time of a program can be calculated. The same program takes the same number of cycles in every run.',
  o:'Out-of-order cores and cores that start two instructions per cycle are faster on average, but much bigger and hard to predict. CV32E40P, our reference core, has 4 stages.',
  c:'Never more than one instruction per cycle. When one instruction waits, everything behind it waits too. Each border between two stages needs registers.',
- u:'The specs do not say why 5 stages and not 4. Ask the owner of the requirements before you give a reason.',own:'c',q:['CORE-001','CORE-007'],r:['EX 1'],go:['hello','ctrl']},
-{t:'No branch prediction',v:'Fetch goes straight on. No guessing',
+ st:'ok',d:'Five, not four. ECC needs time to repair a word, so memory gets a stage of its own (MEM). And every result is written in the last stage, so one write port is enough. CV32E40P, with 4 stages, needs two.',
+ own:'c',q:['CORE-001','CORE-007'],r:['EX 1'],go:['hello','ctrl']},
+{t:'No branch prediction',n:'0',v:'Fetch goes straight on. No guessing',
+ g:'Branch time never depends on the past',p:'2 cycles for every taken branch',
  m:'After a branch the core does not guess the next instruction. It fetches the next address. If the branch jumps, the instructions behind it are thrown away.',
  w:'The time of a branch does not depend on what ran before. And guessed instructions can leak secrets, so without guessing this attack is not possible. Decided by the team on 2026-12-15.',
  o:'A branch predictor. Most branches would then cost nothing, but the time depends on history, and the tables need area.',
- c:'Every taken branch costs 2 cycles, also in every round of a loop.',q:['CORE-002','SEC-006'],r:['IF 4'],go:['branch','br'],dec:'predict'},
-{t:'Branches and jumps are decided in EX',v:'Taken: 2 cycles lost, sometimes 3. Not taken: 0',
+ c:'Every taken branch costs 2 cycles, also in every round of a loop.',
+ q:['CORE-002','SEC-006'],r:['IF 4'],go:['branch','br'],dec:'predict'},
+{t:'Branches and jumps are decided in EX',n:'2',v:'Taken: 2 cycles lost, sometimes 3. Not taken: 0',
+ g:'One simple rule for all jumps',p:'2 lost cycles each time',
  m:'EX compares the registers and calculates the target. If it jumps, the two younger instructions in IF and ID are thrown away. It is 3 cycles when the target is a 32-bit instruction that is split over two memory words.',
  w:'A fixed price is needed for the timing model. With all jumps in one stage there is one rule for all of them, and JALR never has to wait for its register.',
  o:'Take simple jumps already in ID, like CV32E40P. A jump then costs 1 cycle less, but ID needs its own adder for the target.',
- c:'2 lost cycles for each taken branch or jump. JAL and JALR are 1 cycle slower than in CV32E40P.',q:['CORE-003'],r:['EX 1','ID 2.1'],go:['branch','br']},
-{t:'A jump reaches memory in the same cycle',v:'EX finds the target, and IF asks for it at once',
+ c:'2 lost cycles for each taken branch or jump. JAL and JALR are 1 cycle slower than in CV32E40P.',
+ q:['CORE-003'],r:['EX 1','ID 2.1'],go:['branch','br']},
+{t:'A jump reaches memory in the same cycle',n:'+0',v:'EX finds the target, and IF asks for it at once',
+ g:'A taken branch costs 2 cycles, not 3',p:'A very long path in one cycle',
  m:'The new address goes from the adder in EX through the address choice and the protection check to the ITCM, all in one cycle.',
  w:'This keeps the price of a taken branch at 2 cycles.',
  o:'Put a register in the middle. The path gets short, but every taken branch costs 3 cycles. This is the plan B.',
- c:'A very long path that must fit into 10 ns. It may limit the clock. Nobody knows before synthesis.',q:['CORE-003'],r:['IF 4'],go:['branch','nxt'],dec:'redirect'},
-{t:'Forwarding into ID',v:'From EX, MEM and WB. Only a load and its use wait: 1 cycle',
+ c:'A very long path that must fit into 10 ns. In our FPGA build it was not one of the three slowest paths.',
+ q:['CORE-003'],r:['IF 4'],go:['branch','nxt'],dec:'redirect'},
+{t:'Forwarding into ID',n:'3',v:'From EX, MEM and WB. Only a load and its use wait: 1 cycle',
+ g:'Results are used at once, with no waiting',p:'Three big selectors and a long path',
  m:'ID takes a result directly from the instruction that has just made it, and does not wait until it is in the register file. The youngest result wins: EX before MEM before WB.',
  w:'It keeps the pipeline fast and the rules for waiting simple. EX then always gets final values. CV32E40P does it the same way.',
  o:'Always wait for the register file: simple, but it loses cycles all the time. Or forward into EX, as many textbooks do.',
- c:'Three 32-bit selectors, one for each source register, and comparators. The path EX result, selector, ID/EX register is long and must fit into 10 ns.',q:['CORE-004'],r:['ID 7.4'],go:['fwd','haz']},
-{t:'Load and store ask memory from EX',v:'The answer is there in MEM',
+ c:'Three 32-bit selectors, one for each source register, and comparators. The path EX result, selector, ID/EX register is long and must fit into 10 ns.',
+ q:['CORE-004'],r:['ID 7.4'],go:['fwd','haz']},
+{t:'Load and store ask memory from EX',n:'1',v:'The answer is there in MEM',
+ g:'Only 1 cycle of waiting after a load',p:'A lot of work in one cycle',
  m:'The address leaves the core in EX. Memory answers one cycle later, when the instruction is in MEM.',
  w:'The next instruction waits only 1 cycle for a load, and an error is known before any younger instruction changes something.',
  o:'Ask from MEM. The paths are shorter, but a load and its use then cost 2 cycles. This is the plan B.',
- c:'The address adder, the protection check and the memory address share one 10 ns cycle. It is the first risk in the risk list.',q:['CORE-004','MEM-003'],r:['MEM 2.6'],go:['loaduse','haz'],dec:'loaduse'},
-{t:'Register file with 3 read ports and 1 write port',v:'31 registers of 32 bits, and x0 is always 0',
+ c:'The address adder, the protection check and the memory address share one 10 ns cycle. The protection check of a load is one of the three slowest paths in our FPGA build.',
+ q:['CORE-004','MEM-003'],r:['MEM 2.6'],go:['loaduse','haz'],dec:'loaduse'},
+{t:'Register file with 3 read ports and 1 write port',n:'3 R',v:'31 registers of 32 bits, and x0 is always 0',
+ g:'a × b + c reads all its numbers in one cycle',p:'One more big selector',
  m:'Up to three registers can be read in one cycle, and one can be written.',
  w:'FMADD (a × b + c) needs three inputs. With 3 ports it reads them in one cycle, like every other instruction. One write port is enough because every result is written in WB, in order.',
  o:'2 read ports: smaller, but FMADD needs one more cycle and special control. 2 write ports, as in CV32E40P: needed there because results can come from two places.',
- c:'The third port is one more big selector: 32 bits, one out of 31 registers. Only the FMADD family uses it.',own:'c',q:['ISA-001'],r:['ID 7'],go:['fp','rf']},
-{t:'Multiply in 1 cycle',v:'MUL, MULH, MULHSU and MULHU',
+ c:'The third port is one more big selector: 32 bits, one out of 31 registers. Only the FMADD family uses it.',
+ own:'c',q:['ISA-001'],r:['ID 7'],go:['fp','rf']},
+{t:'Multiply in 1 cycle',n:'1',v:'MUL, MULH, MULHSU and MULHU',
+ g:'Every multiply has the same short time',p:'A big multiplier',
  m:'One big multiplier gives the full 64-bit result. The instruction takes the half that it needs.',
  w:'All four multiply instructions have the same fixed time.',
  o:'A smaller multiplier like CV32E40P: 1 cycle for the lower half, but 5 cycles for the upper half. Or our multiplier cut into 2 cycles. This is the plan B.',
- c:'A larger multiplier. It may limit the clock.',q:['CORE-005','ISA-002'],r:['EX 4.2'],go:['sum','md'],dec:'mul'},
-{t:'Divide always in 33 cycles',v:'Fixed. An interrupt can stop it',
+ c:'A larger multiplier. It may limit the clock.',
+ q:['CORE-005','ISA-002'],r:['EX 4.2'],go:['sum','md'],dec:'mul'},
+{t:'Divide always in 33 cycles',n:'33',v:'Fixed. An interrupt can stop it',
+ g:'Same time for all numbers. Interrupts do not wait',p:'Even 6 ÷ 2 takes 33 cycles',
  m:'The divider finds one bit of the answer per cycle. It takes 33 cycles for every pair of numbers. When an interrupt comes, the divide is dropped and starts again later.',
  w:'The same time for every number makes the worst case easy to calculate. And an interrupt never waits for a divide.',
  o:'Stop early for easy numbers: 3 to 35 cycles as in CV32E40P. It is faster on average, but the time depends on the data.',
- c:'Even 6 divided by 2 takes 33 cycles. When an interrupt drops the divide, the cycles already spent are lost.',q:['CORE-005','CORE-006'],r:['EX 4.3','EX 7.4'],go:['irqdiv','md'],dec:'div'},
-{t:'The FPU holds the pipeline',v:'2 cycles, and at most 19 for divide and square root',
+ c:'Even 6 divided by 2 takes 33 cycles. When an interrupt drops the divide, the cycles already spent are lost.',
+ q:['CORE-005','CORE-006'],r:['EX 4.3','EX 7.4'],go:['irqdiv','md'],dec:'div'},
+{t:'The FPU holds the pipeline',n:'2',v:'2 cycles, and always 19 for divide and square root',
+ g:'Fixed price, and easy to test',p:'Everybody waits for the FPU',
  m:'While a floating point instruction works in EX, nothing behind it moves on.',
  w:'Every FP instruction has one fixed price, and it is easy to test. CV32E40P lets other instructions run in the meantime, and its report lists 8 bugs from exactly this.',
  o:'Let the FPU work in the background. This can be a later version.',
- c:'Time is lost while the others wait.',u:'The FP numbers must be confirmed after synthesis.',q:['CORE-005'],r:['EX 1'],go:['fp','fpu'],dec:'fpu'},
-{t:'CSRs are used in EX',v:'A normal CSR: 1 cycle. A status CSR: 4 cycles',
+ c:'Time is lost while the others wait.',
+ st:'ok',d:'Divide and square root always take 19 cycles, never fewer, so the time is fixed. Add and multiply take 2 cycles here and 6 on the FPGA board. We tried it: with 2 cycles the board reaches only 28 MHz.',
+ q:['CORE-005'],r:['EX 1'],go:['fp','fpu'],dec:'fpu'},
+{t:'CSRs are used in EX',n:'1',v:'A normal CSR: 1 cycle. A status CSR: 4 cycles',
+ g:'Handlers get their values at once',p:'4 cycles for a status CSR',
  m:'CSRs are the control registers of the core. Some of them, for example mstatus and frm, change how the next instructions must be decoded. The core holds the next instruction until such a CSR is finished.',
  w:'The next instruction can use the value with no wait, so interrupt handlers are fast. Holding ID makes sure that nobody is decoded with an old value.',
  o:'Use them in WB. Writing is then always safe, but the next instruction waits up to 2 cycles.',
- c:'A write must be blocked when an older instruction has an error (the signal ex_kill). Status CSRs cost 4 cycles, the same as in CV32E40P.',q:['CORE-004','ISA-006'],r:['ID 8.5'],go:['csr','csrx'],dec:'csr'},
-{t:'One controller for the whole pipeline',v:'A block of its own, not a part of ID',
+ c:'A write must be blocked when an older instruction has an error (the signal ex_kill). Status CSRs cost 4 cycles, the same as in CV32E40P.',
+ q:['CORE-004','ISA-006'],r:['ID 8.5'],go:['csr','csrx'],dec:'csr'},
+{t:'One controller for the whole pipeline',n:'1 boss',v:'A block of its own, not a part of ID',
+ g:'All waiting is decided in one place',p:'Many long wires',
  m:'The stages only say what they need. The controller decides who waits, who is thrown away, and where the program goes on.',
  w:'All these decisions are in one place, so two blocks can never decide different things. The block can be tested alone, and ID stays a pure decode block.',
  o:'Put it inside ID, as in CV32E40P.',
- c:'Many signals go from every stage to one block and back, and some of these paths are long.',own:'c',q:['CORE-001'],r:['CTRL 2'],go:['branch','ctrl']},
-{t:'100 MHz clock',v:'10 ns per cycle. 200 MHz is a stretch goal',
+ c:'Many signals go from every stage to one block and back, and some of these paths are long.',
+ own:'c',q:['CORE-001'],r:['CTRL 2'],go:['branch','ctrl']},
+{t:'100 MHz clock',n:'10 ns',v:'10 ns per cycle. 200 MHz is a stretch goal',
+ g:'100 cycles are exactly 1 µs',p:'Every stage has only 10 ns',
  m:'Every path between two registers must finish in 10 ns, also when the chip is hot and slow.',
  w:'It is the basic clock for the open chip process and for the FPGA. At 100 MHz the limit of 100 cycles for an interrupt is exactly 1 µs.',
  o:'A faster clock. It needs shorter paths, so more registers, and then branches and loads cost more cycles.',
- c:'It sets the limit for every stage. The long paths in this design have a plan B that costs 1 cycle.',
- u:'Not proven yet: there was no synthesis so far. The open cell libraries also have no data up to 150 °C.',own:'c',q:['PPA-001','PPA-002c','PPA-003'],r:['IF 17']}]],
+ c:'It sets the limit for every stage. The long paths in this design have a plan B that costs 1 cycle. On the board at 50 MHz, 100 cycles are 2 µs.',
+ st:'me',d:'The chip keeps the goal of 100 MHz. The FPGA board runs at 50 MHz, and we write that down, which the requirement allows. If the chip is too slow, we give away cycles in this order: floating point, multiply, interrupt search, loads, and jumps last. Measured on the FPGA: 28 MHz with the cycle counts of the specs, and 57 MHz with a multiply in 2 cycles and an FP add in 6.',
+ own:'c',q:['PPA-001','PPA-002c','PPA-003'],r:['IF 17']}]],
 
 ['The instructions',[
-{t:'RV32I',v:'32 bits, 32 registers. The base',
+{t:'RV32I',n:'32',v:'32 bits, 32 registers. The base',
+ g:'The base that every RISC-V tool knows',p:'Bigger numbers need two registers',
  m:'The basic instructions of RISC-V: add, compare, load, store, jump. Registers and addresses have 32 bits.',
  w:'Every RISC-V core needs a base. 32 bits fit a microcontroller: its memory is far below 4 GB.',
  o:'RV32E has only 16 registers, so it is smaller. RV64 has 64-bit registers, but data paths are twice as wide.',
- c:'Numbers above 32 bits need two registers and more instructions.',own:'wc',q:['ISA-001'],r:['ID 4'],go:['hello','dec']},
-{t:'M: multiply and divide',v:'8 instructions',
+ c:'Numbers above 32 bits need two registers and more instructions.',
+ own:'wc',q:['ISA-001'],r:['ID 4'],go:['hello','dec']},
+{t:'M: multiply and divide',n:'8',v:'8 instructions',
+ g:'Control loops get fast',p:'A big multiplier, and a slow divider',
  m:'Multiply, divide and remainder in hardware.',
  w:'Control loops multiply and divide all the time.',
  o:'Do it in software with add and shift. It needs no area, but many cycles, and the time depends on the program.',
- c:'A big multiplier, and a divider that holds the pipeline for 33 cycles.',own:'c',q:['ISA-002'],r:['EX 4.2'],go:['div','md']},
-{t:'A: atomic instructions',v:'LR.W, SC.W and 9 AMO instructions',
+ c:'A big multiplier, and a divider that holds the pipeline for 33 cycles.',
+ own:'c',q:['ISA-002'],r:['EX 4.2'],go:['div','md']},
+{t:'A: atomic instructions',n:'11',v:'LR.W, SC.W and 9 AMO instructions',
+ g:'Safe locks for FreeRTOS',p:'A few hundred gates',
  m:'One instruction reads a word, changes it and writes it back. Nobody can come in between.',
  w:'FreeRTOS needs it for locks and queues. The program, interrupt handlers and the DMA can share data safely.',
  o:'Switch interrupts off for a short time. That needs no hardware, but it delays interrupts and does not stop the DMA.',
  c:'A few hundred gates. An AMO takes 2 cycles in fast memory. An atomic at an address that is not a multiple of 4 gives an exception. A trap clears the reservation of LR, so software must try again.',
+ st:'ok',d:'Locks live in the DTCM, where the DMA cannot go. So a DMA write never has to clear a reservation, and we need no hardware for that.',
  q:['ISA-003','MEM-002','IRQ-005'],r:['MEM 2.3'],go:['amo','lsu']},
-{t:'C: 16-bit instructions',v:'Short forms of common instructions',
+{t:'C: 16-bit instructions',n:'−25%',v:'Short forms of common instructions',
+ g:'Smaller code, smaller memories',p:'Fetch gets more difficult',
  m:'Common instructions also have a 16-bit form. IF makes the 32-bit form out of it, so ID sees only 32-bit instructions.',
  w:'Code gets about 25 to 30% smaller, so ITCM and flash can be smaller too.',
  o:'Only 32-bit instructions. Fetch would be much simpler: every word is one instruction.',
- c:'IF needs a block that expands the instructions, and one that cuts them out of the memory words. A jump to a 32-bit instruction that is split over two words costs 1 more cycle.',q:['ISA-004'],r:['IF 4'],go:['rvc','rvc']},
-{t:'Zfinx: floating point in the normal registers',v:'Single precision. No second register file',
+ c:'IF needs a block that expands the instructions, and one that cuts them out of the memory words. A jump to a 32-bit instruction that is split over two words costs 1 more cycle.',
+ q:['ISA-004'],r:['IF 4'],go:['rvc','rvc']},
+{t:'Zfinx: floating point in the normal registers',n:'0 new',v:'Single precision. No second register file',
+ g:'Numbers like 3.14 without new registers',p:'32 registers for everything',
  m:'Numbers like 3.14 live in the same registers as whole numbers.',
  w:'Floating point without a second register file. Normal loads and stores work for FP numbers too.',
  o:'The F extension with 32 extra registers. More room, but about 1,000 more flip-flops, special loads and stores, and more to save when the task changes.',
- c:'Whole numbers and FP numbers share the same 32 registers. The FPU itself is still a big block.',own:'c',q:['ISA-005'],r:['EX 1'],go:['fp','rf'],dec:'zfinx'},
-{t:'Zicsr and Zifencei',v:'Control registers, and FENCE.I for new code',
+ c:'Whole numbers and FP numbers share the same 32 registers. The FPU itself is still a big block.',
+ own:'c',q:['ISA-005'],r:['EX 1'],go:['fp','rf'],dec:'zfinx'},
+{t:'Zicsr and Zifencei',n:'7',v:'Control registers, and FENCE.I for new code',
+ g:'Interrupts and loading new code work',p:'FENCE.I empties the I-cache',
  m:'Zicsr has the instructions that read and write control registers. FENCE.I makes sure that the core fetches new code after a program has written it.',
  w:'Interrupts, FreeRTOS and loading a program need them.',
  o:'No real choice for this core: without Zicsr there are no interrupt handlers. FENCE.I could be replaced only by an own mechanism.',
- c:'FENCE.I costs 2 lost cycles like a jump, and it empties the I-cache. After that, code from flash is slow again for a while.',own:'c',q:['ISA-006'],r:['IF 4','EX 8'],go:['fencei','ctrl']},
-{t:'Counters for time and instructions',v:'mcycle and minstret, 64 bits each',
+ c:'FENCE.I costs 2 lost cycles like a jump, and it empties the I-cache. After that, code from flash is slow again for a while.',
+ st:'todo',d:'A few standard registers are missing today, so reading them traps. We add them as registers that always read 0, for example mstatush, menvcfg and the unused counters. The RISC-V standard asks for them, and they need almost no gates.',
+ own:'c',q:['ISA-006'],r:['IF 4','EX 8'],go:['fencei','ctrl']},
+{t:'Counters for time and instructions',n:'64 bit',v:'mcycle and minstret, 64 bits each',
+ g:'We can measure every goal',p:'They use a little power',
  m:'One counter counts clock cycles, the other counts finished instructions.',
  w:'We need them to measure the time, and to show that we reach the goals.',
  o:'Also count events, for example stalls and taken branches. Each such counter needs about 80 more flip-flops. It is planned for later.',
  c:'Two 64-bit counters that change nearly every cycle, which uses power. They are off after reset, until software starts them.',
- u:'Is the time register read directly, or does it trap? It is open in the WB spec.',own:'c',q:['ISA-007s'],r:['WB 2.4'],go:['csr','csr']},
-{t:'Unknown instructions trap',v:'Everything is illegal unless the decoder knows it',
+ st:'ok',d:'Reading the time register traps. The clock mtime is on the bus of the devices, so a direct read could have to wait there. But a CSR must have a fixed time. Software reads mtime with a normal load.',
+ own:'c',q:['ISA-007s'],r:['WB 2.4'],go:['csr','csr']},
+{t:'Unknown instructions trap',n:'Trap',v:'Everything is illegal unless the decoder knows it',
+ g:'Bad code never does something random',p:'Every unused code must be tested',
  m:'The decoder starts with "illegal" and only changes it when it knows the instruction. An illegal instruction gives exception 2.',
  w:'Bad code must not do something random.',
  o:'Ignore it, or let it do anything. The decoder gets a little smaller, but an error stays hidden.',
- c:'The decoder must look at every bit that matters, and every unused code must be tested.',own:'c',q:['ISA-008'],r:['ID 9'],go:['exc','dec']},
-{t:'Not chosen: Zb*, F, V and own instructions',v:'Left out of version 1 on purpose',
+ c:'The decoder must look at every bit that matters, and every unused code must be tested.',
+ own:'c',q:['ISA-008'],r:['ID 9'],go:['exc','dec']},
+{t:'Not chosen: Zb*, F, V and own instructions',n:'Later',v:'Left out of version 1 on purpose',
+ g:'A smaller core that is finished sooner',p:'Some work needs more instructions',
  m:'Zb* are bit instructions, F has its own FP registers, V works on many numbers at once.',
  w:'The requirements only say "not chosen for v1" for Zb*. F is not there because Zfinx does the job. The ID spec says: no own instructions.',
  o:'Add them later. The decoder already sends unknown codes to the illegal path, so software can see that they are missing.',
- c:'Some work, such as counting bits, needs more instructions.',own:'wc',q:[],r:['REQ-ISA-005']}]],
+ c:'Some work, such as counting bits, needs more instructions.',
+ own:'wc',q:[],r:['REQ-ISA-005']}]],
 
 ['The memories',[
-{t:'ITCM, 128 KB',v:'Fast private memory for code. 1 cycle, always',
+{t:'ITCM, 128 KB',n:'128 KB',v:'Fast private memory for code. 1 cycle, always',
+ g:'Urgent code is always on time',p:'28 KB more for ECC, and code must be copied',
  m:'Urgent code lives here: interrupt handlers and the kernel of FreeRTOS. Boot code copies it from flash.',
  w:'The time is fixed and does not depend on what ran before. A cache cannot promise that.',
  o:'Run everything from flash through a cache. No copying, but the first run is slow and the time changes.',
  c:'128 KB on the chip, plus 28 KB for ECC. The boot code must copy the program. When a load or store uses the ITCM, fetch waits 1 cycle.',
- u:'The specs do not say why exactly 128 KB. The size is a parameter, so it can change.',q:['MEM-010','MEM-013','MEM-014s'],r:['IF 9'],go:['sum','itcm'],dec:'code'},
-{t:'DTCM, 64 KB',v:'Fast private memory for data. 1 cycle, always',
+ st:'ok',d:'It is the largest size that fits. ITCM, DTCM and boot ROM with 128 and 64 KB use about 68 of the 135 memory blocks of our FPGA, and the SRAM needs 64 more. With a 256 KB ITCM the design no longer fits on the board.',
+ q:['MEM-010','MEM-013','MEM-014s'],r:['IF 9'],go:['sum','itcm'],dec:'code'},
+{t:'DTCM, 64 KB',n:'64 KB',v:'Fast private memory for data. 1 cycle, always',
+ g:'A load never waits for anybody',p:'The programmer decides what goes here',
  m:'The stack and the data of control loops live here. Nobody else on the chip can use it directly.',
  w:'No other block can make the core wait, so a load always has the same time.',
  o:'Put it on the shared bus. Everybody could reach it, but then the core sometimes waits for the DMA.',
  c:'64 KB on the chip, plus 14 KB for ECC. The programmer must decide what goes here. DMA data must go to SRAM and be copied.',
- u:'The specs do not say why exactly 64 KB.',q:['MEM-010','MEM-003'],r:['MEM 2.5'],go:['loaduse','dtcm'],dec:'data'},
-{t:'No data cache',v:'Fast memory instead of a cache',
+ st:'ok',d:'Same reason as for the ITCM. With 128 KB it would need about 20 more memory blocks of the FPGA, and only 2 are left.',
+ q:['MEM-010','MEM-003'],r:['MEM 2.5'],go:['loaduse','dtcm'],dec:'data'},
+{t:'No data cache',n:'0',v:'Fast memory instead of a cache',
+ g:'No surprises: data is fast or slow, always',p:'You place the data by hand',
  m:'Data is either in fast DTCM or in slower memory on the bus. Nothing is copied automatically.',
  w:'A data cache does not give a fixed time. TCM does.',
  o:'A data cache. Easy for the programmer and fast on average, but the time depends on history.',
- c:'Data in SRAM is always slow. The programmer must place the data by hand.',own:'c',q:['CORE-007'],r:['MEM 2.5'],go:['bus','sram']},
-{t:'SRAM, 256 KB on the bus',v:'Shared by the core, the DMA and the camera',
+ c:'Data in SRAM is always slow. The programmer must place the data by hand.',
+ own:'c',q:['CORE-007'],r:['MEM 2.5'],go:['bus','sram']},
+{t:'SRAM, 256 KB on the bus',n:'256 KB',v:'Shared by the core, the DMA and the camera',
+ g:'Room for one whole picture',p:'The biggest memory on the chip',
  m:'A bigger memory for pictures and buffers. It is on the bus, so every block can use it.',
  w:'It holds one grey picture of 640 × 360 points, which is 225 KB.',
  o:'Smaller, for example 128 KB, if the area is too big. The requirements name this plan. Or a memory chip outside, which needs more pins.',
- c:'It is the biggest memory on the chip, and slower than TCM.',u:'ECC for this memory is not decided.',own:'c',q:['MEM-011','MEM-014s'],r:['MEM 1.4'],go:['bus','sram']},
-{t:'Flash outside the chip, with a 4 KB I-cache',v:'2-way, 32 bytes per line, only for code in flash',
+ c:'It is the biggest memory on the chip, and slower than TCM.',
+ st:'todo',d:'No ECC here. This memory holds pictures and buffers. One wrong point in a picture does no harm, and CAN messages bring their own check. The rule is: data that must be right lives in the DTCM. With ECC, this memory would also not fit on our FPGA.',
+ own:'c',q:['MEM-011','MEM-014s'],r:['MEM 1.4'],go:['bus','sram']},
+{t:'Flash outside the chip, with a 4 KB I-cache',n:'4 KB',v:'2-way, 32 bytes per line, only for code in flash',
+ g:'Loops in flash run fast after the first round',p:'A miss takes about 163 cycles',
  m:'The program is stored in a separate flash chip. The I-cache keeps the lines that were used last.',
  w:'The open chip process has no flash. With the cache, a loop in flash runs at full speed after its first round.',
  o:'No cache: every instruction from flash would be very slow. A bigger cache: more hits, more area.',
  c:'About 4.5 KB of memory and 192 flip-flops. A miss takes about 163 cycles, so urgent code must not run from flash.',
- u:'Locking lines in the cache is not decided.',q:['MEM-012'],r:['IF 4','IF 17'],go:['flash','ic'],dec:'code'},
-{t:'Code runs only from ROM, ITCM and flash',v:'Not from DTCM, SRAM or devices',
+ st:'ok',d:'No locking of cache lines. Code that must be on time is in the ITCM anyway, so locking would solve a problem that we do not have.',
+ q:['MEM-012'],r:['IF 4','IF 17'],go:['flash','ic'],dec:'code'},
+{t:'Code runs only from ROM, ITCM and flash',n:'3',v:'Not from DTCM, SRAM or devices',
+ g:'Fetch never waits for the bus',p:'No code in SRAM',
  m:'If the program jumps to a data address, the core gives a fetch error.',
  w:'Fetch does not need the bus, so it never waits for others there.',
  o:'Allow code in SRAM too. More freedom, but fetch must then share the bus, and data could be run as code.',
- c:'Code cannot run from SRAM. The flash controller needs a second port, because loads read flash over the bus.',q:['MEM-012','MEM-013'],r:['IF 4'],go:['flash','chk']},
-{t:'Data at odd addresses works in hardware',v:'1 more cycle for a load from DTCM',
+ c:'Code cannot run from SRAM. The flash controller needs a second port, because loads read flash over the bus.',
+ q:['MEM-012','MEM-013'],r:['IF 4'],go:['flash','chk']},
+{t:'Data at odd addresses works in hardware',n:'+1',v:'1 more cycle for a load from DTCM',
+ g:'Real messages just work',p:'A buffer and one more step',
  m:'When a value lies across two memory words, the core makes two accesses and joins the parts.',
  w:'Real data does this, for example messages of the CAN bus. A trap handler needs tens to hundreds of cycles, and here it is always 1 more.',
  o:'Give an exception and let software do it. The simplest hardware.',
- c:'A 16-bit buffer and one more step in the state machine. A store across two words takes 4 cycles in fast memory because of ECC. For devices it is not allowed and gives an error.',q:['MEM-001'],r:['MEM 2.1'],go:['split','lsu'],dec:'split'},
-{t:'One simple data port, with a bridge to the bus',v:'OBI port: request, grant, answer',
+ c:'A 16-bit buffer and one more step in the state machine. A store across two words takes 4 cycles in fast memory because of ECC. For devices it is not allowed and gives an error.',
+ q:['MEM-001'],r:['MEM 2.1'],go:['split','lsu'],dec:'split'},
+{t:'One simple data port, with a bridge to the bus',n:'1',v:'OBI port: request, grant, answer',
+ g:'DTCM stays private and fast',p:'One more block: the bridge',
  m:'The load/store unit knows one simple protocol. Behind it, a switch sends each request to the DTCM, to the ITCM and ROM, or over a bridge to the bus.',
  w:'The DTCM stays private and fast, and the load/store unit stays simple. CV32E40P and Ibex use the same idea.',
  o:'Speak the bus protocol for everything: the DTCM loses its fixed time. Or speak two protocols: about twice as many cases to test.',
- c:'One more block, the bridge, and one more step for each access over the bus.',q:['BUS-001'],r:['MEM 2.5'],go:['bus','ahb'],dec:'bus'},
-{t:'AHB-Lite bus, and APB for slow devices',v:'Two simple buses from Arm',
+ c:'One more block, the bridge, and one more step for each access over the bus.',
+ q:['BUS-001'],r:['MEM 2.5'],go:['bus','ahb'],dec:'bus'},
+{t:'AHB-Lite bus, and APB for slow devices',n:'2',v:'Two simple buses from Arm',
+ g:'Small, simple and well known',p:'One access after the other',
  m:'Memory and fast blocks are on AHB-Lite. Slow devices such as UART and GPIO are on APB, behind a second bridge.',
  w:'Simple, small and well known.',
  o:'AXI4 is faster and can have many requests open, but it is much bigger. An older plan had it.',
  c:'One access after the other. While one block uses the bus, the others wait. So the core goes first, the camera must be limited, and the wait time of each device must be written down.',
- u:'The wait times are not known yet. May APB devices be written in bytes?',own:'c',q:['BUS-002','BUS-003','BUS-005'],r:['MEM 2.5'],go:['bus','ahb']},
-{t:'A dead device cannot stop the core',v:'The bridge gives up after 16 cycles',
+ st:'todo',d:'Waiting on the bus now has rules. The SRAM and every device answer after at most 2 wait cycles. The DMA and the camera give the bus back after each transfer, so the core waits for one foreign transfer at most. Devices accept bytes, half-words and words.',
+ own:'c',q:['BUS-002','BUS-003','BUS-005'],r:['MEM 2.5'],go:['bus','ahb']},
+{t:'A dead device cannot stop the core',n:'16',v:'The bridge gives up after 16 cycles. Flash gets 64',
+ g:'The core never freezes',p:'A very slow device looks broken',
  m:'If a device does not answer, or answers with an error, the instruction gets an exception and the core goes on.',
  w:'A frozen core cannot even report the error.',
  o:'Wait forever, or wait much longer. Slow devices would work, but interrupts must wait longer in the worst case.',
- c:'A device that is honestly slower than 16 cycles looks broken.',u:'One word from flash needs about 48 cycles, so this limit is too short for it. And the bus itself must also end the hanging transfer. See "Open problems" in Architecture.',
+ c:'A device that is honestly slower than 16 cycles looks broken. The lock uses one of the 8 PMP regions, and constants must be copied from flash into a fast memory.',
+ st:'todo',d:'Two limits: 16 cycles for every device, and 64 for flash, because one word from flash needs about 48. Only the boot code loads from flash, with interrupts off. Then it locks flash with one PMP region: running code is allowed, loading is not. One long limit for all is no solution. We tried 48, and the worst interrupt then took 106 cycles. The bus itself also ends a dead transfer, so the next access works.',
  q:['MEM-004','BUS-004'],r:['MEM 2.4'],go:['buserr','ahb'],dec:'timeout'}]],
 
 ['Interrupts and rights',[
-{t:'CLIC interrupts',v:'With priorities and nesting. 64 sources and 16 levels are proposed',
+{t:'CLIC interrupts',n:'16',v:'With priorities and nesting. 64 sources and 16 levels',
+ g:'Important interrupts go first',p:'More logic, and FreeRTOS must be changed',
  m:'Each interrupt has a number and a level. A more important one can interrupt a less important one. The core reads the address of the handler from a table.',
  w:'Fast entry with priorities, like the NVIC in Arm Cortex-M chips.',
  o:'CLINT is much simpler, but has no levels and no nesting in hardware. PLIC is made for big chips with many cores.',
  c:'About 2 more cycles to read the table. More logic than a simple controller. FreeRTOS must be changed for it.',
- u:'Which version of the CLIC standard? It is not final. The numbers 64 and 16 must be confirmed.',q:['IRQ-001','PER-002'],r:['WB 2.3','IF 4'],go:['nest','clic']},
-{t:'An interrupt starts in 100 cycles or less',v:'1 µs at 100 MHz. Typical: 20 cycles or less',
+ st:'ok',d:'We freeze the version: the CLIC draft with the registers mtvt, mnxti, mintthresh and mintstatus. It is built and tested. Its successor, ACLIC, is not a finished standard, so it can wait for version 2. 64 sources and 16 levels are enough, and the hardware can even tell 255 levels apart. If the handler table cannot be read, the core gives a fetch fault with the address of the table. The return address is lost then, so this counts as a fatal error.',
+ q:['IRQ-001','PER-002'],r:['WB 2.3','IF 4'],go:['nest','clic']},
+{t:'An interrupt starts in 100 cycles or less',n:'≤ 100',v:'1 µs at 100 MHz. Typical: 20 cycles or less',
+ g:'Brakes and motors never wait long',p:'Average speed that we give away',
  m:'This is the time from the signal of a device to the first instruction of the handler in EX.',
  w:'Airbags, brakes and motors must react within microseconds.',
  o:'Average speed as the goal, like in a PC. But a brake needs a promise for the slowest case.',
- c:'Many other choices follow from it: a divide can be dropped, handlers live in ITCM, there is no guessing. That is speed that we give away.',
- u:'The controller spec estimates about 43 cycles for the worst case. It is an estimate, not a proof. The limits for the way back and for the variation are not decided.',own:'c',
- q:['IRQ-002','IRQ-003s','IRQ-004','CORE-006'],r:['CTRL 7'],go:['irq','clic'],dec:'irq'},
-{t:'Exceptions are exact',v:'All are taken in WB. The oldest one wins',
+ c:'Many other choices follow from it: a divide can be dropped, handlers live in ITCM, there is no guessing. The hardware saves no registers, so a handler that needs 16 of them spends 17 more cycles.',
+ st:'ok',d:'Two new limits, for code in the ITCM. The way back takes at most 10 cycles, and the start may vary by at most 40. Measured on the RTL: the start takes 9 to 42 cycles, and the way back 6. This is a measurement and not yet a proof.',
+ own:'c',q:['IRQ-002','IRQ-003s','IRQ-004','CORE-006'],r:['CTRL 7'],go:['irq','clic'],dec:'irq'},
+{t:'Exceptions are exact',n:'1st',v:'All are taken in WB. The oldest one wins',
+ g:'Software sees exactly where it happened',p:'Each stage must carry the error along',
  m:'The faulty instruction and everything behind it change nothing. Everything before it is finished. The core stores where and why it happened.',
  w:'Software can repair the problem or report it. In WB the oldest instruction always comes first, so no extra logic is needed to choose.',
  o:'Take each error at once in the stage that finds it. Faster, but a younger error could win against an older one.',
- c:'Each stage must carry the error information to WB. Younger instructions must be blocked in EX (ex_kill). It takes 3 cycles from there to the handler in ID.',q:['IRQ-010','IRQ-011','IRQ-012'],r:['CTRL 2','WB 2.2'],go:['exc','trap']},
-{t:'Machine timer',v:'64 bits: mtime and mtimecmp',
+ c:'Each stage must carry the error information to WB. Younger instructions must be blocked in EX (ex_kill). It takes 3 cycles from there to the handler in ID.',
+ q:['IRQ-010','IRQ-011','IRQ-012'],r:['CTRL 2','WB 2.2'],go:['exc','trap']},
+{t:'Machine timer',n:'Tick',v:'64 bits: mtime and mtimecmp',
+ g:'FreeRTOS can change between tasks',p:'A 64-bit counter that never sleeps',
  m:'A clock that always counts. When it reaches the alarm value, it gives an interrupt.',
  w:'FreeRTOS needs a regular tick to change between tasks.',
  o:'Use a normal timer of the chip. But the RISC-V timer is standard, so software already knows it.',
- c:'A 64-bit counter and a 64-bit comparator. It must go on while the core sleeps.',own:'c',q:['IRQ-006'],r:['WB 2.5'],go:['ticks','per']},
-{t:'Two modes: machine and user',v:'M may do everything, U only what is allowed',
+ c:'A 64-bit counter and a 64-bit comparator. It must go on while the core sleeps.',
+ own:'c',q:['IRQ-006'],r:['WB 2.5'],go:['ticks','per']},
+{t:'Two modes: machine and user',n:'M + U',v:'M may do everything, U only what is allowed',
+ g:'One bad task cannot break the others',p:'Changing the mode costs a trap',
  m:'FreeRTOS runs in M mode. Tasks can run in U mode, where they cannot touch the control registers.',
  w:'One bad task must not break the others or the system.',
  o:'Only M mode, like CV32E40P: simpler, but no protection. S mode is for Linux with virtual memory, and a microcontroller does not need it.',
- c:'The decoder must check the mode for some instructions. Changing the mode costs a trap and an MRET.',own:'c',q:['ISA-009','SEC-005'],r:['ID 2.1'],go:['ecall','csr']},
-{t:'PMP with 8 regions',v:'The check comes before the access',
+ c:'The decoder must check the mode for some instructions. Changing the mode costs a trap and an MRET.',
+ own:'c',q:['ISA-009','SEC-005'],r:['ID 2.1'],go:['ecall','csr']},
+{t:'PMP with 8 regions',n:'8',v:'The check comes before the access',
+ g:'Forbidden accesses never leave the core',p:'Two long paths get longer',
  m:'Eight address ranges, each with rights: read, write, run. Every fetch, load and store is checked.',
  w:'It keeps tasks apart. The check comes first because reading some devices already changes them, so a forbidden read must never arrive there.',
  o:'Send the access and check at the same time. Shorter path, but the forbidden read has already happened. More regions, for example 16: finer rights, more area.',
  c:'320 bits of registers, and 8 comparisons for fetch and again for data. It makes two long paths longer. A write to a PMP register costs 4 cycles.',
- u:'The specs do not say why 8 and not 16.',own:'c',q:['ISA-010','ISA-011','SEC-005'],r:['MEM 2.4'],go:['pmp','lsu'],dec:'pmp'},
-{t:'Sleep with WFI',v:'The clock of the core stops until an interrupt comes',
+ st:'ok',d:'Eight, not sixteen. Four are for the system: kernel code, kernel data, devices, and the lock of the flash. Four are for the running task: its code, data, stack and one device. The check of a load is already one of the slowest paths, and 16 regions would make it slower.',
+ own:'c',q:['ISA-010','ISA-011','SEC-005'],r:['MEM 2.4'],go:['pmp','lsu'],dec:'pmp'},
+{t:'Sleep with WFI',n:'Zzz',v:'The clock of the core stops until an interrupt comes',
+ g:'Little power when there is nothing to do',p:'A small part must stay awake',
  m:'When there is nothing to do, software writes WFI and the core sleeps.',
  w:'It uses less power when idle.',
  o:'Wait in a loop. No hardware, but the core burns power all the time.',
- c:'A small part must stay awake to see the interrupt. The cycle counters stop while the core sleeps.',q:['PPA-007s'],r:['WB 2.5'],go:['wfi','ctrl']}]],
+ c:'A small part must stay awake to see the interrupt. The cycle counters stop while the core sleeps.',
+ st:'todo',d:'One clock switch for the whole core, at the top level. The interrupt controller and the timer stay awake, because they must wake the core.',
+ q:['PPA-007s'],r:['WB 2.5'],go:['wfi','ctrl']}]],
 
 ['Safety and security',[
-{t:'ECC on ITCM and DTCM',v:'Repairs 1 wrong bit, finds 2',
+{t:'ECC on ITCM and DTCM',n:'+7 bit',v:'Repairs 1 wrong bit, finds 2',
+ g:'One flipped bit is repaired at once',p:'22% more memory, slower byte stores',
  m:'Each word of 32 bits has 7 more bits for checking. With them, the memory can repair one flipped bit by itself.',
  w:'Memories are the most likely place for flipped bits. Wrong data must never be used silently.',
  o:'Parity: 4 bits per word, finds an error but cannot repair it. ECC on each byte: byte stores stay fast, but it needs 20 bits per word.',
- c:'22% more memory bits. Storing a byte or half a word takes 2 cycles, because the check bits belong to the whole word.',q:['SAF-001','SAF-002','MEM-005'],r:['MEM 2.2'],go:['ecc','dtcm'],dec:'ecc'},
-{t:'Should a repaired bit be written back?',v:'Not decided. ECC for SRAM is not decided either',
+ c:'22% more memory bits. Storing a byte or half a word takes 2 cycles, because the check bits belong to the whole word.',
+ q:['SAF-001','SAF-002','MEM-005'],r:['MEM 2.2'],go:['ecc','dtcm'],dec:'ecc'},
+{t:'Repaired bits are written back by software',n:'3 s',v:'All fast memory is cleaned every 3 seconds',
+ g:'Small errors cannot become big ones',p:'0.1% of the time',
  m:'ECC repairs the value on its way to the core, but the wrong bit stays in memory.',
  w:'If a second bit in the same word flips later, it cannot be repaired any more.',
  o:'Write back in hardware, let software clean the memory now and then, or accept the risk.',
- c:'In hardware: an extra write that must not change the timing. In software: time of the program.',u:'The safety owner must decide.',own:'c',q:['SAF-009c'],r:['MEM 10'],go:['ecc','dtcm']},
-{t:'Safety island',v:'Hardware that watches the core. No processor in it',
+ c:'About 100 cycles in every millisecond, and nobody may forget to start the task.',
+ st:'todo',d:'Software cleans. Every millisecond a small task reads 16 words and writes them back, so all 192 KB are clean after about 3 seconds. We tried it in this simulator: 94 cycles for 16 words of DTCM, and the wrong bit was gone. Hardware could do it too, but its extra writes would come at moments that nobody can plan. In a real-time core, that decides it.',
+ own:'c',q:['SAF-009c'],r:['MEM 10'],go:['ecc','dtcm']},
+{t:'Safety island',n:'1 ms',v:'Hardware that watches the core. No processor in it',
+ g:'Somebody can always stop the core',p:'More area, and a second clock',
  m:'It has a watchdog, collects errors of memory and bus, and can bring the chip into a safe state: the core is held in reset, the outputs go to safe values, and a pin tells the outside.',
  w:'A guardian that can stop the main core. It must report an error within 1 ms, because the car is assumed to survive an error for 10 ms.',
  o:'A second core that does the same work and is compared all the time (lockstep). Finds more errors, but needs about twice the core area. The requirements leave it out for version 1.',
  c:'More area, and best its own clock, reset and power, so that one error cannot stop both.',
- u:'How its own clock and power are made is not decided.',own:'c',q:['SAF-003','SAF-004','SAF-005','SAF-006s','SAF-007'],r:[]},
-{t:'Tests with errors on purpose',v:'Fault injection for ECC, watchdog and timeout',
+ st:'todo',d:'It gets its own clock pin and its own reset, so a dead core clock cannot stop the watchdog. In version 1 it shares the power supply, because we assume a power chip outside that watches the voltage.',
+ own:'c',q:['SAF-003','SAF-004','SAF-005','SAF-006s','SAF-007'],r:[]},
+{t:'Tests with errors on purpose',n:'Flip!',v:'Fault injection for ECC, watchdog and timeout',
+ g:'We know that the protection works',p:'More tests to write',
  m:'We flip bits or stop a device in the simulation, and look if the protection sees it.',
  w:'It shows that the safety parts really work. In normal tests they have nothing to do.',
  o:'Only read the code and hope. Cheap, but nothing is shown.',
- c:'More tests and more simulation time. No area on the chip.',own:'c',q:['SAF-008s'],r:['MEM 9'],go:['ecc','trk']},
-{t:'Start from a boot ROM',v:'The first instruction is at 0x00010000, in M mode, interrupts off',
+ c:'More tests and more simulation time. No area on the chip.',
+ own:'c',q:['SAF-008s'],r:['MEM 9'],go:['ecc','trk']},
+{t:'Start from a boot ROM',n:'ROM',v:'The first instruction is at 0x00010000, in M mode, interrupts off',
+ g:'The first code can always be trusted',p:'A mistake in the ROM stays forever',
  m:'After reset the core always starts in a memory that nobody can change.',
  w:'The start is always the same, and the first code can be trusted.',
  o:'Start directly from flash. No ROM needed, but whoever can write the flash controls the chip.',
  c:'A 32 KB ROM and one more place to fetch from. A mistake in the ROM cannot be repaired after the chip is made.',
- u:'The memory map is not approved yet, so the address is a proposal.',own:'c',q:['BOOT-001','BOOT-002','BOOT-003'],r:['IF 4']},
-{t:'Secure boot, SHA-256 and AES',v:'Only a program that passes the check may run',
- m:'The boot ROM makes a fingerprint of the program with SHA-256 and compares it. AES encrypts data and messages.',
+ st:'ok',d:'The memory map is fixed: ROM 0x00010000, ITCM 0x10000000, DTCM 0x20000000, SRAM 0x30000000, devices 0x40000000, flash 0x60000000. The RTL and this simulator already use it. Each memory starts at a round number, so a few address bits are enough to find it.',
+ own:'c',q:['BOOT-001','BOOT-002','BOOT-003'],r:['IF 4']},
+{t:'Secure boot, SHA-256 and AES',n:'Key',v:'Only a program that passes the check may run',
+ g:'No foreign program can run',p:'Two more blocks, and a longer start',
+ m:'The boot ROM makes a fingerprint of the program with SHA-256 and checks its signature. AES encrypts data and messages.',
  w:'The rules for car security expect that only trusted programs run. Hardware makes the fingerprint fast.',
  o:'Do SHA-256 and AES in software. No area, but the start of the car takes longer.',
- c:'Two more hardware blocks, and a longer start. Without special key memory (OTP), the key is in the ROM and is the same in every chip.',
- u:'The kind of signature, the AES key size and the final place of the key are not decided.',own:'c',q:['SEC-001','SEC-002','SEC-003','SEC-004'],r:[]}]],
+ c:'Two more hardware blocks, and a longer start. Without special key memory (OTP), there is no safe place for a secret AES key in version 1.',
+ st:'todo',d:'The signature is ECDSA with the curve P-256. The chip only needs the public key. It is not a secret, so the same key in the ROM of every chip is fine. AES uses keys of 128 bits, with CTR to encrypt and CMAC to sign messages, as is usual for secure CAN messages.',
+ own:'c',q:['SEC-001','SEC-002','SEC-003','SEC-004'],r:[]}]],
 
 ['Around the core',[
-{t:'Devices of a car controller',v:'UART, GPIO, SPI, I2C, timers, PWM, ADC interface, 1 CAN-FD, DMA',
+{t:'Devices of a car controller',n:'9',v:'UART, GPIO, SPI, I2C, timers, PWM, ADC interface, 1 CAN-FD, DMA',
+ g:'Talks to sensors, motors and the car',p:'Area, pins and tests for each one',
  m:'With these the chip talks to sensors, motors and other computers in the car. Each one can give an interrupt.',
  w:'They are the standard connections of a car controller.',
  o:'Automotive Ethernet, LIN and a second CAN-FD were not chosen for version 1.',
- c:'Each device needs area, pins and tests.',u:'How many of each is not decided.',own:'c',q:['PER-001','PER-002'],r:[],go:['lights','per']},
-{t:'Camera input',v:'DMA writes the pictures into SRAM',
+ c:'Each device needs area, pins and tests.',
+ st:'todo',d:'2 UART, 32 GPIO pins, 2 SPI, 2 I2C, 4 timers, 6 PWM outputs, 8 ADC channels, 1 CAN-FD and 4 DMA channels. Six PWM outputs are what one three-phase motor needs. Together they need far fewer than our 64 interrupts.',
+ own:'c',q:['PER-001','PER-002'],r:[],go:['lights','per']},
+{t:'Camera input',n:'225 KB',v:'DMA writes the pictures into SRAM',
+ g:'Pictures arrive without the core',p:'Most of the SRAM, and bus traffic',
  m:'The picture goes into memory without the core. The core only starts it and gets a signal at the end.',
  w:'To find lanes and traffic signs.',
  o:'Let the core copy every point. No DMA, but the core would be busy with copying.',
- c:'Most of the SRAM, and a lot of traffic on the bus. That is why the camera must be limited, so it cannot delay the core.',own:'c',q:['VIS-001','VIS-002s'],r:[]},
-{t:'Small accelerator for pictures',v:'INT8 multiply and add. 64 units are proposed',
+ c:'Most of the SRAM, and a lot of traffic on the bus. That is why the camera must be limited, so it cannot delay the core.',
+ own:'c',q:['VIS-001','VIS-002s'],r:[]},
+{t:'Small accelerator for pictures',n:'16',v:'INT8 multiply and add, with 16 units',
+ g:'Pictures are checked fast enough',p:'Area and power',
  m:'Many small multipliers work at the same time on a picture.',
  w:'The core alone is too slow for the picture work, which needs 1 to 2 billion operations per second.',
  o:'Vector instructions in the core. More flexible, but the core gets bigger and more complex.',
- c:'Area and power for the multipliers, and more traffic to SRAM.',u:'The number of units is not decided.',own:'c',q:['VIS-003'],r:[]},
-{t:'Debug over JTAG',v:'Planned, but not in the first version of the core',
+ c:'Area and power for the multipliers, and more traffic to SRAM.',
+ st:'todo',d:'16 units, not the 64 of the first proposal. At 100 MHz, 16 units do up to 3.2 billion operations per second (each one multiplies and adds), and we need 1 to 2 billion. The bus brings only 4 bytes per cycle, so 64 units would mostly wait for data.',
+ own:'c',q:['VIS-003'],r:[]},
+{t:'Debug over JTAG',n:'JTAG',v:'Planned, but not in the first version of the core',
+ g:'We can look inside when it hangs',p:'A door that must be locked',
  m:'A cable from the PC can stop the core, go step by step and read memory.',
  w:'We need it to find problems on the FPGA board.',
  o:'Only print text over UART. Simple, but it does not help when the core hangs.',
  c:'A debug block, a debug mode in the core, and a way to lock it, because an open debug port is a door for attackers.',
- u:'The version and the lock are not decided. The IF spec leaves debug out of version 1.',own:'c',q:['DBG-001s','DBG-002s'],r:['IF 4']}]],
+ st:'todo',d:'RISC-V Debug version 0.13. A finished open-source block exists for it (riscv-dbg), and OpenOCD can talk to it. The boot code closes the port with a lock bit, and only a reset opens it again. It comes after version 1 of the core.',
+ own:'c',q:['DBG-001s','DBG-002s'],r:['IF 4']}]],
 
 ['Goals and proof',[
-{t:'Speed: 1.2 to 1.5 CoreMark per MHz',v:'The class of a Cortex-M4',
+{t:'Speed: 1.2 to 1.5 CoreMark per MHz',n:'1.2+',v:'The class of a Cortex-M4',
+ g:'We can compare us with a Cortex-M4',p:'Only a "should": fixed time goes first',
  m:'CoreMark is a standard test program. The number per MHz tells how much the core does in each cycle.',
  w:'It makes our core comparable with a well-known one.',
  o:'Aim higher with branch prediction or two instructions per cycle. That breaks the first goal: predictable time.',
- c:'It is only a "should". When speed and fixed time do not fit together, fixed time wins.',u:'Not measured yet.',own:'c',q:['PPA-004s'],r:[]},
-{t:'Area and power are reported',v:'For each block, after layout. No target yet',
+ c:'It is only a "should". When speed and fixed time do not fit together, fixed time wins.',
+ st:'me',d:'There is nothing to choose here, only to measure. CoreMark needs the RISC-V compiler on the PC, and that is the next step.',
+ own:'c',q:['PPA-004s'],r:[]},
+{t:'Area and power are reported',n:'mm²',v:'For each block, after layout',
+ g:'We know the price of every block',p:'The whole chip flow is needed',
  m:'We must say how big each block is, and how much power a named program uses.',
  w:'A small and economical chip is a goal of the project.',
  o:'Set a fixed limit now. But without a first synthesis, such a number would be a guess.',
- c:'It needs the whole flow up to the layout. Until then, nobody can say what a choice in this list costs in mm².',u:'Both targets are not decided.',own:'c',q:['PPA-005','PPA-006'],r:[]},
-{t:'Known time for every instruction',v:'A timing model that is written down and tested',
+ c:'It needs the whole flow up to the layout. Until then, nobody can say what a choice in this list costs in mm².',
+ st:'me',d:'The first layout sets the base. After that, a change may add at most 10%, or it needs a good reason. Power is measured while CoreMark runs in the fast memories. Known so far: 12,793 LUTs, which is 20% of our FPGA.',
+ own:'c',q:['PPA-005','PPA-006'],r:[]},
+{t:'Known time for every instruction',n:'±0',v:'A timing model that is written down and tested',
+ g:'The slowest case can be calculated',p:'Timing tests after every change',
  m:'A table says how many cycles each instruction takes, and under which conditions. Tests compare it with the real cycles.',
  w:'With it, the longest time of a program can be calculated. This is the main goal of RV-RT.',
  o:'Only measure. Easy, but a test can miss the worst case.',
- c:'Every change in the core can change the table, so the timing tests must run each time.',own:'c',q:['TST-013','TST-017s','CORE-005'],r:['EX 8','MEM 1.5'],go:['sum','ret']},
-{t:'Tests of the core',v:'Official RISC-V tests, coverage, and checks inside the RTL',
+ c:'Every change in the core can change the table, so the timing tests must run each time.',
+ own:'c',q:['TST-013','TST-017s','CORE-005'],r:['EX 8','MEM 1.5'],go:['sum','ret']},
+{t:'Tests of the core',n:'452',v:'Official RISC-V tests, coverage, and checks inside the RTL',
+ g:'We find our own mistakes',p:'A lot of work and computer time',
  m:'The official tests compare our core with the RISC-V standard. Coverage shows what was never tested. Checks inside the RTL shout when a rule is broken.',
  w:'They show that the core understands RISC-V correctly, and they find errors close to where they start.',
  o:'Only own tests. But they come from the same people as the core, so both can have the same mistake.',
- c:'A lot of work and simulation time. No area on the chip.',u:'The coverage numbers are not decided.',own:'c',q:['TST-001','TST-010','TST-011','TST-012s'],r:['ID 12']},
-{t:'SystemVerilog, FPGA and an open chip flow',v:'The same RTL for the board and for the layout',
+ c:'A lot of work and simulation time. No area on the chip.',
+ st:'todo',d:'The goal is 100% of the coverage list, and tests that find bugs we plant on purpose. Reached today: 452 of 452 points, and 81 of 89 planted bugs. The other 8 change nothing. Still to do: the official RISC-V tests.',
+ own:'c',q:['TST-001','TST-010','TST-011','TST-012s'],r:['ID 12']},
+{t:'SystemVerilog, FPGA and an open chip flow',n:'1 RTL',v:'The same RTL for the board and for the layout',
+ g:'The same design for board and chip',p:'No fancy language tricks',
  m:'First bare programs and then FreeRTOS run on the FPGA. The open tools also make a layout file (GDSII) from the same RTL.',
  w:'The FPGA shows that it works for real. The layout shows that it could become a chip.',
  o:'Commercial tools and libraries. Often better results, but they are expensive and need licences.',
- c:'The RTL may only use what all tools understand. The open library has no flash, and no data for the full heat of an engine bay.',own:'c',q:['TST-014','TST-015','TST-016'],r:[]}]]];
+ c:'The RTL may only use what all tools understand. The open library has no flash, and no data for the full heat of an engine bay.',
+ own:'c',q:['TST-014','TST-015','TST-016'],r:[]}]]];
 
-const OWNTEXT={w:'The specs do not give this reason. It is a general explanation, so check it with the team.',c:'The reason is in the specs. The cost is a general explanation and not a number from the specs.',wc:'The specs do not explain this one. Reason and cost are general explanations, so check them with the team.'};
+const OWNTEXT={w:'The reason is our own. The specs do not give one.',c:'The cost is our own estimate. The specs give no number.',wc:'Reason and cost are our own. The specs do not explain this one.'};
 const PRIO={'':['Must','without it, version 1 fails'],s:['Should','wanted in version 1'],c:['Could','can come later']};
+const SPST={ok:['already built','The RTL already works like this.'],todo:['to build','Decided, but not built yet.'],me:['to measure','The rule is set. The number needs a measurement.']};
 const specReq=q=>{const[,id,p]=q.match(/^(.*\d)([sc]?)$/);return`<span class="sreq">${ref('REQ-'+id)} <i title="${PRIO[p][0]}: ${PRIO[p][1]}">${PRIO[p][0]}</i></span>`;};
-const specText=s=>[s.t,s.v,s.m,s.w,s.o,s.c,s.u||'',s.q.map(q=>'REQ-'+q).join(' ')].join(' ').toLowerCase();
-function specRow(s,k){return`<details class="spec" data-k="${k}"><summary><b>${s.t}</b><span>${s.v}</span>${s.u?'<em title="Something here is not decided yet">open point</em>':''}</summary><div class="sbody">
-  <p>${gloss(s.m)}</p><div class="sgrid"><div class="why"><h4>Why we chose it</h4><p>${gloss(s.w)}</p></div><div class="cost"><h4>What it costs</h4><p>${gloss(s.c)}</p></div><div><h4>What else was possible</h4><p>${gloss(s.o)}</p></div>${s.u?`<div class="open"><h4>Still open</h4><p>${gloss(s.u)}</p></div>`:''}</div>
-  ${s.own?`<p class="note">${OWNTEXT[s.own]}</p>`:''}<p class="sfrom">${s.q.map(specReq).join(' ')} ${s.r.map(ref).join(' ')}</p>
-  <p class="alinks">${s.go?goBtn(s.go):'<span class="note">This part is not in the simulator.</span>'}${s.dec?`<button class="b" data-choice="${s.dec}">Compare the options with numbers</button>`:''}</p></div></details>`;}
+const specText=s=>[s.t,s.n,s.v,s.g,s.p,s.m,s.w,s.o,s.c,s.d||'',s.q.map(q=>'REQ-'+q).join(' ')].join(' ').toLowerCase();
+const SPA=SPECS.flatMap(([g,l],i)=>l.map(s=>({s,g,i})));
+/* k: the card that is chosen, f: the filter, quiz: null, or the question that is asked now */
+const SV={k:0,f:'',quiz:null,left:[],yes:0,all:0};
+const specCard=(q,k)=>`<button class="spec" data-k="${k}"><i>${q.s.n}</i><b>${q.s.t}</b><span class="get">${q.s.g}</span><span class="pay">${q.s.p}</span></button>`;
+function specPanel(){
+  const{s,g,i}=SPA[SV.k],z=SV.quiz,ask=z&&!z.seen,m=!ask&&s.dec?DEC.find(d=>d.id===s.dec).m:null,b=m&&m(),mx=b?Math.max(...b.b.map(x=>x.n)):1;
+  const top=z?`<b>Question ${SV.all+1}</b><span class="dim">${SV.all?`${SV.yes} of ${SV.all} known`:''}</span><button class="b" data-do="stop">Stop</button>`
+    :`<b>${g}</b><button class="b sq" data-do="prev" aria-label="Spec before">‹</button><button class="b sq" data-do="next" aria-label="Next spec">›</button><button class="b" data-do="close">Back</button>`;
+  $('#spx').innerHTML=`<div class="xtop">${top}</div><div class="xbody c${i}" tabindex="0"><div class="xhead"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.v}</p></div></div>
+  ${ask?`<p class="xask">Why did we choose this? What does it cost? What else could we take?</p><p class="note">Say it out loud first, like you explain it to your professor.</p><p class="alinks"><button class="b p" data-do="show">Show the answer</button></p>`
+  :`<p>${gloss(s.m)}</p><div class="xbox why"><h4>Why</h4><p>${gloss(s.w)}</p></div><div class="xbox cost"><h4>The price</h4><p>${gloss(s.c)}</p></div>
+  ${b?`<h4>${b.t}</h4><div class="abars">${b.b.map(x=>barRow(x,mx)).join('')}</div>`:''}
+  <h4>What we did not take</h4><p>${gloss(s.o)}</p>
+  ${s.d?`<div class="xbox dec"><h4>Decided <em title="${SPST[s.st][1]}">${SPST[s.st][0]}</em></h4><p>${gloss(s.d)}</p></div>`:''}
+  ${z?`<p class="alinks"><button class="b p" data-do="yes">I knew it</button><button class="b" data-do="no">Not yet</button></p>`
+    :`<p class="alinks">${s.go?goBtn(s.go):'<span class="note">This part is not in the simulator.</span>'}${s.dec?`<button class="b" data-choice="${s.dec}">All options</button>`:''}</p>`}
+  <p class="sfrom">${s.q.map(specReq).join(' ')} ${s.r.map(ref).join(' ')}</p>${s.own?`<p class="note">${OWNTEXT[s.own]}</p>`:''}`}</div>`;
+  $$('#spb .spec').forEach(e=>{const on=!z&&+e.dataset.k===SV.k;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);});
+  $('#spw').classList.toggle('quiz',!!z);grow($('#spx'));}
+function specAsk(){                                        // every spec comes once before one comes again
+  if(!SV.left.length)SV.left=SPA.map((_,k)=>k);
+  SV.k=SV.left.splice(Math.floor(Math.random()*SV.left.length),1)[0];SV.quiz={seen:false};specPanel();}
 function buildSpecs(){
-  $('#v-specs').innerHTML=`<div class="tools"><input type="search" id="spq" placeholder="Search: cache, divide, REQ-MEM-010 …" aria-label="Search the specs"><button class="b" id="spall">Open all</button><span class="dim" id="spn" role="status"></span></div>
-  <div class="pad" id="spb"><p class="note">Every requirement of the project is in one of these rows. Click a row to see why it is there and what it costs. "What else was possible" is partly a general explanation, not a text from the specs.</p>${SPECS.map(([g,l],i)=>`<section><h2>${g}</h2>${l.map((s,k)=>specRow(s,i+'.'+k)).join('')}</section>`).join('')}</div>`;
-  const rows=$$('#spb .spec'),texts=rows.map(e=>{const[i,k]=e.dataset.k.split('.');return specText(SPECS[i][1][k]);});
-  const seen=()=>rows.filter(e=>!e.hidden),label=()=>{$('#spall').textContent=seen().length&&seen().every(e=>e.open)?'Close all':'Open all';};
+  const n=f=>SPA.filter(q=>f==='dec'?q.s.d:q.s.st===f).length;
+  $('#v-specs').innerHTML=`<div class="tools"><input type="search" id="spq" placeholder="Search: cache, divide, REQ-MEM-010 …" aria-label="Search the specs"><button class="b" id="spt">Test me</button><span class="dim" id="spn" role="status"></span></div>
+  <div id="spw"><div class="pad" id="spb"><div class="shero"><h2>Never late.</h2><p>This core controls brakes and motors. So one question decides every spec: <b>how long does it take in the worst case?</b> Average speed comes second.</p>
+  <div class="sfil" role="group" aria-label="Show only some specs">${[['','All',SPA.length],['dec','Closed on 30 December',n('dec')],['ok','Already built',n('ok')],['todo','To build',n('todo')],['me','To measure',n('me')]].map(([f,t,c])=>`<button class="b" data-f="${f}">${t} <b>${c}</b></button>`).join('')}</div>
+  <p class="note" id="spnote">Some points were open in the specs. They were closed here on 30 December 2026. The spec documents do not say so yet.</p></div>
+  ${SPECS.map(([g],i)=>`<section class="c${i}"><h2>${g}</h2><div class="scards">${SPA.map((q,k)=>q.i===i?specCard(q,k):'').join('')}</div></section>`).join('')}</div>
+  <aside id="spx" aria-label="The chosen spec"></aside></div>`;
+  const rows=$$('#spb .spec'),texts=SPA.map(q=>specText(q.s)),root=$('#spw');
+  const open=k=>{SV.quiz=null;SV.k=k;specPanel();root.classList.add('one');};
+  const seen=()=>rows.filter(e=>!e.hidden).map(e=>+e.dataset.k);
   const find=()=>{
-    const w=$('#spq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);rows.forEach((e,i)=>{e.hidden=!w.every(q=>texts[i].includes(q));});
+    const w=$('#spq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    rows.forEach((e,k)=>{const s=SPA[k].s;e.hidden=!(w.every(q=>texts[k].includes(q))&&(!SV.f||(SV.f==='dec'?s.d:s.st===SV.f)));});
     $$('#spb section').forEach(e=>{e.hidden=!e.querySelector('.spec:not([hidden])');});
-    $('#spn').textContent=w.length?seen().length?pl(seen().length,'spec'):'Nothing found':pl(rows.length,'spec');label();};
-  $('#spq').oninput=find;find();
-  $('#spall').onclick=()=>{const o=!seen().every(e=>e.open);seen().forEach(e=>{e.open=o;});};
-  $('#spb').addEventListener('toggle',label,true);
-  $('#spb').addEventListener('click',e=>{const d=(e.target.closest('button')||{dataset:{}}).dataset;if(d.go)toCore(...d.go.split(','));else if(d.choice)openChoice(d.choice);});}
+    $$('#spb [data-f]').forEach(e=>{const on=e.dataset.f===SV.f;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);});
+    const l=seen();$('#spn').textContent=l.length?pl(l.length,'spec'):'Nothing found';
+    if(l.length&&!l.includes(SV.k)&&!SV.quiz){SV.k=l[0];specPanel();}};
+  const act={close(){root.classList.remove('one');},show(){SV.quiz.seen=true;specPanel();},yes(){SV.yes++;SV.all++;specAsk();},no(){SV.all++;specAsk();},
+    stop(){SV.quiz=null;root.classList.remove('one');find();specPanel();},
+    prev(){const l=seen(),a=l.indexOf(SV.k);if(l.length)open(l[(a-1+l.length)%l.length]);},next(){const l=seen(),a=l.indexOf(SV.k);if(l.length)open(l[(a+1)%l.length]);}};
+  $('#spq').oninput=find;
+  $('#spt').onclick=()=>{SV.yes=SV.all=0;SV.left=[];root.classList.add('one');specAsk();};
+  root.addEventListener('click',e=>{const d=(e.target.closest('button')||{dataset:{}}).dataset;
+    if(d.k)open(+d.k);else if(d.f!==undefined){SV.f=d.f;find();}
+    else if(d.do){act[d.do]();const p=$('#spx [data-do="'+d.do+'"]')||$('#spx .xbody');p.focus({preventScroll:true});}
+    else if(d.go)toCore(...d.go.split(','));else if(d.choice)openChoice(d.choice);});
+  find();specPanel();}
 
 /* ===================== page ===================== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],SVGNS='http://www.w3.org/2000/svg';
