@@ -18,8 +18,9 @@ node tb/run.js
 There is also a [UVM environment](../dv/README.md) in `dv/`. It tests the whole core with random interrupts, bus errors and
 bit errors, and measures the coverage. The tests here are faster, and they also test the single blocks.
 
-You need [Node.js](https://nodejs.org) and ModelSim or Questa. The free ModelSim Starter Edition is enough. If the script
-does not find it, set its folder first:
+You need [Node.js](https://nodejs.org) and ModelSim or Questa. The free ModelSim Starter Edition is enough. Questa is
+used if `SALT_LICENSE_SERVER` names its licence. If the script does not find the simulator, set its folder first (`QUESTA` or
+`MODELSIM`):
 
 ```powershell
 $env:MODELSIM = "C:\path\to\win32aloem"

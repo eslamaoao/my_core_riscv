@@ -3,12 +3,12 @@
 // Owner  : Eslam Ashraf
 // Brief  : Compiles and starts the UVM testbench, in ModelSim or in Questa
 // -----------------------------------------------------------------------------
-//                       ModelSim Starter 10.1d     Questa Starter 2024.3 (Altera, Intel)
-//   price               free                       free, but it needs a licence file
+//                       ModelSim Starter 10.1d     Questa Sim 2026.3, or Questa Starter 2024.3
+//   price               free                       needs a licence (the Starter: a free one)
 //   UVM                 1.1c, without its C part   1.2, complete
 //   random numbers      throw_dice() functions     constraint solver
 //
-// Questa is used if SALT_LICENSE_SERVER points to its licence, otherwise ModelSim. If a program
+// Questa is used if SALT_LICENSE_SERVER names its licence server or file, otherwise ModelSim. If a program
 // is not in the usual place, set MODELSIM or QUESTA to the folder with vsim.exe.
 // -----------------------------------------------------------------------------
 
@@ -22,7 +22,11 @@ const OUT = 'build/dv';
 const find = (name, places) => places.find(place => place && fs.existsSync(path.join(place, name)));
 
 const MODELSIM = find('vsim.exe', [process.env.MODELSIM, 'C:/altera/13.0sp1/modelsim_ase/win32aloem', 'C:/intelFPGA/20.1/modelsim_ase/win32aloem']);
-const QUESTA   = find('vsim.exe', [process.env.QUESTA, 'D:/quarts/questa_fse/win64', 'C:/intelFPGA_lite/24.1std/questa_fse/win64', 'C:/altera_lite/25.1std/questa_fse/win64']);
+const QUESTA   = find('vsim.exe', [process.env.QUESTA, 'D:/win64', 'D:/quarts/questa_fse/win64', 'C:/intelFPGA_lite/24.1std/questa_fse/win64', 'C:/altera_lite/25.1std/questa_fse/win64']);
+
+// The C compiler for the bridge to the page. Questa Sim comes without one, so take the one of the Starter.
+const GCC      = '../gcc-7.4.0-mingw64vc16/bin/gcc.exe';
+const gccOf    = folder => path.join(find(GCC, [folder, 'D:/quarts/questa_fse/win64', 'C:/intelFPGA_lite/24.1std/questa_fse/win64', 'C:/altera_lite/25.1std/questa_fse/win64']) || folder, GCC);
 
 // Licence variables of other tools only confuse them. ModelSim Starter needs none at all.
 const env = {...process.env};
@@ -47,7 +51,7 @@ const SIMULATORS = {
     const home = path.dirname(folder);
     return {
       name:       'Questa', folder,
-      gcc:        home + '/gcc-7.4.0-mingw64vc16/bin/gcc.exe',
+      gcc:        gccOf(folder),
       uvmLibrary: home + '/uvm-1.2',                                  // already compiled
       uvmSource:  home + '/verilog_src/uvm-1.2/src',
       options:    ['-suppress', '13314', '+define+HAS_SOLVER'],

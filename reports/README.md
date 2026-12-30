@@ -62,7 +62,7 @@ answers.
 | Compared with the page | 159 programs, 89,896 clock cycles, 25,343 instructions |
 | Coverage | 452 of 452 bins in 26 questions, see the [verification plan](../docs/05-verification-validation/README.md) |
 | Planted bugs | 78 of 89 found, 8 are harmless. The other 3 are errors that the page does not know. The tests of the single blocks find them |
-| Simulator | ModelSim Starter 10.1d. The environment also compiles and elaborates in Questa Starter 2024.3, but it has not run there yet: the licence file is missing |
+| Simulator | ModelSim Starter 10.1d and Questa Sim 2026.3 (30 December 2026). All tests pass in both. In Questa the constraint solver works too |
 
 What it has found so far:
 

@@ -162,17 +162,17 @@ the place where you see the situation.
 
 ## Simulators
 
-| | ModelSim Starter 10.1d | Questa Starter 2024.3 |
-|---|---|---|
-| Price | free | free, but you need a licence file from [altera.com/sslc](https://www.altera.com/sslc) |
-| UVM | 1.1c | 1.2 |
-| Random numbers | functions `throw_dice()` | the constraints, with the solver |
-| Tried | all tests | compiles and elaborates without errors. **Not run yet**, because the licence is missing |
+| | ModelSim Starter 10.1d | Questa Sim 2026.3 | Questa Starter 2024.3 |
+|---|---|---|---|
+| Price | free | needs a licence server | free, but you need a licence file from [altera.com/sslc](https://www.altera.com/sslc) |
+| UVM | 1.1c | 1.2 | 1.2 |
+| Random numbers | functions `throw_dice()` | the constraints, with the solver | the constraints, with the solver |
+| Tried | all tests | all tests | compiles and elaborates, not run |
 
-`run.js` takes ModelSim, unless `SALT_LICENSE_SERVER` points to the licence file of Questa:
+`run.js` takes ModelSim, unless `SALT_LICENSE_SERVER` names the licence of Questa, a server or a file. Without the variable it takes ModelSim again:
 
 ```powershell
-$env:SALT_LICENSE_SERVER = "C:\path\to\license.dat"
+$env:SALT_LICENSE_SERVER = "port@server"
 ```
 
 If your simulator is in another folder, set `MODELSIM` or `QUESTA` to the folder with `vsim.exe`.

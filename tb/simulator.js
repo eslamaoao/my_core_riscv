@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // File   : simulator.js
 // Owner  : Eslam Ashraf
-// Brief  : Finds ModelSim and runs programs. Used by run.js and planted_bugs.js.
+// Brief  : Finds Questa or ModelSim and runs programs. Used by run.js and planted_bugs.js.
 // -----------------------------------------------------------------------------
 
 const {spawn, spawnSync} = require('child_process');
@@ -17,13 +17,16 @@ const BENCHES = [
   'tb/ex/tb_ex_fpu.sv', 'tb/ex/tb_ex_muldiv.sv', 'tb/bus/tb_obi_to_ahb.sv', 'tb/irq/tb_clic.sv',
   'tb/core/rv_rt_sva.sv', 'tb/core/tb_bus_model.sv', 'tb/core/tb_core_golden.sv', 'tb/core/tb_boot.sv'];
 
-const PLACES = [process.env.MODELSIM, 'C:/altera/13.0sp1/modelsim_ase/win32aloem', 'C:/intelFPGA/20.1/modelsim_ase/win32aloem'];
+// Questa is used if SALT_LICENSE_SERVER names its licence server or file, otherwise ModelSim
+const QUESTAS = process.env.SALT_LICENSE_SERVER ? [process.env.QUESTA, 'D:/win64', 'D:/quarts/questa_fse/win64'] : [];
+const PLACES = [...QUESTAS, process.env.MODELSIM, 'C:/altera/13.0sp1/modelsim_ase/win32aloem', 'C:/intelFPGA/20.1/modelsim_ase/win32aloem'];
 const folder = PLACES.find(place => place && fs.existsSync(path.join(place, 'vsim.exe'))) || '';
+const questa = QUESTAS.includes(folder);
 const tool   = name => folder ? path.join(folder, name + '.exe') : name;
 
-// The free edition needs no licence. A licence variable of another tool only confuses it.
+// Licence variables of other tools only confuse them. ModelSim Starter needs none at all.
 const env = {...process.env};
-if (folder.includes('modelsim_ase')) { delete env.LM_LICENSE_FILE; delete env.MGLS_LICENSE_FILE; }
+if (questa || folder.includes('modelsim_ase')) { delete env.LM_LICENSE_FILE; delete env.MGLS_LICENSE_FILE; }
 
 if (!fs.existsSync('rtl/rv_rt.f')) {
   console.log('STOPPED: start this from the top folder of the repository');
@@ -64,10 +67,17 @@ async function forAll(items, jobs, work) {
 // Options for the compiler. Files are included with their path from the top folder.
 const COMPILE = ['-sv', '-quiet', '+incdir+' + path.resolve('.').replace(/\\/g, '/')];
 
+// Questa forbids that a testbench writes into a register that the design writes in always_ff (message
+// 7061). Our testbenches do it on purpose: they load a program before it starts. So the message is
+// off for the tests, and checkDesign() first looks at the design alone, with the message on.
+// 13314 only says how Questa reads "input logic".
+const START = questa ? ['-suppress', '7061,13314'] : [];
+const checkDesign = library => questa && must(tool('vopt'), ['-quiet', '-suppress', '13314', '-work', library, 'rv_rt_top', '-o', 'design_alone']);
+
 // The simulator runs until the end of the test and then stops
 const UNTIL_END = ['-do', 'onbreak {resume}; run -all; quit -f'];
 
 // A test only passes if it says so in its last line
 const passed = (bench, text) => text.includes(`${bench}: PASSED`) && !/\*\* (Error|Fatal)/.test(text);
 
-module.exports = {BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed};
+module.exports = {questa, checkDesign, START, BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed};

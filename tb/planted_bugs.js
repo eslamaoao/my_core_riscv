@@ -19,7 +19,7 @@
 const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
-const {BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
+const {START, BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
 const BUGS = require('./bug_list.js');
 
 const full = name => path.resolve(name).replace(/\\/g, '/');
@@ -95,7 +95,7 @@ async function plant(number) {
                  ...CORE_TESTS.map(name => [name, 'tb_core_golden', `+golden=${MADE}/${name}.txt`])];
   let winner = null;
   for (const [name, bench, ...options] of tests) {
-    const {output} = await run(tool('vsim'), ['-c', '-quiet', '-lib', 'work', ...options, bench, ...UNTIL_END], folder);
+    const {output} = await run(tool('vsim'), ['-c', '-quiet', ...START, '-lib', 'work', ...options, bench, ...UNTIL_END], folder);
     if (!passed(bench, output)) { winner = name; break; }
   }
   clear(folder);

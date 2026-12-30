@@ -7,6 +7,7 @@ SESSION_HANDOFF_*.md
 # Output of the simulation scripts
 build/
 transcript
+tr_db.log
 *.wlf
 
 # Files that Vivado leaves behind

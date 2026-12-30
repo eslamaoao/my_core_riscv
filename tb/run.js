@@ -19,10 +19,10 @@
 // -----------------------------------------------------------------------------
 
 const fs = require('fs');
-const {BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
+const {questa, checkDesign, START, BENCHES, COMPILE, UNTIL_END, tool, must, run, forAll, passed} = require('./simulator.js');
 
 const OUT = 'build/sim';
-const LIB = OUT + '/work';
+const LIB = OUT + (questa ? '/work_questa' : '/work');      // they cannot read each other's library
 
 // -----------------------------------------------------------------------------
 // The tests:  name, testbench, how to make its input, options for the simulator
@@ -75,7 +75,8 @@ const TESTS = own ? [core('own_program', [own])] : [
 fs.mkdirSync(OUT, {recursive: true});
 if (!fs.existsSync(LIB)) must(tool('vlib'), [LIB]);
 must(tool('vlog'), [...COMPILE, '-work', LIB, '-f', 'rtl/rv_rt.f', ...BENCHES]);
-console.log(`compiled, now running ${TESTS.length} tests`);
+checkDesign(LIB);
+console.log(`compiled with ${questa ? 'Questa' : 'ModelSim'}, now running ${TESTS.length} tests`);
 
 // -----------------------------------------------------------------------------
 // Run
@@ -90,7 +91,7 @@ async function runTest([name, bench, input, options]) {
 
   let result = input ? await run(process.execPath, input) : {ok: true};
   if (result.ok) {
-    result = await run(tool('vsim'), ['-c', '-quiet', '-lib', LIB, '-wlf', `${OUT}/${name}.wlf`, '-l', log, ...options, bench, ...UNTIL_END]);
+    result = await run(tool('vsim'), ['-c', '-quiet', ...START, '-lib', LIB, '-wlf', `${OUT}/${name}.wlf`, '-l', log, ...options, bench, ...UNTIL_END]);
   }
 
   const text  = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : result.output;
