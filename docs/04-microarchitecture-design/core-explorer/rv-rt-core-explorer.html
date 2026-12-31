@@ -188,6 +188,11 @@ main.slide>*{transition:left .26s var(--ease),top .26s var(--ease),width .26s va
 .aopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.aopts.n4{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.aopt{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:var(--bg);text-align:left;font-size:13.5px;line-height:1.45}button.aopt{cursor:pointer;transition:border-color .15s,background .15s}button.aopt:hover{border-color:var(--pur);background:var(--pur-l)}.aopt.ours{border:2px solid var(--grn);padding:9px 12px}.aopt p{margin:5px 0 0 !important;display:flex;gap:6px}.aopt p>*:not(:first-child){flex:initial}.aopt em{font-style:normal;font-size:11.5px;font-weight:600;background:var(--grn-l);color:var(--grn);border-radius:4px;padding:0 6px;margin-left:7px;white-space:nowrap}.aopt em.you{background:var(--pur-l);color:var(--pur)}.plus,.minus{font-weight:700;flex:none;width:11px}.plus{color:var(--grn)}.minus{color:var(--red)}
 #spw{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,430px)}#spq{width:min(290px,46vw);padding:4px 9px}#spb{font-size:14px;line-height:1.45}#spb h2{font-size:17px;margin:22px 0 8px}#spb section>h2{color:var(--c)}
 #v-specs .c0{--c:var(--blue)}#v-specs .c1{--c:var(--pur)}#v-specs .c2{--c:var(--grn)}#v-specs .c3{--c:var(--red)}#v-specs .c4{--c:var(--ora)}#v-specs .c5{--c:var(--blue)}#v-specs .c6{--c:var(--pur)}
+#v-specs.cmp #spw,#v-specs.cmp #spq,#v-specs.cmp #spt,#v-specs:not(.cmp) #spc{display:none}#spc{flex:1;min-height:0;overflow:auto;font-size:14px;line-height:1.45}#spc .ou{--c:var(--blue);--l:var(--blue-l)}#spc .pr{--c:var(--pur);--l:var(--pur-l)}#spc section>h2{font-size:17px;margin:22px 0 8px}.csw{display:flex;gap:4px;flex:none}
+.chead,.crow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:1150px}.chead{position:sticky;top:0;z-index:2;background:var(--bg);padding:9px 0;margin-top:14px;border-bottom:1px solid var(--g2);font-size:13px}.chead .ou,.chead .pr{color:var(--c);font-size:15px;padding-left:13px}.crow{padding:11px 0;border-bottom:1px solid var(--g2)}.crow h3{margin:0 0 3px;font-size:14.5px;display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}.crow p{margin:0;color:var(--soft);font-size:13.5px}
+.crow em{font-style:normal;font-size:11.5px;font-weight:600;border-radius:4px;padding:0 6px;white-space:nowrap}.crow .ld{background:var(--ora-l);color:var(--ora)}.crow .ls{background:var(--grn-l);color:var(--grn)}.crow .lo{background:var(--blue-l);color:var(--blue)}.crow .lp{background:var(--pur-l);color:var(--pur)}.crow .lk{border:0;background:none;padding:3px 0 0;color:var(--blue);font-size:12.5px;cursor:pointer;text-decoration:underline}
+.cs{background:var(--l);border-radius:9px;padding:9px 13px}.cs i{display:block;font-style:normal;font-weight:700;font-size:20px;line-height:1.2;color:var(--c);letter-spacing:-.3px;overflow-wrap:break-word}.cs>span:not(.sr){display:block;font-size:13px;line-height:1.35;margin-top:2px}#spc .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container (max-width:700px){#v-specs .tools{flex-wrap:wrap;height:auto;overflow:visible}#v-specs #spq{flex:1;width:auto;min-width:120px}.csw{width:100%}.csw .b{flex:1}.chead,.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.chead>b:first-child{display:none}.ct{grid-column:1/-1}.cs i{font-size:17px}}
 .shero h2{font-size:30px !important;line-height:1.1;margin:4px 0 6px !important;letter-spacing:-.5px}.shero p{margin:0 0 10px;max-width:680px;font-size:15px}.shero .note{font-size:12.5px;margin:8px 0 0}.sfil{display:flex;flex-wrap:wrap;gap:6px}.sfil .b{padding:3px 11px;border-radius:20px}
 .scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:9px}.spec{display:flex;flex-direction:column;text-align:left;border:1px solid var(--g2);border-radius:10px;padding:10px 13px 11px;background:var(--bg);cursor:pointer;font-size:13px;line-height:1.35;transition:border-color .15s,background .15s}.spec[hidden]{display:none}.spec:hover{border-color:var(--c);background:var(--g0)}.spec.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.spec>i{font-style:normal;font-weight:700;font-size:26px;line-height:1.15;color:var(--c);letter-spacing:-.5px}.spec>b{font-size:14px;font-weight:600;margin:2px 0 7px}
 .quiz .get,.quiz .pay{visibility:hidden}.get,.pay{display:flex;gap:6px;color:var(--soft)}.get::before,.pay::before{font-weight:700;flex:none;width:9px}.get::before{content:"+";color:var(--grn)}.pay{margin-top:2px}.pay::before{content:"−";color:var(--red)}
@@ -3434,14 +3439,50 @@ const SPECS=[
  c:'The RTL may only use what all tools understand. The open library has no flash, and no data for the full heat of an engine bay.',
  own:'c',q:['TST-014','TST-015','TST-016'],r:[]}]]];
 
+/* ===================== our specs next to the professor's ===================== */
+/* his side: the RT variant of KEMET-V32, read on 31 December 2026 at commit e1fa0c2:
+   variants/rv-rt/README.md, config/KemetV32Config.scala, rtl/, docs/13 1.3 and the datasheet. It is a plan: not all of it is built.
+   [topic, [ours: big, small], [his: big, small], what it means, title of our spec]
+   the groups: d different, s the same, o only ours, p only his */
+const CMP=[
+['The big differences','d',[
+['Guessing at branches',['No','A taken branch costs 2 cycles, sometimes 3'],['Yes','Remembers 64 jump targets and 16 return addresses'],'A right guess saves cycles. But then the time of a branch depends on what ran before. Ours is slower on average, but its time never depends on the past.','No branch prediction'],
+['Caches',['Almost none','4 KB, only for code in the flash'],['Two','One for code and one for data'],'A cache is fast when the data is in it, and slow when it is not. Nobody knows which one it will be. The professor’s plan also calls caches the main problem for fixed timing, and puts urgent code into fast memory.','No data cache'],
+['Who watches the core?',['Safety island','A small block with a watchdog, no processor'],['Second core','Runs the same program, one cycle later, and is compared'],'The second core finds wrong calculations at once, but needs about twice the core area. Our island is small, but it only sees that something went wrong, not each wrong result.','Safety island'],
+['Interrupt controller',['CLIC','64 sources, 16 levels. The hardware finds the handler'],['PLIC','94 sources, 7 levels. The software asks who it was'],'With CLIC the core jumps directly to the right handler. With PLIC the handler first reads a register to find out which device called.','CLIC interrupts'],
+['Where the core comes from',['Our own','Written by the team in SystemVerilog'],['Rocket','A finished open-source core, with settings'],'Rocket is used and tested by many people. Our own core is more work, but we decide the time of every instruction.','']]],
+['Smaller differences','d',[
+['Multiply and divide',['Fixed','Multiply 1 cycle, divide 33 cycles'],['Early stop','Easy numbers finish sooner'],'The professor’s core is faster for easy numbers. Ours needs the same time for all numbers.','Divide always in 33 cycles'],
+['Floating point',['Zfinx','Uses the normal 32 registers'],['F','Has 32 extra registers'],'Extra registers give more room. But they need area, and there is more to save when the task changes.','Zfinx: floating point in the normal registers'],
+['Modes',['M + U','Machine and user'],['M + S + U','Also supervisor, with virtual memory'],'Virtual memory is for systems like Linux. Its address tables make the time vary, so the professor’s plan thinks about switching it off for RT.','Two modes: machine and user'],
+['Memory protection',['8 regions',''],['16 regions',''],'More regions allow finer rules. They also make a long path in the core longer.','PMP with 8 regions'],
+['Fast memory',['128 + 64 KB','One for code, one for data'],['64 KB','One for both'],'Ours is bigger. And because it is split, reading code and reading data do not get in each other’s way.','ITCM, 128 KB'],
+['Clock goal',['100 MHz',''],['200 MHz',''],'Both are goals, not results. A faster clock leaves less time for the work in each cycle.','100 MHz clock'],
+['Bus',['AHB-Lite','And APB for slow devices'],['AXI4-Lite','And APB for slow devices'],'AHB-Lite is simpler. AXI has separate channels for reading and writing.','AHB-Lite bus, and APB for slow devices'],
+['Cleaning wrong bits',['Software','A small task, every millisecond'],['Hardware','A block that works in the background'],'Hardware cannot be forgotten. Software runs at a moment that we can plan.','Repaired bits are written back by software'],
+['Secure boot',['ECDSA P-256','With SHA-256'],['RSA-2048','With SHA-256'],'Same goal: only a trusted program may start. Only the kind of signature is different.','Secure boot, SHA-256 and AES'],
+['Debug over JTAG',['Later','After version 1'],['Yes','Part of Rocket'],'Both want it. Rocket already has it, and we still have to build it.','Debug over JTAG']]],
+['The same in both','s',[
+['Main goal',['Never late',''],['Never late',''],'Both ask for the longest time, not for the best average.',''],
+['Pipeline',['5 stages','In order'],['5 stages','In order'],'One instruction after the other, in the order of the program.','Five stages, in order'],
+['Basic instructions',['RV32IMAC',''],['RV32IMAC',''],'The base, multiply and divide, atomic, and short instructions.','RV32I'],
+['Longest wait for an interrupt',['100 cycles','The limit'],['100 cycles','A proposal'],'100 cycles are 1 µs at our 100 MHz, and half of that at 200 MHz.','An interrupt starts in 100 cycles or less'],
+['Repairing flipped bits',['1 bit','And finds 2'],['1 bit','And finds 2'],'The same method. We use it for the fast memories. The professor plans it for all memories, but it is switched off for the caches today.','ECC on ITCM and DTCM'],
+['Main memory',['256 KB','SRAM'],['256 KB','SRAM'],'For everything that is not urgent.','SRAM, 256 KB on the bus']]],
+['Only in ours','o',[
+['Accelerator for pictures',['16 units','INT8 multiply and add'],['–','Not in the RT plan'],'We want to find lanes and traffic signs. The professor’s RT plan has no such goal.','Small accelerator for pictures']]],
+['Only in the professor’s','p',[
+['Motor control in hardware',['–','We have PWM, and software does the math'],['Yes','Blocks for motor control and position sensors'],'It takes work away from the core. Ours needs less area.','Devices of a car controller']]]];
+const CMPL={d:'Different',s:'Same',o:'Only ours',p:'Only the professor'};
+
 const OWNTEXT={w:'The reason is our own. The specs do not give one.',c:'The cost is our own estimate. The specs give no number.',wc:'Reason and cost are our own. The specs do not explain this one.'};
 const PRIO={'':['Must','without it, version 1 fails'],s:['Should','wanted in version 1'],c:['Could','can come later']};
 const SPST={ok:['already built','The RTL already works like this.'],todo:['to build','Decided, but not built yet.'],me:['to measure','The rule is set. The number needs a measurement.']};
 const specReq=q=>{const[,id,p]=q.match(/^(.*\d)([sc]?)$/);return`<span class="sreq">${ref('REQ-'+id)} <i title="${PRIO[p][0]}: ${PRIO[p][1]}">${PRIO[p][0]}</i></span>`;};
 const specText=s=>[s.t,s.n,s.v,s.g,s.p,s.m,s.w,s.o,s.c,s.d||'',s.q.map(q=>'REQ-'+q).join(' ')].join(' ').toLowerCase();
 const SPA=SPECS.flatMap(([g,l],i)=>l.map(s=>({s,g,i})));
-/* k: the card that is chosen, f: the filter, quiz: null, or the question that is asked now */
-const SV={k:0,f:'',quiz:null,left:[],yes:0,all:0};
+/* cmp: the comparison is open, ck: its filter, k: the card that is chosen, f: the filter, quiz: null, or the question that is asked now */
+const SV={cmp:false,ck:'',k:0,f:'',quiz:null,left:[],yes:0,all:0};
 const specCard=(q,k)=>`<button class="spec" data-k="${k}"><i>${q.s.n}</i><b>${q.s.t}</b><span class="get">${q.s.g}</span><span class="pay">${q.s.p}</span></button>`;
 function specPanel(){
   const{s,g,i}=SPA[SV.k],z=SV.quiz,ask=z&&!z.seen,m=!ask&&s.dec?DEC.find(d=>d.id===s.dec).m:null,b=m&&m(),mx=b?Math.max(...b.b.map(x=>x.n)):1;
@@ -3461,14 +3502,21 @@ function specPanel(){
 function specAsk(){                                        // every spec comes once before one comes again
   if(!SV.left.length)SV.left=SPA.map((_,k)=>k);
   SV.k=SV.left.splice(Math.floor(Math.random()*SV.left.length),1)[0];SV.quiz={seen:false};specPanel();}
+function cmpHtml(){
+  const n=k=>CMP.reduce((a,[,g,l])=>a+(!k||k.includes(g)?l.length:0),0),side=(c,who,[b,t])=>`<div class="cs ${c}"><span class="sr">${who}: </span><i>${b}</i>${t?`<span>${t}</span>`:''}</div>`;
+  return`<div class="pad" id="spc"><div class="shero"><h2>Same goal, two ways.</h2><p>Both cores must never be late. We leave out everything that makes the time change. The professor takes a finished core and adds a second one that checks it.</p>
+  <div class="sfil" role="group" aria-label="Show only a part of the comparison">${[['','All'],['d','Different'],['s','The same'],['op','Only in one']].map(([f,t])=>`<button class="b" data-cf="${f}">${t} <b>${n(f)}</b></button>`).join('')}</div>
+  <p class="note">Professor: the plan for KEMET-V32 RT, read on 31 December 2026. It is a plan. Today a simpler Rocket core runs in the simulation, and parts like the second core and the fast memory are not connected yet. Our side is a plan too where the card of the spec says “to build”.</p></div>
+  <div class="chead" aria-hidden="true"><b>What it is about</b><b class="ou">Ours</b><b class="pr">Professor</b></div>
+  ${CMP.map(([h,g,l])=>`<section data-g="${g}"><h2>${h}</h2>${l.map(([t,a,b,m,s])=>{const k=SPA.findIndex(q=>q.s.t===s);return`<article class="crow"><div class="ct"><h3>${t} <em class="l${g}">${CMPL[g]}</em></h3><p>${m}</p>${k<0?'':`<button class="lk" data-ck="${k}">Our reasons</button>`}</div>${side('ou','Ours',a)}${side('pr','Professor',b)}</article>`;}).join('')}</section>`).join('')}</div>`;}
 function buildSpecs(){
   const n=f=>SPA.filter(q=>f==='dec'?q.s.d:q.s.st===f).length;
-  $('#v-specs').innerHTML=`<div class="tools"><input type="search" id="spq" placeholder="Search: cache, divide, REQ-MEM-010 …" aria-label="Search the specs"><button class="b" id="spt">Test me</button><span class="dim" id="spn" role="status"></span></div>
+  $('#v-specs').innerHTML=`<div class="tools"><span class="csw" role="group" aria-label="What to show"><button class="b" data-cmp="">Our specs</button><button class="b" data-cmp="1">Ours and the professor’s</button></span><input type="search" id="spq" placeholder="Search: cache, divide, REQ-MEM-010 …" aria-label="Search the specs"><button class="b" id="spt">Test me</button><span class="dim" id="spn" role="status"></span></div>
   <div id="spw"><div class="pad" id="spb"><div class="shero"><h2>Never late.</h2><p>This core controls brakes and motors. So one question decides every spec: <b>how long does it take in the worst case?</b> Average speed comes second.</p>
   <div class="sfil" role="group" aria-label="Show only some specs">${[['','All',SPA.length],['dec','Closed on 30 December',n('dec')],['ok','Already built',n('ok')],['todo','To build',n('todo')],['me','To measure',n('me')]].map(([f,t,c])=>`<button class="b" data-f="${f}">${t} <b>${c}</b></button>`).join('')}</div>
   <p class="note" id="spnote">Some points were open in the specs. They were closed here on 30 December 2026. The spec documents do not say so yet.</p></div>
   ${SPECS.map(([g],i)=>`<section class="c${i}"><h2>${g}</h2><div class="scards">${SPA.map((q,k)=>q.i===i?specCard(q,k):'').join('')}</div></section>`).join('')}</div>
-  <aside id="spx" aria-label="The chosen spec"></aside></div>`;
+  <aside id="spx" aria-label="The chosen spec"></aside></div>${cmpHtml()}`;
   const rows=$$('#spb .spec'),texts=SPA.map(q=>specText(q.s)),root=$('#spw');
   const open=k=>{SV.quiz=null;SV.k=k;specPanel();root.classList.add('one');};
   const seen=()=>rows.filter(e=>!e.hidden).map(e=>+e.dataset.k);
@@ -3482,13 +3530,23 @@ function buildSpecs(){
   const act={close(){root.classList.remove('one');},show(){SV.quiz.seen=true;specPanel();},yes(){SV.yes++;SV.all++;specAsk();},no(){SV.all++;specAsk();},
     stop(){SV.quiz=null;root.classList.remove('one');find();specPanel();},
     prev(){const l=seen(),a=l.indexOf(SV.k);if(l.length)open(l[(a-1+l.length)%l.length]);},next(){const l=seen(),a=l.indexOf(SV.k);if(l.length)open(l[(a+1)%l.length]);}};
+  const compare=on=>{
+    SV.cmp=on;$('#v-specs').classList.toggle('cmp',on);
+    $$('#v-specs [data-cmp]').forEach(e=>{const y=!!e.dataset.cmp===on;e.classList.toggle('on',y);e.setAttribute('aria-pressed',y);});
+    $$('#spc [data-cf]').forEach(e=>{const y=e.dataset.cf===SV.ck;e.classList.toggle('on',y);e.setAttribute('aria-pressed',y);});
+    $$('#spc section').forEach(e=>{e.hidden=!!SV.ck&&!SV.ck.includes(e.dataset.g);});
+    if(on)$('#spn').textContent=pl($$('#spc section:not([hidden]) .crow').length,'point');else find();};
+  $$('#v-specs [data-cmp]').forEach(e=>e.onclick=()=>compare(!!e.dataset.cmp));
+  $('#spc').onclick=e=>{const d=(e.target.closest('button')||{dataset:{}}).dataset;
+    if(d.cf!==undefined){SV.ck=d.cf;compare(true);}
+    else if(d.ck){SV.f='';$('#spq').value='';compare(false);open(+d.ck);$('#spb .spec.on').scrollIntoView({block:'center'});$('#spx .xbody').focus({preventScroll:true});}};
   $('#spq').oninput=find;
   $('#spt').onclick=()=>{SV.yes=SV.all=0;SV.left=[];root.classList.add('one');specAsk();};
   root.addEventListener('click',e=>{const d=(e.target.closest('button')||{dataset:{}}).dataset;
     if(d.k)open(+d.k);else if(d.f!==undefined){SV.f=d.f;find();}
     else if(d.do){act[d.do]();const p=$('#spx [data-do="'+d.do+'"]')||$('#spx .xbody');p.focus({preventScroll:true});}
     else if(d.go)toCore(...d.go.split(','));else if(d.choice)openChoice(d.choice);});
-  find();specPanel();}
+  find();specPanel();compare(false);}
 
 /* ===================== page ===================== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],SVGNS='http://www.w3.org/2000/svg';
